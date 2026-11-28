@@ -13,6 +13,8 @@ import dev.kyralabs.pingogram.core.data.repository.TdlibUserRepository
 import dev.kyralabs.pingogram.core.domain.keyword.MutedWords
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.MutedWordSettings
+import dev.kyralabs.pingogram.core.domain.model.User
+import dev.kyralabs.pingogram.core.domain.repository.UserRepository
 import dev.kyralabs.pingogram.core.notifications.AvatarIcons
 import dev.kyralabs.pingogram.core.tdlib.AuthState
 import dev.kyralabs.pingogram.core.tdlib.TdResult
@@ -33,6 +35,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -89,6 +92,7 @@ class RecentChatsWidgetUpdaterTest {
         client: FakeTdlibClient,
         authState: AuthState = AuthState.Ready,
         lockedChats: Set<Long> = emptySet(),
+        users: (UserRepository) -> UserRepository = { it },
     ): WidgetAccount {
         val context = RuntimeEnvironment.getApplication()
         val dispatcher = StandardTestDispatcher(testScheduler)
@@ -98,7 +102,7 @@ class RecentChatsWidgetUpdaterTest {
         return WidgetAccount(
             auth = TdlibAuthRepository(client, backgroundScope, dispatcher),
             chats = TdlibChatRepository(client, backgroundScope, dispatcher, OpenChats()),
-            users = TdlibUserRepository(client, backgroundScope),
+            users = users(TdlibUserRepository(client, backgroundScope)),
             groups = TdlibGroupRepository(client, backgroundScope),
             chatLock = FakeChatLockRepository(locked = lockedChats),
             avatars =
@@ -125,8 +129,9 @@ class RecentChatsWidgetUpdaterTest {
         authState: AuthState = AuthState.Ready,
         passcode: String? = null,
         lockedChats: Set<Long> = emptySet(),
+        users: (UserRepository) -> UserRepository = { it },
     ): RecentChatsWidgetUpdater {
-        accounts.value += 0 to account(client, authState, lockedChats)
+        accounts.value += 0 to account(client, authState, lockedChats, users)
         return RecentChatsWidgetUpdater(
             context = RuntimeEnvironment.getApplication(),
             passcodeRepository = FakePasscodeRepository(passcode = passcode),
@@ -226,6 +231,24 @@ class RecentChatsWidgetUpdaterTest {
             assertEquals(3, content.chats.first().unreadCount)
             content.chats.forEach { assertNotNull(it.avatar) }
             assertTrue(widgets.updates > 0)
+        }
+
+    @Test
+    fun `rows follow users' profiles, not their live status, which no row shows`() =
+        runTest {
+            val widgets = FakeWidgets(0)
+            val noLiveUsers: (UserRepository) -> UserRepository = { real ->
+                object : UserRepository by real {
+                    override val users = flowOf(persistentMapOf<Long, User>())
+                }
+            }
+            val updater = updater(widgets, users = noLiveUsers)
+            chats()
+            runCurrent()
+            settle()
+
+            val content = updater.currentContent(0) as RecentChatsContent.Chats
+            assertEquals("\u2068Alice\u2069: Hi", content.chats[1].preview)
         }
 
     @Test

@@ -50,7 +50,7 @@ class InvitePeopleViewModelTest {
     @Test
     fun `offers the contacts not in the call, people only, and picks them`() =
         runTest(dispatcher) {
-            val viewModel = InvitePeopleViewModel(SavedStateHandle(), contacts)
+            val viewModel = InvitePeopleViewModel(SavedStateHandle(), contacts, dispatcher)
             viewModel.setExcluded(setOf(9L))
 
             viewModel.uiState.test {
@@ -70,7 +70,7 @@ class InvitePeopleViewModelTest {
     @Test
     fun `the query filters by the start of a name, and says when nobody matches`() =
         runTest(dispatcher) {
-            val viewModel = InvitePeopleViewModel(SavedStateHandle(), contacts)
+            val viewModel = InvitePeopleViewModel(SavedStateHandle(), contacts, dispatcher)
 
             viewModel.uiState.test {
                 skipItems(2)
@@ -88,13 +88,13 @@ class InvitePeopleViewModelTest {
     fun `the picks and the query survive process death, and reset and joining the call drop them`() =
         runTest(dispatcher) {
             val handle = SavedStateHandle()
-            InvitePeopleViewModel(handle, contacts).apply {
+            InvitePeopleViewModel(handle, contacts, dispatcher).apply {
                 toggle(7)
                 toggle(8)
                 setQuery("a")
             }
 
-            val restored = InvitePeopleViewModel(handle, contacts)
+            val restored = InvitePeopleViewModel(handle, contacts, dispatcher)
             assertEquals(listOf(7L, 8L), restored.picked)
             assertEquals("a", restored.query.value)
 
@@ -110,7 +110,7 @@ class InvitePeopleViewModelTest {
     fun `a failure to read the contacts says why`() =
         runTest(dispatcher) {
             contacts.users.value = Outcome.Failure(DomainError.Network)
-            val viewModel = InvitePeopleViewModel(SavedStateHandle(), contacts)
+            val viewModel = InvitePeopleViewModel(SavedStateHandle(), contacts, dispatcher)
 
             viewModel.uiState.test {
                 skipItems(1)
@@ -122,9 +122,15 @@ class InvitePeopleViewModelTest {
 private fun InvitePeopleUiState.Content.ids() = candidates.map { it.userId }
 
 internal class FakeContacts : ContactRepository {
+    /** The contacts' profiles ([contactProfiles]), which the pickers show. */
     val users = MutableStateFlow<Outcome<ImmutableList<User>>>(Outcome.Success(persistentListOf()))
 
-    override fun contacts(): Flow<Outcome<ImmutableList<User>>> = users
+    /** The contacts with their live status ([contacts]), which no picker follows: none until a test sets them. */
+    val live = MutableStateFlow<Outcome<ImmutableList<User>>>(Outcome.Success(persistentListOf()))
+
+    override fun contacts(): Flow<Outcome<ImmutableList<User>>> = live
+
+    override fun contactProfiles(): Flow<Outcome<ImmutableList<User>>> = users
 
     override suspend fun search(query: String): Outcome<ImmutableList<Long>> =
         Outcome.Success(emptyList<Long>().toImmutableList())

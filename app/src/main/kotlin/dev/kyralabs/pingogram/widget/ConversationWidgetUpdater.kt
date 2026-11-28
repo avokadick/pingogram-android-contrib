@@ -221,7 +221,8 @@ class ConversationWidgetUpdater
                 }
                 combine(
                     combine(account.chats.chat(key.chatId), account.messages.history(key.chatId), load, ::Triple),
-                    combine(account.users.users, account.localNames.names, account.texts(), ::Triple),
+                    // Names and contact marks only: profiles, which no one going online changes.
+                    combine(account.users.profiles, account.localNames.names, account.texts(), ::Triple),
                     account.users.myUserId,
                     account.groups.basicGroups,
                     account.groups.supergroups,

@@ -34,6 +34,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
+- Someone going online or offline no longer makes the contact pickers (Start a call, Add people, a story's
+  Selected people) or the home-screen widgets redo their work, and the pickers filter off the main thread.
 - Opening and leaving a video call no longer holds up the call screen while its video is set up and taken down.
 - The Feed tab shows the channel posts already on your phone at once, then the newest ones as they arrive.
 - The emoji panel scrolls with less work: each emoji is laid out once and kept.

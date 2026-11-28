@@ -110,7 +110,8 @@ internal class WidgetPickerSources(
         localChatNames: LocalChatNamesRepository,
     ) : this(
         chatRepository.chatList(ChatListType.Main),
-        userRepository.users,
+        // Names only: profiles, which no one going online changes.
+        userRepository.profiles,
         userRepository.myUserId,
         chatLock.lockedChatIds,
         groupRepository.supergroups.map { groups ->

@@ -47,7 +47,7 @@ class StartCallViewModelTest {
     fun `offers the contacts, people only, with video calls where the device has a camera`() =
         runTest(dispatcher) {
             camera.hasCamera = true
-            val viewModel = StartCallViewModel(SavedStateHandle(), contacts, camera)
+            val viewModel = StartCallViewModel(SavedStateHandle(), contacts, camera, dispatcher)
 
             viewModel.uiState.test {
                 assertEquals(StartCallUiState.Loading, awaitItem())
@@ -59,10 +59,22 @@ class StartCallViewModelTest {
         }
 
     @Test
+    fun `follows the contacts' profiles, not their live status, which no row shows`() =
+        runTest(dispatcher) {
+            contacts.live.value = Outcome.Success(persistentListOf(user(11, "Online", "Now")))
+            val viewModel = StartCallViewModel(SavedStateHandle(), contacts, camera, dispatcher)
+
+            viewModel.uiState.test {
+                awaitItem()
+                assertEquals(listOf(7L, 8L), (awaitItem() as StartCallUiState.Content).people.map { it.userId })
+            }
+        }
+
+    @Test
     fun `without a camera the rows offer voice calls only`() =
         runTest(dispatcher) {
             camera.hasCamera = false
-            val viewModel = StartCallViewModel(SavedStateHandle(), contacts, camera)
+            val viewModel = StartCallViewModel(SavedStateHandle(), contacts, camera, dispatcher)
 
             viewModel.uiState.test {
                 skipItems(1)
@@ -73,7 +85,7 @@ class StartCallViewModelTest {
     @Test
     fun `the query filters by the start of a name, and says when nobody matches`() =
         runTest(dispatcher) {
-            val viewModel = StartCallViewModel(SavedStateHandle(), contacts, camera)
+            val viewModel = StartCallViewModel(SavedStateHandle(), contacts, camera, dispatcher)
 
             viewModel.uiState.test {
                 skipItems(2)
@@ -91,9 +103,9 @@ class StartCallViewModelTest {
     fun `the query survives process death, and closing the sheet forgets it`() =
         runTest(dispatcher) {
             val handle = SavedStateHandle()
-            StartCallViewModel(handle, contacts, camera).setQuery("gr")
+            StartCallViewModel(handle, contacts, camera, dispatcher).setQuery("gr")
 
-            val restored = StartCallViewModel(handle, contacts, camera)
+            val restored = StartCallViewModel(handle, contacts, camera, dispatcher)
             assertEquals("gr", restored.query.value)
 
             restored.reset()
@@ -104,7 +116,7 @@ class StartCallViewModelTest {
     fun `a failure to read the contacts says why`() =
         runTest(dispatcher) {
             contacts.users.value = Outcome.Failure(DomainError.Network)
-            val viewModel = StartCallViewModel(SavedStateHandle(), contacts, camera)
+            val viewModel = StartCallViewModel(SavedStateHandle(), contacts, camera, dispatcher)
 
             viewModel.uiState.test {
                 skipItems(1)
