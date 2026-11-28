@@ -10,11 +10,9 @@ import dev.kyralabs.pingogram.core.domain.model.ConferenceTarget
 import dev.kyralabs.pingogram.core.domain.model.GroupCall
 import dev.kyralabs.pingogram.core.domain.model.GroupCallParticipant
 import dev.kyralabs.pingogram.core.domain.model.GroupCallParticipantVideo
-import dev.kyralabs.pingogram.core.domain.model.GroupCallVideoQuality
 import dev.kyralabs.pingogram.core.domain.model.MessageSender
 import dev.kyralabs.pingogram.core.domain.model.NetworkStatus
 import dev.kyralabs.pingogram.core.domain.model.NetworkType
-import dev.kyralabs.pingogram.core.domain.model.StreamSegment
 import dev.kyralabs.pingogram.core.domain.repository.ConferenceCallRepository
 import dev.kyralabs.pingogram.core.domain.repository.GroupCallRepository
 import dev.kyralabs.pingogram.core.domain.repository.NetworkRepository
@@ -24,8 +22,6 @@ import dev.kyralabs.pingogram.feature.calls.engine.CallMediaState
 import dev.kyralabs.pingogram.feature.calls.engine.GroupCallMode
 import dev.kyralabs.pingogram.feature.calls.engine.GroupCallSession
 import dev.kyralabs.pingogram.feature.calls.engine.IncomingVideo
-import dev.kyralabs.pingogram.feature.calls.engine.SegmentResult
-import dev.kyralabs.pingogram.feature.calls.engine.StreamQuality
 import dev.kyralabs.pingogram.feature.calls.engine.StreamRequest
 import dev.kyralabs.pingogram.feature.calls.engine.VideoFrameSink
 import dev.kyralabs.pingogram.feature.calls.engine.VideoQuality
@@ -33,7 +29,6 @@ import dev.kyralabs.pingogram.feature.calls.system.CallSystem
 import dev.kyralabs.pingogram.feature.calls.system.SystemCall
 import dev.kyralabs.pingogram.feature.calls.system.SystemCallListener
 import dev.kyralabs.pingogram.feature.calls.system.SystemCallRequest
-import dev.kyralabs.pingogram.feature.calls.system.SystemEndCause
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -1057,33 +1052,6 @@ class GroupCallManager
 private class SinkHolder(
     val sink: VideoFrameSink?,
 )
-
-private fun GroupCallEndReason.toSystemCause(): SystemEndCause =
-    when (this) {
-        GroupCallEndReason.Left -> SystemEndCause.Local
-        GroupCallEndReason.Ended -> SystemEndCause.Remote
-        GroupCallEndReason.Disconnected, is GroupCallEndReason.Failed -> SystemEndCause.Error
-    }
-
-private fun StreamQuality.toVideoQuality(): GroupCallVideoQuality =
-    when (this) {
-        StreamQuality.Thumbnail -> GroupCallVideoQuality.Thumbnail
-        StreamQuality.Medium -> GroupCallVideoQuality.Medium
-        StreamQuality.Full -> GroupCallVideoQuality.Full
-    }
-
-private fun StreamSegment.toSegmentResult(): SegmentResult =
-    when (this) {
-        is StreamSegment.Data -> SegmentResult.Data(bytes)
-        StreamSegment.NotReady -> SegmentResult.NotReady
-        StreamSegment.Unavailable -> SegmentResult.ResyncNeeded
-    }
-
-private fun MessageSender.id(): Long =
-    when (this) {
-        is MessageSender.User -> userId
-        is MessageSender.Chat -> chatId
-    }
 
 /** A video a voice chat receives: [participant]'s camera or shared screen ([isScreen]). */
 private data class ShownVideo(

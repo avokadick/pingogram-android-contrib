@@ -982,14 +982,3 @@ class CallManager
     }
 
 private fun CallState.isRinging() = this is CallState.Pending
-
-private data class VideoSinks(
-    val local: VideoFrameSink? = null,
-    val remote: VideoFrameSink? = null,
-)
-
-/** The camera a call (or a voice chat) sends and the most it sends. */
-internal data class CameraSource(
-    val camera: CallCamera,
-    val quality: VideoQuality,
-)
