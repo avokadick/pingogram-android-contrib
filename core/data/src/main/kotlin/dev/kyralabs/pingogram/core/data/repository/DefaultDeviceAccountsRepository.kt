@@ -59,7 +59,7 @@ class DefaultDeviceAccountsRepository
         private fun Accounts.Account.summary(isActive: Boolean): Flow<DeviceAccount?> {
             val users = component.userRepository()
             val me =
-                combine(users.myUserId, users.users) { id, all -> id?.let(all::get) }
+                combine(users.myUserId, users.profiles) { id, all -> id?.let(all::get) }
             val unread = component.chatRepository().unreadChatCount(ChatListType.Main).map { it.unreadCount }
             val signedIn = component.authRepository().authStep.map { it == AuthStep.Ready }
             return combine(signedIn, me, unread) { ready, user, unreadChats ->

@@ -35,7 +35,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Changed
 - Someone going online or offline no longer makes the contact pickers (Start a call, Add people, a story's
-  Selected people) or the home-screen widgets redo their work, and the pickers filter off the main thread.
+  Selected people), the home-screen widgets, reactions, poll voters, bot commands, scheduled and pinned messages,
+  topics, recent calls, story viewers, the media viewer, Catch-up, Unanswered or Cleanup redo their work, and the
+  pickers filter off the main thread.
 - Drafts and Unanswered no longer load your whole chat list: Unanswered stops at chats older than 30 days, and
   Drafts loads more as you scroll to its end.
 - Opening and leaving a video call no longer holds up the call screen while its video is set up and taken down.

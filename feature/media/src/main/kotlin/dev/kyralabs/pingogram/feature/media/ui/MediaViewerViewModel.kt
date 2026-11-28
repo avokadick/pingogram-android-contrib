@@ -272,7 +272,12 @@ class MediaViewerViewModel internal constructor(
 
     /** The items, mapped on [dispatcher]. */
     private val listing: Flow<Listing> =
-        combine(viewer, revealedSpoilers, userRepository.users, senderChatTitles) { viewer, revealed, users, titles ->
+        combine(
+            viewer,
+            revealedSpoilers,
+            userRepository.profiles,
+            senderChatTitles,
+        ) { viewer, revealed, users, titles ->
             val items = viewer.window?.let { mapper.map(it, revealed, users, titles) } ?: persistentListOf()
             Listing(viewer.load, items, viewer.currentId)
         }.flowOn(dispatcher)

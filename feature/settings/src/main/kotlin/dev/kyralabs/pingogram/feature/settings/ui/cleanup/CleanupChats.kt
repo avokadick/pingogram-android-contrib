@@ -94,7 +94,7 @@ internal class CleanupSources(
         joinDates: ChatJoinDates,
     ) : this(
         chats = chatRepository.chatList(ChatListType.Main),
-        users = userRepository.users,
+        users = userRepository.profiles,
         me = userRepository.myUserId,
         locked = chatLock.lockedChatIds,
         openings = openings.openings,

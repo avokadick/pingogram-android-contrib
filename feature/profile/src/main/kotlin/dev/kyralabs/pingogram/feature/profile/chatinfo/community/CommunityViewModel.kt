@@ -195,7 +195,7 @@ class CommunityViewModel internal constructor(
                                 itemOf(
                                     CommunityChat(request.chatId, canViewHistory = true, isHidden = request.isHidden),
                                 ),
-                                userRepository.users.map { it[request.senderUserId] }.distinctUntilChanged(),
+                                userRepository.user(request.senderUserId),
                             ) { chat, sender ->
                                 chat?.let {
                                     AddChatRequestItem(
@@ -358,8 +358,8 @@ class CommunityViewModel internal constructor(
                     }
 
                     is ChatType.Private -> {
-                        userRepository.users.map { users ->
-                            val isBot = users[type.userId]?.type == UserType.Bot
+                        userRepository.user(type.userId).map { user ->
+                            val isBot = user?.type == UserType.Bot
                             chat.item(
                                 communityChat,
                                 if (isBot) CommunityChatKind.Bot else CommunityChatKind.Chat,

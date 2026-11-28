@@ -125,6 +125,8 @@ class ForumTopicsViewModelTest {
                 viewModel(mutedWords = MutedWordSettings(enabled = true, words = persistentListOf("spoiler")))
 
             assertEquals(UiText.resource(UiR.string.preview_muted_word), viewModel.rows.single().preview)
+            // Names and photos: profiles, which no one going online changes.
+            assertEquals(0, users.wholeMapCollections)
         }
 
     @Test

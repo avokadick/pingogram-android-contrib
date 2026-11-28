@@ -127,7 +127,7 @@ class MessageInteractionsViewModel internal constructor(
         combine(
             combine(request, selected, lists, ::Opened),
             lookedUp,
-            userRepository.users,
+            userRepository.profiles,
             clock.minutes,
             removal.question,
         ) { opened, lookedUp, users, now, question -> opened.toSheet(lookedUp, users, now, question) }
