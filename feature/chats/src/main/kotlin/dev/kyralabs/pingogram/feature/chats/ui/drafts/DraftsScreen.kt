@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,6 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,6 +46,8 @@ import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.feature.chats.R
 import dev.kyralabs.pingogram.feature.chats.ui.SearchMessageRow
 import dev.kyralabs.pingogram.feature.chats.ui.preview.DraftsPreviewStates
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
@@ -118,8 +125,21 @@ private fun DraftsList(
     val margin = MaterialTheme.spacing.windowMarginCompact
     val motionScheme = MaterialTheme.motionScheme
     val drafts = content.drafts
+    val listState = rememberLazyListState()
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val layout = listState.layoutInfo
+            val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: -1
+            // The row count, so that drafts that leave the end near ask again.
+            layout.totalItemsCount.takeIf { it > 0 && lastVisible >= it - 1 - LOAD_MORE_THRESHOLD }
+        }.filterNotNull()
+            .distinctUntilChanged()
+            .collect { currentOnEvent(DraftsEvent.ShowMore) }
+    }
     LazyColumn(
         modifier = modifier,
+        state = listState,
         contentPadding = contentPadding,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -170,6 +190,9 @@ private fun NoDrafts(modifier: Modifier) {
 
 /** The content type of the list's rows. */
 private const val DRAFT_ROW = "draft"
+
+/** How near the last draft the page asks for more. */
+private const val LOAD_MORE_THRESHOLD = 5
 
 @PingogramPreviews
 @Composable

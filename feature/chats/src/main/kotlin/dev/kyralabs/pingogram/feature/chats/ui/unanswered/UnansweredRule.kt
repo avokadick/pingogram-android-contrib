@@ -12,7 +12,8 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Whether a chat is unanswered at [now] (`REQUIREMENTS.md` FR-X22): a private chat with a person (never a bot, a
- * deleted account or the user's own Saved Messages, [myUserId]) whose last message is theirs, not a service message,
+ * deleted account, Telegram's own accounts, which send codes and notices, or the user's own Saved Messages,
+ * [myUserId]) whose last message is theirs, not a service message,
  * and has had no answer for [afterDays] days, at most [MAX_AGE]; never a [locked] chat, nor one [dismissed] with that
  * same last message.
  */
@@ -35,7 +36,9 @@ internal class UnansweredRule(
         val waiting = (now.epochSecond - message.date).seconds
         return type is ChatType.Private &&
             type.userId != myUserId &&
+            type.userId != SERVICE_NOTIFICATIONS_USER_ID &&
             user?.type == UserType.Regular &&
+            !user.isSupport &&
             chat.id !in locked &&
             !message.isOutgoing &&
             message.content !is MessageContent.Service &&
@@ -46,5 +49,8 @@ internal class UnansweredRule(
     companion object {
         /** A chat whose last message is older than this is no longer offered: the talk has moved on. */
         val MAX_AGE: Duration = 30.days
+
+        /** Telegram's service notifications account (login codes, notices): no one to answer. */
+        private const val SERVICE_NOTIFICATIONS_USER_ID = 777_000L
     }
 }

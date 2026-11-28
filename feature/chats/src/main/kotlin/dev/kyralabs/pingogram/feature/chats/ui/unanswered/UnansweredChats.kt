@@ -14,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -35,7 +36,7 @@ class UnansweredChats
         private val chatLock: ChatLockRepository,
         private val dismissals: UnansweredDismissalRepository,
         private val settings: UnansweredSettingsRepository,
-        clock: WallClock,
+        private val clock: WallClock,
     ) {
         /** The unanswered chats, the oldest last message first, then every change and every minute. */
         val chats: Flow<List<Chat>> = chatsAt(clock.minutes)
@@ -67,16 +68,29 @@ class UnansweredChats
                 .distinctUntilChanged()
 
         /**
-         * Once collected, false while the rest of the main list loads, page by page, until it ends or a page fails;
-         * then true.
+         * Once collected, false while more of the main list loads, page by page, until the list ends, a page fails, or
+         * the chats loaded reach back past [UnansweredRule.MAX_AGE]: the list goes newest first, so none after them is
+         * offered; then true.
          */
         val loaded: Flow<Boolean> =
             flow {
                 emit(false)
+                val cutoff = clock.now().epochSecond - UnansweredRule.MAX_AGE.inWholeSeconds
                 // Each page reaches the list's flow by itself.
-                do {
+                while (!chatRepository.chatList(ChatListType.Main).first().reachesBefore(cutoff)) {
                     val more = (chatRepository.loadChats(ChatListType.Main) as? Outcome.Success)?.value == true
-                } while (more)
+                    if (!more) break
+                }
                 emit(true)
             }
     }
+
+/**
+ * Whether the last chat of this list not pinned there was last active (its last message, or a newer draft, which also
+ * places it) before [epochSecond]: every chat after it in the list was too.
+ */
+private fun List<Chat>.reachesBefore(epochSecond: Long): Boolean {
+    val last = lastOrNull { chat -> chat.positions.none { it.list == ChatListType.Main && it.isPinned } }
+    if (last == null) return false
+    return maxOf(last.lastMessage?.date ?: 0, last.draft?.date ?: 0) < epochSecond
+}
