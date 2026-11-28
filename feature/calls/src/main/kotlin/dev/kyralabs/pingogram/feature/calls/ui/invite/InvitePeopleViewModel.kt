@@ -5,6 +5,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.kyralabs.pingogram.core.common.Dispatcher
+import dev.kyralabs.pingogram.core.common.PingogramDispatchers.Default
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.ProfilePhoto
@@ -13,10 +15,12 @@ import dev.kyralabs.pingogram.core.domain.model.UserType
 import dev.kyralabs.pingogram.core.domain.repository.ContactRepository
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import java.util.Locale
 import javax.inject.Inject
@@ -60,6 +64,7 @@ class InvitePeopleViewModel
     internal constructor(
         private val savedStateHandle: SavedStateHandle,
         contacts: ContactRepository,
+        @Dispatcher(Default) dispatcher: CoroutineDispatcher,
     ) : ViewModel() {
         private val excluded = MutableStateFlow<Set<Long>>(emptySet())
 
@@ -68,12 +73,13 @@ class InvitePeopleViewModel
         private val pickedIds = savedStateHandle.getStateFlow(KEY_PICKED, LongArray(0))
 
         val uiState: StateFlow<InvitePeopleUiState> =
-            combine(contacts.contacts(), excluded, query, pickedIds) { outcome, excluded, query, picked ->
+            combine(contacts.contactProfiles(), excluded, query, pickedIds) { outcome, excluded, query, picked ->
                 when (outcome) {
                     is Outcome.Failure -> InvitePeopleUiState.Error(outcome.error)
                     is Outcome.Success -> content(outcome.value, excluded, query, picked.toSet())
                 }
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), InvitePeopleUiState.Loading)
+            }.flowOn(dispatcher)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), InvitePeopleUiState.Loading)
 
         /** The picked users, in the order they were picked. */
         val picked: List<Long> get() = pickedIds.value.toList()

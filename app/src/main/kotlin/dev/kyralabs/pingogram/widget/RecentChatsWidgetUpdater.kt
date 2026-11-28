@@ -222,7 +222,8 @@ class RecentChatsWidgetUpdater
                 val unread = chatRepository.unreadMessageCount(ChatListType.Main).map { it.unreadUnmutedCount }
                 combine(
                     combine(chats, unread, ::Pair),
-                    combine(account.users.users, account.localNames.names, account.texts(), ::Triple),
+                    // Names and contact marks only: profiles, which no one going online changes.
+                    combine(account.users.profiles, account.localNames.names, account.texts(), ::Triple),
                     account.users.myUserId,
                     account.groups.supergroups,
                     loaded,
