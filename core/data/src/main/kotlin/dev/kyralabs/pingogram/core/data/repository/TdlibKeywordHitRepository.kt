@@ -133,9 +133,9 @@ class TdlibKeywordHitRepository internal constructor(
 
     /** Whether [message] may match a word: it does, or the settings are not read yet. */
     private fun mayMatch(message: TdApi.Message): Boolean {
-        val text = message.matchableText() ?: return false
-        val matcher = matching.value?.matcher ?: return true
-        return !matcher.isEmpty && matcher.firstMatch(text) != null
+        val text = message.matchableText()
+        val matcher = matching.value?.matcher
+        return text != null && (matcher == null || !matcher.isEmpty && matcher.firstMatch(text) != null)
     }
 
     private suspend fun consider(message: TdApi.Message) {
