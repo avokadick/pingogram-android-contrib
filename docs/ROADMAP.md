@@ -280,6 +280,28 @@ Features, in this order:
 
 ## v2.7.0
 
+v2.6.0 is not released on its own: its work and v2.7.0's ship together in the next release (owner, 2026-11-28).
+
+Platform, each an ADR for the owner first (owner decision 2026-11-28):
+- [ ] UnifiedPush for `foss` (ADR 0004, "UnifiedPush for `foss`"): a spike against several distributors, then an ADR;
+  the connector library is a dependency for the owner to approve; a switch, off by default; `gms` keeps Firebase
+- [ ] Mini Apps (bots' web apps): an ADR on TDLib's web app functions, a WebView with Telegram's bridge, what it must
+  not allow (no payments, §1.2), third-party web content under `PRIVACY.md`, and Telegram's terms; a switch, off by
+  default
+- [ ] F-Droid's build: the call engine and WebRTC built from source (`docs/adr/0030-calls-in-the-fdroid-build.md`).
+  F-Droid's inclusion policy checked first; a spike picks the engine (NTgCalls on a WebRTC tree compiled with the NDK
+  alone, or tgcalls as Telegram X builds it, keeping 1:1 video, voice chats, live streams, screen sharing and
+  conference calls) and ends in an ADR; then every APK, GitHub's included, is built from those sources, and the
+  F-Droid submission follows (owner, 2026-11-25)
+
+Features (owner decision 2026-11-28):
+- [ ] One look for the theme and the wallpaper (an ADR first): the wallpaper's colors for the whole app as a choice
+  beside the color themes (ADR 0016, ADR 0041)
+- [ ] Custom emoji pack management: the user's custom emoji sets listed, reordered, archived and removed, and a pack's
+  page from a tapped custom emoji
+- [ ] Bot reply keyboards: a bot's custom keyboard in place of the system one, resized and one-time as the bot asks;
+  phone, location and poll buttons ask the user first
+
 From the second review of 2026-11-26, what is not fixed before v2.6.0 (owner decision 2026-11-26):
 
 - [ ] Calls: "Add people" survives its screen closing; starting and answering a call run outside the screen's scope;
@@ -302,8 +324,6 @@ From the second review of 2026-11-26, what is not fixed before v2.6.0 (owner dec
 
 ## Later
 
-- [ ] UnifiedPush for `foss` (ADR 0004, "UnifiedPush for `foss`"): a spike against several distributors, then an ADR
-- [ ] One look for the theme and the wallpaper (an ADR first)
 - [ ] Refactors from the review of 2026-11-23, each when a feature next touches its area: `CallManager` and
   `GroupCallManager` share their call binding, camera, hold and finish code; `MainRoutes` split so a route edit stops
   recompiling every feature; `ChatListViewModel`'s 20 parameters; the code `ProfileViewModel` and `ChatInfoViewModel`
@@ -313,10 +333,6 @@ From the second review of 2026-11-26, what is not fixed before v2.6.0 (owner dec
 - [ ] A native sticker renderer only if a trace shows Lottie's software rendering missing frames after v2.5.0's
   scheduling fixes; no Rust toolchain (the review of 2026-11-23: the slow paths are mapping and flows, and the APK
   budget is tight)
-- [ ] F-Droid's build: the call engine and WebRTC built from source (`docs/adr/0030-calls-in-the-fdroid-build.md`). A
-  spike picks the engine (NTgCalls on a WebRTC tree compiled with the NDK alone, or tgcalls as Telegram X builds it,
-  keeping 1:1 video, voice chats, live streams, screen sharing and conference calls) and ends in an ADR; then every
-  APK, GitHub's included, is built from those sources, and the F-Droid submission follows (owner, 2026-11-25)
 
 Not planned, as they break Telegram's terms or `CLAUDE.md`'s rules (owner, 2026-11-23): appearing offline while online,
 reading without read receipts, keeping deleted or edited messages, hiding or filtering sponsored messages, poll results
@@ -327,9 +343,9 @@ Not pursued: IzzyOnDroid (owner, 2026-11-25).
 
 ## Backlog (unscheduled)
 
-Group video calls, Premium features surface, custom emoji packs management, bot
-reply keyboards and web apps (Mini Apps WebView), payments, business features, Wear OS companion, composing rich messages
-(the rich text editor, owner 2026-11-11: Pingogram shows them, `docs/audit/feature-gaps-telegram-2026.md`).
+Premium features surface, payments, business features, Wear OS companion, composing rich messages (the rich text
+editor, owner 2026-11-11: Pingogram shows them, `docs/audit/feature-gaps-telegram-2026.md`). Video in group calls
+shipped with voice chats (ADR 0024); custom emoji packs, bot reply keyboards and Mini Apps moved to v2.7.0.
 
 - [ ] Reaction notifications, once TDLib handles reaction pushes (owner decision 2026-11-19; `docs/TDLIB.md`,
   "Reaction and poll-vote notifications")
