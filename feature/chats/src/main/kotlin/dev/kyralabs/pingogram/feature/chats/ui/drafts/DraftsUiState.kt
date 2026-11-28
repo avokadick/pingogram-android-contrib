@@ -27,6 +27,9 @@ sealed interface DraftsEvent {
     data class Open(
         val chatId: Long,
     ) : DraftsEvent
+
+    /** The last drafts show: more of the lists load, for the next ones. */
+    data object ShowMore : DraftsEvent
 }
 
 /** One-off effects of [DraftsViewModel], handled by the page once each. */

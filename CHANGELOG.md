@@ -36,6 +36,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 ### Changed
 - Someone going online or offline no longer makes the contact pickers (Start a call, Add people, a story's
   Selected people) or the home-screen widgets redo their work, and the pickers filter off the main thread.
+- Drafts and Unanswered no longer load your whole chat list: Unanswered stops at chats older than 30 days, and
+  Drafts loads more as you scroll to its end.
 - Opening and leaving a video call no longer holds up the call screen while its video is set up and taken down.
 - The Feed tab shows the channel posts already on your phone at once, then the newest ones as they arrive.
 - The emoji panel scrolls with less work: each emoji is laid out once and kept.
@@ -54,6 +56,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 - Calls: starting, answering or adding people to a call carries on when you leave the call screen; leaving a group call
   while it connects no longer leaves you in it; and a video call you start keeps its camera when the app is in the
   background.
+- Unanswered no longer lists Telegram's own accounts, such as the one that sends login codes.
 - Ending a call or leaving a voice chat right as it started no longer closes the app.
 - A damaged animated sticker or custom emoji no longer closes the app, and no longer keeps other stickers from
   playing: it stays still instead.
