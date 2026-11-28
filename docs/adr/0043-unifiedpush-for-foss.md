@@ -1,0 +1,174 @@
+# 0043 — UnifiedPush for `foss`: Telegram's Web Push as a wake-up, through the user's distributor
+
+Status: **proposed**, waiting for the owner (nothing is built before the owner accepts it) · Date: 2026-11-28 ·
+Milestone: v2.7.0, platform (owner decision 2026-11-28, `docs/ROADMAP.md`); follows `docs/adr/0004-push-delivery.md`,
+"UnifiedPush for `foss`"
+
+## Context
+
+`foss` has no push: new messages arrive in the background only while TDLib's connection stays open, which on a phone
+that freezes background apps means "Keep connected" and its foreground service
+(`docs/adr/0003-keep-connected-foreground-service.md`), a notification that never goes away and a connection of
+Pingogram's own all day. UnifiedPush lets the user pick a push *distributor* app (ntfy, NextPush, Sunup,
+Conversations…) that keeps one connection for every app on the phone and hands each app the messages its servers
+receive at a URL (the endpoint) the distributor gave it.
+
+### What Telegram sends (https://core.telegram.org/api/push-updates, `account.registerDevice`)
+
+- **Simple push, type 4** (`deviceTokenSimplePush(endpoint)`): "a simple PUT request with a `version=number` payload to
+  the specified HTTPS endpoint every time a relevant message is received: upon receiving such a notification, clients
+  should connect to the MTProto API and fetch updates" ("this push type can also be used by … UnifiedPush").
+- **Web push, type 10** (`deviceTokenWebPush(endpoint, p256dh_base64url, auth_base64url)`): the endpoint and the
+  client's P-256 key and auth secret; "payloads can also be encrypted using P-256 Elliptic Curve Diffie-Hellman", with
+  a link to RFC 8291. The page names no encoding, VAPID key, TTL or urgency, and does not say what the decrypted body
+  holds. Two implementations that receive it say Telegram encrypts with the **pre-RFC `aesgcm` scheme**
+  (draft-ietf-webpush-encryption-04), with its `Encryption` and `Crypto-Key` parameters in HTTP headers, sent by
+  `POST`, without VAPID (Mercurygram's `aesgcm-proxy` README and its client's `WebPushDecryptor`); UnifiedPush's
+  `common-proxies` has a gateway for exactly that ("Appends WebPush AESGCM headers to the message body").
+- **Credentials**: Telegram's page asks for uploaded credentials only for APNS and GCM ("application certificates
+  (APNS) or an application key (GCM) must be specified in the application settings"); nothing for types 4 and 10.
+  TDLib's general `DeviceToken` comment says "valid server authentication data must be uploaded at
+  https://my.telegram.org". A Telegram-FOSS user reports type 4 working through ntfy with that app's `api_id`
+  (Telegram-FOSS PR #715, "it works, but sometimes notifications are heavily delayed"). **Not verified**: whether
+  my.telegram.org shows any push setting for Pingogram's `api_id` (the owner can look while logged in).
+
+### What TDLib does with it (tdlib/td master `fb93d53`; the pinned `TdApi` has the same types, checked with `javap`)
+
+- `DeviceTokenManager.cpp`: type 4 sends the endpoint as it is; type 10 checks it and sends
+  `{"endpoint":…,"keys":{"p256dh":…,"auth":…}}`. TDLib asks Telegram's own MTProto encryption of the payload (the
+  `secret`, ADR 0004) only for FCM, APNS VoIP and Huawei; `deviceTokenWebPush` has no `encrypt`. Registrations always
+  set `no_muted`, so muted chats send no push. TDLib re-registers at every start and answers an unchanged registration
+  locally, as for FCM.
+- `processPushNotification` reads FCM- and APNS-shaped JSON (`loc_key`, a `p` field it decrypts with the `secret`);
+  `NotificationManager.cpp` has nothing for Web Push. A body that is not JSON (`version=…`) fails with 400. So neither
+  type's push is for `processPushNotification`: a push only says "connect", and TDLib, once connected, fetches what is
+  new and its notification engine shows it (`updateNotificationGroup`, rendered by `core:notifications` as today).
+
+### Distributors (each one's server code, read 2026-11-28)
+
+| Distributor | Accepts `PUT` (simple push) | Accepts `POST` (Web Push) | Notes |
+|---|---|---|---|
+| ntfy (ntfy.sh or self-hosted) | yes | yes | 4,096-byte limit; a `specialUse` foreground service keeps its connection, "even when your phone is in doze mode" |
+| NextPush (Nextcloud) | no | yes | needs the user's Nextcloud server |
+| Sunup (Mozilla autopush) | no | yes | needs `Content-Encoding` (accepts `aesgcm`) and a `TTL` header |
+| Conversations (`up.conversations.im`) | no | yes | 4,096-byte limit |
+| Prosody `mod_unified_push` | no | yes | 413 over 4,096 bytes |
+
+Gotify's distributor is deprecated. So simple push reaches ntfy only, Web Push every distributor. **Not verified**:
+whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push bodies are.
+
+### The connector library and the protocol
+
+- `org.unifiedpush.android:connector` **3.3.6** (2026-11-18), **Apache-2.0**, minSdk 16. It depends on `kotlin-stdlib`
+  and, at run time, **Google Tink 1.24.0** (the JVM build), which brings protobuf-java 4.33.6 and Gson 2.13.2: none of
+  them Play services or Firebase (the `foss` build's `GoogleFree` check passes), but all `com.google.*` libraries.
+  **Size before shrinking: about 5.3 MB** (the AAR 169,537 B, Tink 2,976,935 B, protobuf-java 1,886,534 B, Gson
+  289,901 B); **after R8 not measured**. It merges `WAKE_LOCK` (for every API level; `foss` has it only to API 30), an
+  exported `RaiseToForegroundService` and an exported receiver into the manifest.
+- Tink is there to decrypt RFC 8291 (`aes128gcm`) messages; a message it cannot decrypt arrives with
+  `decrypted = false`. Telegram's `aesgcm` is one of those, so for Pingogram the library's 5 MB of cryptography would do
+  nothing.
+- The protocol itself is small and public (https://unifiedpush.org/developers/spec/android/): the app broadcasts
+  `org.unifiedpush.android.distributor.REGISTER` with a random token, identifying itself by an immutable
+  `PendingIntent` (below Android 14) or `FLAG_SHARE_IDENTITY` (14+); it receives `NEW_ENDPOINT`, `MESSAGE` (1 to 4,096
+  bytes), `UNREGISTERED`, `REGISTRATION_FAILED` and `TEMP_UNAVAILABLE` as broadcasts. "The distributor MUST raise the
+  application to the foreground importance for 5 seconds when sending" a message (a temporary allow-list or binding
+  the app's raise service). A UnifiedPush message is not on Android's list of exemptions for starting foreground
+  services from the background (only high-priority FCM is), so what the app may do in those 5 s depends on that raise.
+- The separate `embedded-fcm-distributor` artifact (Firebase inside the app) stays out of `foss`.
+- unifiedpush.org's guidance (https://unifiedpush.org/developers/ux/): offer the choice during setup, show a
+  distributor picker only when more than one is installed, leave the app's own package out of the list, and fall back
+  to another method (here "Keep connected") when there is none.
+
+## Decision (proposed)
+
+1. **Web Push (type 10) as a wake-up.** Each account registers `deviceTokenWebPush` with its own endpoint and the
+   P-256 key and auth secret the phone generated; every message from the distributor means "connect", whatever its
+   content: Pingogram does not decrypt it (the encoding is unverified, and a message anyone could post to the endpoint
+   must not be trusted as content). Web Push reaches every distributor above; simple push only ntfy. If a phone test
+   shows Telegram's Web Push failing on a distributor that accepts `PUT`, simple push becomes that distributor's
+   fallback, decided then. This replaces ADR 0004's "start with `deviceTokenSimplePush`", written before the
+   distributors' servers were read; once accepted, ADR 0004 points here. Decrypting `aesgcm` to hand TDLib the content (fewer connections) is a later, separate
+   decision.
+2. **How a push becomes a notification.** The message's receiver starts the account's TDLib client if the process was
+   dead, sets the network online and waits, within the distributor's window (`goAsync`, at most 9 s), until TDLib is
+   connected and has no pending notifications; what is still open then continues in an expedited WorkManager job (no
+   foreground service). TDLib fetches the updates and its notification engine posts them through `core:notifications`,
+   exactly as with "Keep connected". Pushes arriving while a wake-up runs only extend it.
+3. **Several accounts**: one UnifiedPush instance, endpoint and key pair per account slot, so a push wakes only its
+   account; no `other_user_ids`. Logging out unregisters that instance and the token at Telegram (an empty token).
+4. **The switch**: Settings → Notifications → "Push through UnifiedPush", `foss` only, off by default, in settings search
+   and backed up (`notifications.unified_push`; the distributor choice itself is not backed up: it names an app on this
+   phone). On: with one distributor it is used; with several, a picker (Material 3 Expressive radio list, Pingogram's
+   own package left out); with none, the switch stays off and says why: "Needs a UnifiedPush distributor app, such as
+   ntfy", with a button that opens ntfy's F-Droid page (a link the user taps). Distributor removed or `UNREGISTERED`:
+   the switch turns off with a notice, and "Keep connected" is suggested. Once push is registered, "Keep connected"
+   says it is not needed; both may stay on.
+5. **The protocol**: the owner chooses (questions below) between the connector library and Pingogram's own
+   implementation of the public protocol. Recommended: **Pingogram's own**, in `app/src/foss`, about 300 lines with
+   tests: the broadcasts above, the token in Pingogram's settings, the key pair from the platform's
+   `KeyPairGenerator("EC")` (secp256r1) kept in the Android Keystore, a raise service for the distributor to bind, and
+   no new dependency. The connector's 5.3 MB (before R8) bring RFC 8291 decryption Telegram's pushes cannot use, three
+   `com.google.*` libraries into the Google-free build, and `WAKE_LOCK` for every version.
+6. **Nothing Google in `foss`**: unchanged and enforced (`check<FossVariant>GoogleFree`); `gms` keeps Firebase
+   (ADR 0004) and offers no UnifiedPush.
+7. **Order of work** after acceptance, each PR under the size limit: (1) the protocol and its tests, behind the switch
+   (off); (2) registration with TDLib per account and the wake-up; (3) the settings UI, picker, no-distributor and
+   removed-distributor states; (4) the manifest's receiver and raise service, a PR for the owner (manifest), with
+   `AppManifestTest`; (5) `PRIVACY.md`, `REQUIREMENTS.md` FR-N3 and §6.2, `docs/TDLIB.md` and `CHANGELOG.md`.
+
+## Battery
+
+- With UnifiedPush, the phone keeps one connection for all its apps (the distributor's); Pingogram keeps none and
+  runs only for a few seconds per push: a TDLib connection and its sync, then nothing. "Keep connected" instead keeps
+  TDLib's connection and a foreground service up all day.
+- Each push costs a wake-up and a connection, where FCM in `gms` carries the content and often needs none. Muted chats
+  send no push (`no_muted`); a busy unmuted group sends one per message, coalesced while a wake-up is running. ntfy's
+  own connection is a foreground service; that cost is the distributor's and shared with the user's other apps.
+- Delivery under Doze depends on the distributor; ntfy says it delivers in Doze.
+
+## Privacy
+
+- Telegram's servers learn the endpoint (the distributor's server and a random path) and send each push there; the
+  distributor's server (ntfy.sh, the user's own server, Mozilla's or Nextcloud's) sees when a push arrives for that
+  endpoint and its size, and holds an encrypted body it cannot read. Pingogram itself still talks only to Telegram;
+  the distributor app talks to its server. `PRIVACY.md` and `REQUIREMENTS.md` §6.2 say so when it is built.
+- A forged message (anyone who learns the endpoint) can only make Pingogram connect and find nothing new.
+
+## Questions for the owner
+
+1. **The dependency**: Pingogram's own implementation of the protocol (recommended, no dependency), or the connector
+   3.3.6 (Apache-2.0, about 5.3 MB before R8 with Tink, protobuf-java and Gson, after R8 to be measured in its PR)?
+2. **The manifest** (a later PR for the owner): an exported receiver for the distributor's broadcasts and a raise
+   service; no new permission with the own implementation (the connector would add `WAKE_LOCK` for every version).
+3. **my.telegram.org**: whether Pingogram's app page there shows any push setting (types 4 and 10 need none per
+   Telegram's page; one look settles TDLib's general remark).
+4. **Phone tests** (needed before the switch ships): ntfy, NextPush and Sunup at least, each with a push in Doze, a
+   killed process and two accounts.
+
+## Consequences
+
+- `foss` users can have notifications without Google and without "Keep connected", if they install a distributor.
+- A wake-up is slower than FCM's content push by a connection's time; "Keep connected" stays for users without a
+  distributor.
+- Nothing changes in `gms`.
+
+## Sources
+
+- Telegram, push updates: https://core.telegram.org/api/push-updates ; `account.registerDevice`:
+  https://core.telegram.org/method/account.registerDevice ; TDLib `td_api.tl` (`deviceTokenSimplePush`,
+  `deviceTokenWebPush`, `processPushNotification`): https://github.com/tdlib/td/blob/master/td/generate/scheme/td_api.tl
+- TDLib source: https://github.com/tdlib/td/blob/fb93d53452290a7d3baa471e0e527e2a81e3411d/td/telegram/DeviceTokenManager.cpp ,
+  https://github.com/tdlib/td/blob/fb93d53452290a7d3baa471e0e527e2a81e3411d/td/telegram/NotificationManager.cpp
+- UnifiedPush: Android spec https://unifiedpush.org/developers/spec/android/ , UX https://unifiedpush.org/developers/ux/ ,
+  distributors https://unifiedpush.org/users/distributors/ , connector https://codeberg.org/UnifiedPush/android-connector
+  and https://repo1.maven.org/maven2/org/unifiedpush/android/connector/3.3.6/connector-3.3.6.pom ,
+  common-proxies https://codeberg.org/UnifiedPush/common-proxies
+- Distributors' servers: ntfy https://github.com/binwiederhier/ntfy (`server/server.go`), https://docs.ntfy.sh ;
+  NextPush https://codeberg.org/NextPush/uppush (`appinfo/routes.php`); autopush-rs
+  https://github.com/mozilla-services/autopush-rs ; Conversations' up https://codeberg.org/iNPUTmice/up ; Prosody
+  https://hg.prosody.im/prosody-modules/file/tip/mod_unified_push
+- Telegram's `aesgcm`: https://github.com/Mercurygram/aesgcm-proxy , https://github.com/Mercurygram/Mercurygram ;
+  Telegram-FOSS PR #715: https://github.com/Telegram-FOSS-Team/Telegram-FOSS/pull/715 ; Monogram (simple push "depends
+  on the distributor accepting PUT"): https://github.com/monogram-android/monogram
+- Android, background foreground-service starts: https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start
