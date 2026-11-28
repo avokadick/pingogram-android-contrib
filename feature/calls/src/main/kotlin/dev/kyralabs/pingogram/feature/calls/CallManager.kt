@@ -32,6 +32,7 @@ import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart.UNDISPATCHED
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -154,6 +155,11 @@ class CallManager
         suspend fun startCall(
             userId: Long,
             withVideo: Boolean = false,
+        ) = outlive { placeCall(userId, withVideo) }
+
+        private suspend fun placeCall(
+            userId: Long,
+            withVideo: Boolean,
         ) {
             val call =
                 mutex.withLock {
@@ -202,8 +208,10 @@ class CallManager
         }
 
         /** Answers the incoming call that rings, [withVideo] with the front camera on. */
+        suspend fun answer(withVideo: Boolean = false) = outlive { accept(withVideo) }
+
         @Suppress("ReturnCount") // Guards under the lock: no call, no id yet, or nothing to answer.
-        suspend fun answer(withVideo: Boolean = false) {
+        private suspend fun accept(withVideo: Boolean) {
             val call =
                 mutex.withLock {
                     val call = live ?: return
@@ -238,8 +246,10 @@ class CallManager
          * call's link (the other person's app joins it), then [userIds] get invitations. If the conference call cannot
          * be made, the call ends with the reason.
          */
+        suspend fun upgradeToConference(userIds: List<Long>) = outlive { upgrade(userIds) }
+
         @Suppress("ReturnCount") // Guards under the lock: no call, not connected, not supported, already moving.
-        suspend fun upgradeToConference(userIds: List<Long>) {
+        private suspend fun upgrade(userIds: List<Long>) {
             val call =
                 mutex.withLock {
                     val call = live ?: return
@@ -270,6 +280,9 @@ class CallManager
                 }
             }
         }
+
+        /** Runs [block] in the app's scope, at once: a screen that closes meanwhile cancels only its own wait. */
+        private suspend fun outlive(block: suspend () -> Unit) = scope.launch(start = UNDISPATCHED) { block() }.join()
 
         /** Declines the incoming call that rings, cancels the outgoing one, or hangs up. */
         @Suppress("ReturnCount") // Guards under the lock: no call, already ended, not created yet.

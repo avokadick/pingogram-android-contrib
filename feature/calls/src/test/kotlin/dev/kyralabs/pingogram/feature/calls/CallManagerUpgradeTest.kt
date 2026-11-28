@@ -114,6 +114,22 @@ class CallManagerUpgradeTest {
         }
 
     @Test
+    fun `adding people goes on when the call's screen closes while the conference call starts`() =
+        runTest {
+            val manager = managers()
+            connected(manager)
+            val screen = backgroundScope.launchNow { manager.upgradeToConference(listOf(7L)) }
+            runCurrent()
+
+            screen.cancel()
+            groupRepository.calls.value += CONFERENCE_CALL_ID to groupCall().copy(inviteLink = CONFERENCE_LINK)
+            runCurrent()
+
+            assertEquals(listOf(CONFERENCE_LINK), repository.discardedLinks)
+            assertEquals(listOf(7L), conferences.invites.map { it.second })
+        }
+
+    @Test
     fun `a conference call that cannot be made ends the call with why`() =
         runTest {
             conferences.joinResult = Outcome.Failure(DomainError.Network)

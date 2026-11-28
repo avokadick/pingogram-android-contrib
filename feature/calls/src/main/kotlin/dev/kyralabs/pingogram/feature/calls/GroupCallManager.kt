@@ -255,7 +255,8 @@ class GroupCallManager
                 val call = live ?: return
                 if (call.phase is GroupCallPhase.Ended) return
                 val id = call.groupCallId
-                scope.launch { repository.leave(id) }
+                // A conference call still joining has no id yet: connect() leaves it once TDLib answers.
+                if (id != 0) scope.launch { repository.leave(id) }
                 finish(call, GroupCallEndReason.Left)
             }
         }
@@ -529,26 +530,37 @@ class GroupCallManager
                 }
 
                 is Outcome.Success -> {
-                    call.scope.launch { session.state.collect { media -> mutex.withLock { onMedia(call, media) } } }
-                    call.scope.launch { session.mode.collect { mode -> mutex.withLock { onMode(call, mode) } } }
-                    call.scope.launch { session.streamRequests.collect { answer(call, session, it) } }
-                    call.scope.launch { call.sink.collect { session.setVideoSink(it.sink) } }
-                    call.scope.launch { call.selfSink.collect { session.setSelfVideoSink(it.sink) } }
-                    call.scope.launch { call.incoming.collect { session.receiveVideos(it) } }
-                    call.scope.launch { call.videoSinks.collect { session.setIncomingVideoSinks(it) } }
-                    call.scope.launch { session.screenEnded.collect { stopScreenSharing() } }
-                    call.scope.launch {
-                        call.camera.collect { source ->
-                            session.setCamera(source?.camera, source?.quality ?: VideoQuality.High)
-                        }
-                    }
-                    if (call.isConference) {
-                        call.scope.launch { session.unknownSources.collect { mutex.withLock { mapSources(call, it) } } }
-                    }
-                    session.connect(joined.value)
-                    repository.loadParticipants(call.groupCallId, PARTICIPANTS_PAGE)
+                    // Left while TDLib joined: the leave sent then came too early, and the account would stay in.
+                    val left = mutex.withLock { live !== call || call.phase is GroupCallPhase.Ended }
+                    if (left) repository.leave(call.groupCallId) else connectJoined(call, session, joined.value)
                 }
             }
+        }
+
+        /** Connects the engine's [session] of [call], which TDLib joined, with TDLib's answer ([params]). */
+        private suspend fun connectJoined(
+            call: Live,
+            session: GroupCallSession,
+            params: String,
+        ) {
+            call.scope.launch { session.state.collect { media -> mutex.withLock { onMedia(call, media) } } }
+            call.scope.launch { session.mode.collect { mode -> mutex.withLock { onMode(call, mode) } } }
+            call.scope.launch { session.streamRequests.collect { answer(call, session, it) } }
+            call.scope.launch { call.sink.collect { session.setVideoSink(it.sink) } }
+            call.scope.launch { call.selfSink.collect { session.setSelfVideoSink(it.sink) } }
+            call.scope.launch { call.incoming.collect { session.receiveVideos(it) } }
+            call.scope.launch { call.videoSinks.collect { session.setIncomingVideoSinks(it) } }
+            call.scope.launch { session.screenEnded.collect { stopScreenSharing() } }
+            call.scope.launch {
+                call.camera.collect { source ->
+                    session.setCamera(source?.camera, source?.quality ?: VideoQuality.High)
+                }
+            }
+            if (call.isConference) {
+                call.scope.launch { session.unknownSources.collect { mutex.withLock { mapSources(call, it) } } }
+            }
+            session.connect(params)
+            repository.loadParticipants(call.groupCallId, PARTICIPANTS_PAGE)
         }
 
         private fun onMedia(
