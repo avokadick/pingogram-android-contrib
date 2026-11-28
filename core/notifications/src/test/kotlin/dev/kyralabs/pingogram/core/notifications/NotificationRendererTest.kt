@@ -454,6 +454,30 @@ class NotificationRendererTest {
         }
 
     @Test
+    fun `the summary is posted again only when what it says changes`() =
+        runTest {
+            val harness = started()
+            harness.client.emit(updateNotificationGroup(added = listOf(messageNotification(id = 1))))
+            runCurrent()
+            val summary = harness.summary()
+
+            // The chat's notification changes, and the count under the summary stays 1.
+            harness.client.emit(
+                updateNotificationGroup(
+                    added = listOf(messageNotification(id = 2)),
+                    removed = listOf(1),
+                    totalCount = 1,
+                ),
+            )
+            runCurrent()
+            assertSame(summary, harness.summary())
+
+            harness.client.emit(updateNotificationGroup(added = listOf(messageNotification(id = 3)), totalCount = 2))
+            runCurrent()
+            assertNotSame(summary, harness.summary())
+        }
+
+    @Test
     fun `a group TDLib removes is cancelled, and the summary with the last one`() =
         runTest {
             val harness = started()

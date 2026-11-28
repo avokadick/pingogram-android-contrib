@@ -104,7 +104,9 @@ class TdlibKeywordHitRepository internal constructor(
         // Subscribed before the constructor returns, as for every TdlibUpdateCache.
         val router = client.updateRouter(scope)
         router.onUpdates(setOf(TdApi.UpdateNewMessage::class)) { update ->
-            scope.launch { consider((update as TdApi.UpdateNewMessage).message) }
+            val message = (update as TdApi.UpdateNewMessage).message
+            // Nearly every message matches no word: told here, without a coroutine for each.
+            if (mayMatch(message)) scope.launch { consider(message) }
         }
         router.onSessionEnd { scope.launch { clear() } }
     }
@@ -129,8 +131,15 @@ class TdlibKeywordHitRepository internal constructor(
         }
     }
 
+    /** Whether [message] may match a word: it does, or the settings are not read yet. */
+    private fun mayMatch(message: TdApi.Message): Boolean {
+        val text = message.matchableText() ?: return false
+        val matcher = matching.value?.matcher ?: return true
+        return !matcher.isEmpty && matcher.firstMatch(text) != null
+    }
+
     private suspend fun consider(message: TdApi.Message) {
-        val text = message.takeIf { !it.isOutgoing && it.schedulingState == null }?.content?.searchableText()
+        val text = message.matchableText()
         val matching = text?.let { matching.filterNotNull().first() }?.takeUnless { it.matcher.isEmpty }
         val match = matching?.matcher?.firstMatch(checkNotNull(text)) ?: return
         val chat = chatOf(message.chatId)?.takeIf { matching.settings.where.covers(it) } ?: return
@@ -166,6 +175,10 @@ class TdlibKeywordHitRepository internal constructor(
             withContext(io) { file?.delete() }
         }
     }
+
+    /** The text of [message] that words match: none for the user's own messages and scheduled ones. */
+    private fun TdApi.Message.matchableText(): String? =
+        takeIf { !it.isOutgoing && it.schedulingState == null }?.content?.searchableText()
 
     private fun KeywordHit.isRecent(): Boolean = date >= clock.now().epochSecond - RECENT_SECONDS
 

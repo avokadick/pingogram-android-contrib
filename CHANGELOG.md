@@ -34,6 +34,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
+- New messages take less work: keyword alerts check each one without starting a task for it, and an account's
+  notification summary is posted again only when its count or name changes.
 - Someone going online or offline no longer makes the contact pickers (Start a call, Add people, a story's
   Selected people), the home-screen widgets, reactions, poll voters, bot commands, scheduled and pinned messages,
   topics, recent calls, story viewers, the media viewer, Catch-up, Unanswered or Cleanup redo their work, and the
