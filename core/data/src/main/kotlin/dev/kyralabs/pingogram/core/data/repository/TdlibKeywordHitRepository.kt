@@ -135,7 +135,7 @@ class TdlibKeywordHitRepository internal constructor(
     private fun mayMatch(message: TdApi.Message): Boolean {
         val text = message.matchableText()
         val matcher = matching.value?.matcher
-        return text != null && (matcher == null || !matcher.isEmpty && matcher.firstMatch(text) != null)
+        return text != null && (matcher == null || (!matcher.isEmpty && matcher.firstMatch(text) != null))
     }
 
     private suspend fun consider(message: TdApi.Message) {
