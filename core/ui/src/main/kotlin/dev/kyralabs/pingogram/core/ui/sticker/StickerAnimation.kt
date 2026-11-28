@@ -24,6 +24,9 @@ interface StickerAnimation {
     val frameCount: Int
     val frameRate: Float
 
+    /** About how much memory the decoded animation holds, in bytes: what the decoded cache counts it as. */
+    val byteCount: Int
+
     /** A renderer for one player: renderers are not thread-safe, the animation is. */
     fun newRenderer(): StickerFrameRenderer
 }

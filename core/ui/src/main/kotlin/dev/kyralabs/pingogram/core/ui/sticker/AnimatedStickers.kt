@@ -29,7 +29,8 @@ import kotlin.time.TimeSource
  * which `:app` provides through [LocalAnimatedStickers]:
  *
  * - **Files**: a sticker's file is downloaded from TDLib at visible priority when it first shows ([files]), then
- *   decoded by [decoder] on [renderDispatcher]; decoded animations stay in an LRU of [MAX_DECODED], by file id.
+ *   decoded by [decoder] on [renderDispatcher]; decoded animations stay in an LRU by file id, of at most
+ *   [DECODED_BYTES] as each animation counts itself ([StickerAnimation.byteCount]): a few large ones or many small.
  * - **Frame cache**, by sticker and size: the first frame of each sticker at each size it shows at, at most
  *   [FIRST_FRAMES_BYTES] of bitmaps, so a sticker that scrolls back, and every sticker beyond the [slots], shows at
  *   once and still. A whole animation is not kept: a 72 dp panel sticker at 30 frames per second would take about
@@ -59,7 +60,13 @@ class AnimatedStickers(
     /** One permit per sticker that may play now. */
     internal val slots = Semaphore(maxAnimating)
 
-    private val decoded = LruCache<Int, StickerAnimation>(MAX_DECODED)
+    private val decoded =
+        object : LruCache<Int, StickerAnimation>(DECODED_BYTES) {
+            override fun sizeOf(
+                key: Int,
+                value: StickerAnimation,
+            ) = value.byteCount.coerceAtLeast(1)
+        }
 
     /** One lock per file being decoded: a file shown twice is decoded once, and different files side by side. */
     private val decoding = ConcurrentHashMap<Int, Mutex>()
@@ -192,7 +199,8 @@ class AnimatedStickers(
         /** Threads that decode and render; drawing a frame takes a few milliseconds at most. */
         private const val RENDER_THREADS = 2
 
-        private const val MAX_DECODED = 48
+        /** About 48 stickers of an average size, as [StickerAnimation.byteCount] counts them. */
+        internal const val DECODED_BYTES = 8 * 1024 * 1024
 
         /** About 50 first frames of panel stickers, or 12 of stickers in messages, at 3 pixels per dp. */
         private const val FIRST_FRAMES_BYTES = 8 * 1024 * 1024
