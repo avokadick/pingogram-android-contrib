@@ -130,7 +130,7 @@ internal class ChatSearch(
         sender.flatMapLatest { picked ->
             when (picked) {
                 null -> flowOf(null)
-                is MessageSender.User -> users.users.map { it[picked.userId]?.let { user -> user.searchSender() } }
+                is MessageSender.User -> users.user(picked.userId).map { it?.searchSender() }.distinctUntilChanged()
                 is MessageSender.Chat -> chats.chat(picked.chatId).map { it?.searchSender() }
             }
         }
@@ -351,7 +351,7 @@ internal class ChatSearch(
                     emit(members.members(chatId, MemberFilter.Recent, typed))
                 }
             }
-        return combine(loaded, users.users, sender) { result, users, picked ->
+        return combine(loaded, users.profiles, sender) { result, users, picked ->
             when (result) {
                 null -> {
                     SenderSheet(options = null)

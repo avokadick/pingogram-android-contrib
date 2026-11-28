@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /**
@@ -36,8 +37,8 @@ class ChatLocalNameViewModel
 
         /** The name, then every change. A private chat's id is its user's, whose contact name wins. */
         val name: StateFlow<String?> =
-            combine(localChatNames.names, userRepository.users) { names, users ->
-                names.shownName(chatId, isContact = users[chatId]?.isContact == true)
+            combine(localChatNames.names, userRepository.user(chatId).map { it?.isContact == true }) { names, contact ->
+                names.shownName(chatId, isContact = contact)
             }.distinctUntilChanged()
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 

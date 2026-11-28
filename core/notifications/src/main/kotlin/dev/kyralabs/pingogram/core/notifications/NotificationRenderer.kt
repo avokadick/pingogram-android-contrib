@@ -179,7 +179,7 @@ class NotificationRenderer
 
 /** The account's user while it is signed in, with its slot; null otherwise. */
 private fun NotificationAccount.signedInUser(): Flow<Pair<Int, AccountUserName>?> =
-    combine(auth.authStep, users.myUserId, users.users) { step, myUserId, users ->
+    combine(auth.authStep, users.myUserId, users.profiles) { step, myUserId, users ->
         val user = myUserId?.let(users::get)
         if (step == AuthStep.Ready && user != null) slot to AccountUserName.of(user) else null
     }.distinctUntilChanged()

@@ -202,7 +202,7 @@ class ScheduledMessagesViewModel internal constructor(
             }
 
     private val people: SharedFlow<ChatPeople> =
-        combine(userRepository.users, userRepository.myUserId, referencedChats, ::ChatPeople)
+        combine(userRepository.profiles, userRepository.myUserId, referencedChats, ::ChatPeople)
             .shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), replay = 1)
 
     private val chat: SharedFlow<Chat?> =

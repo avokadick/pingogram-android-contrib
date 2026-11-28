@@ -166,7 +166,7 @@ class PinnedMessagesViewModel internal constructor(
 
     private val people: Flow<ChatPeople> =
         combine(
-            userRepository.users,
+            userRepository.profiles,
             userRepository.myUserId,
             senderChats,
         ) { users, myUserId, chats -> ChatPeople(users, myUserId, chats) }

@@ -96,7 +96,7 @@ internal class ChatPolls(
 
     /** The voters' sheet, with the users and chats it names; null while it is closed. */
     val votersSheet: StateFlow<PollVotersSheet?> =
-        combine(voters, users.users) { sheet, known -> sheet?.named(known) }
+        combine(voters, users.profiles) { sheet, known -> sheet?.named(known) }
             .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
     /** The loads of the open voters' sheet, cancelled with it. */
