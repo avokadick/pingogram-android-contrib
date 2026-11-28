@@ -156,6 +156,8 @@ class ScheduledMessagesViewModelTest {
             // Every bubble shows its send time, and no read state: nobody has them yet.
             assertTrue(viewModel.bubbles.all { it.showsTime && it.status == null })
             assertEquals(ComposerUiState.Hidden, viewModel.uiState.value.composer)
+            // Names and photos: profiles, which no one going online changes.
+            assertEquals(0, users.wholeMapCollections)
         }
 
     @Test

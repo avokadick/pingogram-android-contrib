@@ -45,7 +45,7 @@ class StoryViewersViewModel
         private var loading: Job? = null
 
         val uiState: StateFlow<StoryViewersUiState> =
-            combine(list, userRepository.users) { list, users -> list.toUiState(users, clock.now().epochSecond) }
+            combine(list, userRepository.profiles) { list, users -> list.toUiState(users, clock.now().epochSecond) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), StoryViewersUiState())
 
         /** Shows the viewers of story [storyId], from the first page; the same story again changes nothing. */

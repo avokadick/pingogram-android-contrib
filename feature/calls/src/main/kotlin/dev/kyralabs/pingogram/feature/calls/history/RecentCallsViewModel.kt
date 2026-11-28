@@ -74,7 +74,7 @@ class RecentCallsViewModel
         val uiState: StateFlow<RecentCallsUiState> =
             combine(
                 history,
-                userRepository.users.onStart { emit(persistentMapOf()) },
+                userRepository.profiles.onStart { emit(persistentMapOf()) },
                 clock.minutes.onStart { emit(clock.now()) },
             ) { history, users, now ->
                 RecentCallsUiState(history.filter, history.toContent(users, now))

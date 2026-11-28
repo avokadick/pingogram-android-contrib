@@ -64,6 +64,8 @@ class ChatLocalNameTest {
             names.names.value = persistentMapOf()
             runCurrent()
             assertNull(group.name.value)
+            // Names and photos: profiles, which no one going online changes.
+            assertEquals(0, users.wholeMapCollections)
         }
 
     @Test

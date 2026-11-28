@@ -35,7 +35,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Changed
 - Someone going online or offline no longer makes the contact pickers (Start a call, Add people, a story's
-  Selected people) or the home-screen widgets redo their work, and the pickers filter off the main thread.
+  Selected people), the home-screen widgets, reactions, poll voters, bot commands, scheduled and pinned messages,
+  topics, recent calls, story viewers, the media viewer, Catch-up, Unanswered or Cleanup redo their work, and the
+  pickers filter off the main thread.
 - Opening and leaving a video call no longer holds up the call screen while its video is set up and taken down.
 - The Feed tab shows the channel posts already on your phone at once, then the newest ones as they arrive.
 - The emoji panel scrolls with less work: each emoji is laid out once and kept.

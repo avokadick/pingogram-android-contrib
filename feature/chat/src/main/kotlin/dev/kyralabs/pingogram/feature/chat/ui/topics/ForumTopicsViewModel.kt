@@ -132,7 +132,7 @@ class ForumTopicsViewModel internal constructor(
     private var timeFormatter: ChatTimeFormatter? = null
 
     private val people =
-        combine(userRepository.users, userRepository.myUserId) { users, myUserId ->
+        combine(userRepository.profiles, userRepository.myUserId) { users, myUserId ->
             ChatPeople(users, myUserId, emptyMap())
         }
 

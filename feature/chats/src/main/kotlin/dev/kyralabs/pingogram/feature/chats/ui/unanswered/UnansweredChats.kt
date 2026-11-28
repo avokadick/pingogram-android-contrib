@@ -44,7 +44,7 @@ class UnansweredChats
         private fun chatsAt(minutes: Flow<Instant>): Flow<List<Chat>> =
             combine(
                 chatRepository.chatList(ChatListType.Main),
-                combine(userRepository.users, userRepository.myUserId, ::Pair),
+                combine(userRepository.profiles, userRepository.myUserId, ::Pair),
                 combine(chatLock.lockedChatIds, dismissals.dismissed, ::Pair),
                 settings.settings,
                 minutes,
