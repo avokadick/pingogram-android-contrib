@@ -93,6 +93,24 @@ class GroupCallManagerConferenceTest {
         }
 
     @Test
+    fun `leaving while TDLib joins leaves the call TDLib then names`() =
+        runTest {
+            val manager = manager()
+            val answer = CompletableDeferred<Unit>()
+            conferences.holdJoin = answer
+            launchNow { manager.joinConference(link) }
+            runCurrent()
+
+            manager.leave()
+            answer.complete(Unit)
+            runCurrent()
+
+            assertEquals(listOf(CONFERENCE_CALL_ID), repository.left)
+            assertNull(engine.groupSessions.single().params)
+            assertTrue(repository.loaded.isEmpty())
+        }
+
+    @Test
     fun `the engine learns whose audio sources are from the participants TDLib announced`() =
         runTest {
             val manager = manager()
