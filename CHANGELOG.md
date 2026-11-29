@@ -36,6 +36,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 ### Changed
 - Bot keyboards now also show in forum topics and threads, when the bot sent its keyboard there; what its buttons
   send goes into that topic or thread.
+- Cleanup suggestions go over your chat list off the main thread, so the page stays smooth on accounts with many
+  chats.
 - New chat and a bot's "choose people" button list your contacts without first setting up a chat with each of
   them: a contact's chat is made when you open it.
 - Animated stickers kept ready to play are limited by the memory they take rather than by their number, so packs

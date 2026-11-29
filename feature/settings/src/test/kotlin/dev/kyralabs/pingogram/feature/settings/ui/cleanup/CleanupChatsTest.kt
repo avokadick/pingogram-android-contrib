@@ -15,16 +15,22 @@ import dev.kyralabs.pingogram.core.domain.repository.ChatOpenings
 import dev.kyralabs.pingogram.core.domain.repository.CleanupSettings
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlin.coroutines.ContinuationInterceptor
 
 /**
  * The chats Cleanup suggestions offer (`REQUIREMENTS.md` FR-X24): main list chats not opened for the chosen months,
@@ -74,6 +80,7 @@ class CleanupChatsTest {
             ),
             settings,
             clock,
+            Dispatchers.Unconfined,
         )
 
     private suspend fun ids() = cleanup.chats.first().map { it.id }
@@ -83,6 +90,30 @@ class CleanupChatsTest {
         runTest {
             // Never opened since the record began in January: as unopened as can be, before Bob's June.
             assertEquals(listOf(GROUP, BOB), ids())
+        }
+
+    @Test
+    fun `the chats are picked on the dispatcher given, off the main thread`() =
+        runTest {
+            val picking = StandardTestDispatcher(testScheduler)
+            var pickedOn: ContinuationInterceptor? = null
+            val sources =
+                CleanupSources(
+                    chats =
+                        flow {
+                            pickedOn = currentCoroutineContext()[ContinuationInterceptor]
+                            emit(chats)
+                        },
+                    users = flowOf(emptyMap()),
+                    me = flowOf(ME),
+                    locked = flowOf(emptySet()),
+                    openings = openings,
+                    loadMore = { false },
+                )
+
+            CleanupChats(sources, settings, clock, picking).chats.first()
+
+            assertSame(picking, pickedOn)
         }
 
     @Test
@@ -126,7 +157,7 @@ class CleanupChatsTest {
                     joinDates = joinDates,
                 )
 
-            val suggested = CleanupChats(sources, settings, clock).chats.first().map { it.id }
+            val suggested = CleanupChats(sources, settings, clock, Dispatchers.Unconfined).chats.first().map { it.id }
 
             assertEquals(setOf(GROUP, OLD_CHANNEL), suggested.toSet())
         }
