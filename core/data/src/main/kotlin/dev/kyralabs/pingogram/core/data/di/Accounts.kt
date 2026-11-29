@@ -33,10 +33,12 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.drinkless.tdlib.TdApi
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The accounts on the device and the one the screens show (`docs/adr/0031-multiple-accounts.md`). Each account has
@@ -256,11 +258,15 @@ class Accounts internal constructor(
         if (slot != 0) appScope.launch { closeAndDelete(AccountSlot(slot)) }
     }
 
-    /** Waits for [slot]'s client to close, then deletes its storage; only then is the slot free again ([add]). */
+    /**
+     * Waits for [slot]'s client to close, at most [CLOSE_TIMEOUT], then deletes its storage; only then is the slot free
+     * again ([add]). A client that never says it closed (TDLib stuck, the network gone mid-logout) does not keep the
+     * slot, nor the files of an account no longer on the device.
+     */
     private suspend fun closeAndDelete(slot: AccountSlot) {
         try {
             val account = made(slot) ?: return
-            account.client.authState.first { it == AuthState.Closed }
+            withTimeoutOrNull(CLOSE_TIMEOUT) { account.client.authState.first { it == AuthState.Closed } }
             synchronized(this) { bySlot.remove(slot) }
             account.scope.cancel()
             withContext(io) { factory.deleteStorage(slot) }
@@ -474,3 +480,6 @@ class DefaultAccountFactory
 
         override fun deleteDemo() = demo.turnOffAndDelete()
     }
+
+/** How long a removed account's client may take to close before its storage is deleted anyway. */
+private val CLOSE_TIMEOUT = 30.seconds

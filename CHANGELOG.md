@@ -59,6 +59,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- A birthday reminder moves with its contact's birthday when they change it.
+- An account that logged out but whose connection never finished closing no longer stays on the phone: after 30
+  seconds its data is deleted anyway, and its place is free for another account.
 - Calls: starting, answering or adding people to a call carries on when you leave the call screen; leaving a group call
   while it connects no longer leaves you in it; and a video call you start keeps its camera when the app is in the
   background.

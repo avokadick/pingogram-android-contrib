@@ -3,6 +3,7 @@ package dev.kyralabs.pingogram.core.data.repository
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.BirthdayReminder
 import dev.kyralabs.pingogram.core.testing.FakeTdlibClient
+import dev.kyralabs.pingogram.core.testing.ProfileFixtures
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -59,6 +60,23 @@ class FileBirthdayReminderRepositoryTest {
                 listOf(BirthdayReminder(7, 24, 11), BirthdayReminder(10, 3, 4)),
                 repository().reminders.first(),
             )
+        }
+
+    @Test
+    fun `a reminder follows its contact's changed birthday, and stays when the birthday is hidden`() =
+        runTest {
+            val repository = repository()
+            repository.set(BirthdayReminder(7, 24, 11))
+
+            val moved = ProfileFixtures.userFullInfo(birthdate = TdApi.Birthdate(3, 12, 0))
+            client.emit(TdApi.UpdateUserFullInfo(7, moved))
+            testScheduler.runCurrent()
+            assertEquals(listOf(BirthdayReminder(7, 3, 12)), repository.reminders.first())
+
+            client.emit(TdApi.UpdateUserFullInfo(7, ProfileFixtures.userFullInfo(birthdate = null)))
+            client.emit(TdApi.UpdateUserFullInfo(8, ProfileFixtures.userFullInfo(birthdate = TdApi.Birthdate(1, 1, 0))))
+            testScheduler.runCurrent()
+            assertEquals(listOf(BirthdayReminder(7, 3, 12)), repository().reminders.first())
         }
 
     @Test
