@@ -7,54 +7,62 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** [MiniAppAnswer] against the payloads of https://core.telegram.org/api/web-events (Robolectric for `org.json`). */
+/**
+ * [MiniAppAnswer], [PageAnswers] and [RequestAnswers] against the payloads of https://core.telegram.org/api/web-events
+ * (Robolectric for `org.json`).
+ */
 @RunWith(RobolectricTestRunner::class)
 class MiniAppAnswerTest {
     private fun MiniAppAnswer.data() = JSONObject(json)
 
     @Test
     fun `a button press carries no data`() {
-        assertEquals("null", MiniAppAnswer.mainButtonPressed().json)
+        assertEquals("null", PageAnswers.buttonPressed(PageButton.Main).json)
         assertEquals(
             "window.Telegram.WebView.receiveEvent(\"back_button_pressed\", null);",
-            MiniAppAnswer.backButtonPressed().script(),
+            PageAnswers.buttonPressed(PageButton.Back).script(),
         )
+        assertEquals("settings_button_pressed", PageAnswers.buttonPressed(PageButton.Settings).eventType)
     }
 
     @Test
     fun `the script escapes what it hands the page`() {
-        val answer = MiniAppAnswer.customMethodInvoked("1", null, "</script>\"); alert(1); (\"")
+        val answer = RequestAnswers.customMethodInvoked("1", null, "</script>\"); alert(1); (\"")
 
-        val script = answer.script()
-
-        assertEquals(
-            "window.Telegram.WebView.receiveEvent(\"custom_method_invoked\", ${answer.json});",
-            script,
-        )
+        val expected = "window.Telegram.WebView.receiveEvent(\"custom_method_invoked\", ${answer.json});"
+        assertEquals(expected, answer.script())
         assertEquals("</script>\"); alert(1); (\"", answer.data().getString("error"))
     }
 
     @Test
     fun `a popup closed by a button names it, a dismissed one is empty`() {
-        assertEquals("ok", MiniAppAnswer.popupClosed("ok").data().getString("button_id"))
-        assertEquals("{}", MiniAppAnswer.popupClosed(null).json)
+        assertEquals("ok", PageAnswers.popupClosed("ok").data().getString("button_id"))
+        assertEquals("{}", PageAnswers.popupClosed(null).json)
     }
 
     @Test
     fun `the viewport and safe areas are in the documented fields`() {
-        val viewport = MiniAppAnswer.viewportChanged(height = 640, isStateStable = false).data()
-        val area = MiniAppAnswer.safeAreaChanged(MiniAppInsets(top = 24, bottom = 16, left = 0, right = 0)).data()
+        val viewport = PageAnswers.viewportChanged(height = 640, isStateStable = false).data()
+        val area = PageAnswers.safeAreaChanged(MiniAppInsets(top = 24, bottom = 16, left = 0, right = 0))
+        val content = PageAnswers.safeAreaChanged(MiniAppInsets(0, 0, 0, 0), content = true)
 
         val fields = listOf(viewport["height"], viewport["is_state_stable"], viewport["is_expanded"])
         assertEquals(listOf(640, false, true), fields)
-        val content = MiniAppAnswer.contentSafeAreaChanged(MiniAppInsets(0, 0, 0, 0))
+        assertEquals("safe_area_changed", area.eventType)
+        assertEquals("{\"top\":24,\"bottom\":16,\"left\":0,\"right\":0}", area.json)
         assertEquals("content_safe_area_changed", content.eventType)
-        assertEquals(listOf(24, 16, 0, 0), listOf(area["top"], area["bottom"], area["left"], area["right"]))
+    }
+
+    @Test
+    fun `full screen answers its state or why it failed`() {
+        assertEquals("{\"is_fullscreen\":true}", PageAnswers.fullscreenChanged(true).json)
+        assertEquals("{\"error\":\"ALREADY_FULLSCREEN\"}", PageAnswers.fullscreenFailed(alreadyFullscreen = true).json)
+        assertEquals("{\"error\":\"UNSUPPORTED\"}", PageAnswers.fullscreenFailed(alreadyFullscreen = false).json)
     }
 
     @Test
     fun `a custom method's result is JSON, not a string`() {
-        val answer = MiniAppAnswer.customMethodInvoked("7", "{\"count\":2}", null).data()
+        val answer = RequestAnswers.customMethodInvoked("7", "{\"count\":2}", null).data()
 
         assertEquals("7", answer.getString("req_id"))
         assertEquals(2, answer.getJSONObject("result").getInt("count"))
@@ -62,27 +70,17 @@ class MiniAppAnswerTest {
     }
 
     @Test
-    fun `an invoice is always closed unpaid`() {
-        val answer = MiniAppAnswer.invoiceCancelled("abc")
-
-        assertEquals("invoice_closed", answer.eventType)
-        assertEquals("{\"slug\":\"abc\",\"status\":\"cancelled\"}", answer.json)
-    }
-
-    @Test
-    fun `refusals carry the documented status or error`() {
-        assertEquals("{\"status\":\"cancelled\"}", MiniAppAnswer.writeAccessRequested(allowed = false).json)
-        assertEquals("{\"status\":\"sent\"}", MiniAppAnswer.phoneRequested(sent = true).json)
-        assertEquals("{\"error\":\"ALREADY_FULLSCREEN\"}", MiniAppAnswer.fullscreenFailed(true).json)
-        assertEquals("{\"available\":false}", MiniAppAnswer.locationUnavailable(request = true).json)
-        assertEquals("location_checked", MiniAppAnswer.locationUnavailable(request = false).eventType)
-        assertEquals("{\"req_id\":\"r1\"}", MiniAppAnswer.clipboardEmpty("r1").json)
-        assertEquals("{\"error\":\"USER_DECLINED\"}", MiniAppAnswer.preparedMessageFailed("USER_DECLINED").json)
+    fun `the user's answers carry the documented status`() {
+        assertEquals("{\"status\":\"cancelled\"}", RequestAnswers.writeAccessRequested(allowed = false).json)
+        assertEquals("{\"status\":\"allowed\"}", RequestAnswers.writeAccessRequested(allowed = true).json)
+        assertEquals("{\"status\":\"sent\"}", RequestAnswers.phoneRequested(sent = true).json)
+        assertEquals("null", RequestAnswers.preparedMessageSent().json)
+        assertEquals("{\"error\":\"USER_DECLINED\"}", RequestAnswers.preparedMessageFailed("USER_DECLINED").json)
     }
 
     @Test
     fun `answers are equal by event and data, and never print their data`() {
-        assertEquals(MiniAppAnswer.clipboardEmpty("r1"), MiniAppAnswer.clipboardEmpty("r1"))
-        assertEquals("MiniAppAnswer(clipboard_text_received)", MiniAppAnswer.clipboardEmpty("secret").toString())
+        assertEquals(PageAnswers.popupClosed("a"), PageAnswers.popupClosed("a"))
+        assertEquals("MiniAppAnswer(phone_requested)", RequestAnswers.phoneRequested(sent = true).toString())
     }
 }
