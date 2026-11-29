@@ -1,0 +1,3768 @@
+{
+ "s01": {
+  "title": "No chats yet",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 550,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-speed": [
+    84.0,
+    114.0
+   ],
+   "anim-dart": [
+    88.0,
+    110.0
+   ],
+   "anim-spark": [
+    210,
+    30
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "(−16, 16) → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "0 → rest",
+    "d": "300 ms",
+    "dl": "250 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "rest → (4, −4) → rest",
+    "d": "1600 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1200 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s02": {
+  "title": "Say hello",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 650,
+  "loop_ms": 3000,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-bubble": [
+    140,
+    114
+   ],
+   "anim-speed": [
+    182.0,
+    130.4
+   ],
+   "anim-dart": [
+    185.2,
+    127.2
+   ],
+   "anim-spark": [
+    210,
+    38
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-bubble",
+    "p": "translateX/Y",
+    "v": "(0, 12) → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "scaleX/Y",
+    "v": "0.6 → rest",
+    "d": "450 ms",
+    "dl": "200 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3000 ms",
+    "g": "anim-dart",
+    "p": "rotation",
+    "v": "rest → −8° → rest",
+    "d": "1000 ms",
+    "dl": "+1500 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3000 ms",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "1000 ms",
+    "dl": "+1500 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3000 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3000 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s03": {
+  "title": "Nothing found",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 800,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-trail": [
+    44,
+    132
+   ],
+   "anim-lens": [
+    106,
+    84
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-lens",
+    "p": "scaleX/Y",
+    "v": "0.85 → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-trail/dot-1",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "200 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-trail/dot-2",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "300 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-trail/dot-3",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "400 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-trail/dot-4",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "500 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-trail/dot-5",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "600 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-lens",
+    "p": "translateX/Y",
+    "v": "rest → (−6, 3) → (5, −2) → rest",
+    "d": "1600 ms",
+    "dl": "+1200 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-trail/dot-1",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "600 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-trail/dot-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "600 ms",
+    "dl": "+550 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-trail/dot-3",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "600 ms",
+    "dl": "+700 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-trail/dot-4",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "600 ms",
+    "dl": "+850 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-trail/dot-5",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "600 ms",
+    "dl": "+1000 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s04": {
+  "title": "No contacts yet",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 650,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-person": [
+    96,
+    148
+   ],
+   "anim-slot": [
+    146,
+    124
+   ],
+   "anim-speed": [
+    126.0,
+    63.6
+   ],
+   "anim-dart": [
+    128.8,
+    60.8
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-person",
+    "p": "translateX/Y",
+    "v": "(0, 10) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "(−12, 12) → rest",
+    "d": "500 ms",
+    "dl": "150 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "rest → (3, −3) → rest",
+    "d": "1600 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1200 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-slot/head",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1200 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-slot/shoulders",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1200 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s05": {
+  "title": "Waiting for network",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 450,
+  "loop_ms": 3600,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-dart": [
+    82,
+    106
+   ],
+   "anim-ping": [
+    126.9,
+    85.3
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "(0, −10) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-ping/dot-1",
+    "p": "fillAlpha",
+    "v": "0.35 → 1 → 0.35",
+    "d": "600 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-ping/dot-2",
+    "p": "fillAlpha",
+    "v": "0.35 → 1 → 0.35",
+    "d": "600 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-ping/dot-3",
+    "p": "fillAlpha",
+    "v": "0.35 → 1 → 0.35",
+    "d": "600 ms",
+    "dl": "+900 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-dart",
+    "p": "rotation",
+    "v": "rest → −6° → rest",
+    "d": "1200 ms",
+    "dl": "+2000 ms",
+    "e": "emphasized"
+   }
+  ]
+ },
+ "s06": {
+  "title": "Something went wrong",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 600,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-wall": [
+    156,
+    92
+   ],
+   "anim-bump": [
+    121.1,
+    79.7
+   ],
+   "anim-dart": [
+    121.1,
+    79.7
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "(−18, −6) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-bump/arc-*",
+    "p": "strokeAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "400 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dart",
+    "p": "rotation",
+    "v": "rest → −6° → rest",
+    "d": "900 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bump/arc-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.2 → 1",
+    "d": "900 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-wall",
+    "p": "scaleX/Y",
+    "v": "rest → 1.03 → rest",
+    "d": "900 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s07": {
+  "title": "No chats in this folder",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 700,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-speed": [
+    140.0,
+    43.2
+   ],
+   "anim-front": [
+    120,
+    142
+   ],
+   "anim-dart": [
+    143.6,
+    39.6
+   ],
+   "anim-spark": [
+    46,
+    44
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-front",
+    "p": "translateX/Y",
+    "v": "(0, 8) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "(−14, 14) → rest",
+    "d": "500 ms",
+    "dl": "200 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "rest → (4, −4) → rest",
+    "d": "1600 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1200 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s08": {
+  "title": "Archive is empty",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-lid": [
+    72,
+    86
+   ],
+   "anim-dart": [
+    151.2,
+    37.2
+   ],
+   "anim-spark": [
+    50,
+    52
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-lid",
+    "p": "translateX/Y, rotation",
+    "v": "(0, −10), −6° → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-lid",
+    "p": "translateX/Y, rotation",
+    "v": "rest → (0, −5), −4° → rest",
+    "d": "1000 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "rest → (3, −3) → rest",
+    "d": "1600 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s09": {
+  "title": "Pingogram, a fast and private home for your Telegram account",
+  "size": [
+   320,
+   200
+  ],
+  "entrance_ms": 750,
+  "loop_ms": 3600,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-person": [
+    160,
+    168
+   ],
+   "anim-speed": [
+    214.0,
+    59.2
+   ],
+   "anim-dart": [
+    219.6,
+    53.6
+   ],
+   "anim-spark": [
+    66,
+    120
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-person",
+    "p": "translateX/Y",
+    "v": "(0, 8) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "translateX/Y, scaleX/Y",
+    "v": "(−36, 36), 0.7 → rest",
+    "d": "600 ms",
+    "dl": "150 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "0 → rest",
+    "d": "300 ms",
+    "dl": "400 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "rest → (5, −5) → rest",
+    "d": "1800 ms",
+    "dl": "+1800 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1400 ms",
+    "dl": "+1800 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s10a": {
+  "title": "Your phone number",
+  "size": [
+   320,
+   200
+  ],
+  "entrance_ms": 700,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-phone": [
+    160,
+    164
+   ],
+   "anim-speed": [
+    198.0,
+    50.0
+   ],
+   "anim-dart": [
+    202,
+    46
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-phone",
+    "p": "translateX/Y",
+    "v": "(0, 12) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "(−16, 16) → rest",
+    "d": "500 ms",
+    "dl": "200 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-phone/key-1",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-phone/key-5",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+550 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-phone/key-9",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+800 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "rest → (4, −4) → rest",
+    "d": "1600 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1200 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s10b": {
+  "title": "Enter the code",
+  "size": [
+   320,
+   200
+  ],
+  "entrance_ms": 650,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-bubble": [
+    200,
+    97
+   ],
+   "anim-speed": [
+    90.0,
+    126.0
+   ],
+   "anim-dart": [
+    94,
+    122
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-bubble",
+    "p": "scaleX/Y",
+    "v": "0.6 → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "(−16, 16) → rest",
+    "d": "500 ms",
+    "dl": "150 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bubble/code-1",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bubble/code-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+450 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bubble/code-3",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bubble/code-4",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+750 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bubble/code-5",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+900 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "rest → (4, −4) → rest",
+    "d": "1600 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1200 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s10c": {
+  "title": "Your password",
+  "size": [
+   320,
+   200
+  ],
+  "entrance_ms": 700,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-pass": [
+    161,
+    62
+   ],
+   "anim-lock": [
+    198,
+    148
+   ],
+   "anim-shackle": [
+    198,
+    104
+   ],
+   "anim-spark": [
+    96,
+    150
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-lock",
+    "p": "translateX/Y",
+    "v": "(0, 10) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-shackle",
+    "p": "translateX/Y",
+    "v": "(0, −10) → rest",
+    "d": "450 ms",
+    "dl": "250 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-shackle",
+    "p": "translateX/Y",
+    "v": "rest → (0, −5) → rest",
+    "d": "1000 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-pass/dot-1",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-pass/dot-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+450 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-pass/dot-3",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-pass/dot-4",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+750 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "450 ms",
+    "dl": "+2700 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "450 ms",
+    "dl": "+2700 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s11": {
+  "title": "You're all caught up",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 600,
+  "loop_ms": 3600,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-burst": [
+    120,
+    92
+   ],
+   "anim-trail": [
+    56,
+    132
+   ],
+   "anim-dart": [
+    120.4,
+    92.4
+   ],
+   "anim-spark": [
+    198,
+    40
+   ],
+   "anim-spark-2": [
+    44,
+    54
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "(−40, 40) → rest",
+    "d": "600 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-trail/dot-1",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "0 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-trail/dot-2",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "100 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-trail/dot-3",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "200 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-trail/dot-4",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "300 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-trail/dot-5",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "400 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-burst",
+    "p": "scaleX/Y",
+    "v": "rest → 1.04 → rest",
+    "d": "2000 ms",
+    "dl": "+1200 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-spark-2/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "700 ms",
+    "dl": "+2200 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s12": {
+  "title": "No mentions or replies",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 550,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-speed": [
+    40,
+    40
+   ],
+   "anim-bubble": [
+    140,
+    108
+   ],
+   "anim-spark": [
+    210,
+    84
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-bubble",
+    "p": "scaleX/Y",
+    "v": "0.6 → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "0 → rest",
+    "d": "300 ms",
+    "dl": "250 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bubble",
+    "p": "translateX/Y",
+    "v": "rest → (3, 2) → rest",
+    "d": "1600 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1200 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s13": {
+  "title": "No drafts",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 600,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-dart": [
+    115.2,
+    85.2
+   ],
+   "anim-pencil": [
+    172,
+    118
+   ],
+   "anim-spark": [
+    48,
+    52
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-pencil",
+    "p": "translateX/Y",
+    "v": "(12, −12) → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "scaleX/Y",
+    "v": "0.7 → rest",
+    "d": "450 ms",
+    "dl": "150 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-pencil",
+    "p": "rotation",
+    "v": "rest → −6° → 4° → rest",
+    "d": "1200 ms",
+    "dl": "+600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "rest → (0, −3) → rest",
+    "d": "800 ms",
+    "dl": "+2000 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "500 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "500 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s14": {
+  "title": "Everyone has an answer",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 700,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-link": [
+    160,
+    74
+   ],
+   "anim-reply": [
+    148,
+    119
+   ],
+   "anim-spark": [
+    208,
+    52
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-reply",
+    "p": "translateX/Y",
+    "v": "(0, 12) → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-link/dot-1",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "200 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-link/dot-2",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "300 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-link/dot-3",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "400 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-link/dot-4",
+    "p": "fillAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "500 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-reply",
+    "p": "scaleX/Y",
+    "v": "rest → 1.04 → rest",
+    "d": "1000 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-link/dot-1",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-link/dot-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+450 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-link/dot-3",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-link/dot-4",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+750 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "500 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "500 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s15": {
+  "title": "No bookmarks",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-bookmark": [
+    155,
+    34
+   ],
+   "anim-spark": [
+    198,
+    46
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-bookmark",
+    "p": "translateX/Y",
+    "v": "(0, −16) → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bookmark",
+    "p": "rotation",
+    "v": "rest → −4° → 3° → rest",
+    "d": "1600 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s16": {
+  "title": "No reminders",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 600,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-bells": [
+    120,
+    92
+   ],
+   "anim-dart": [
+    120,
+    94
+   ],
+   "anim-spark": [
+    200,
+    40
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "rotation",
+    "v": "−40° → rest",
+    "d": "600 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dart",
+    "p": "rotation",
+    "v": "rest → 8° → rest",
+    "d": "600 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bells",
+    "p": "rotation",
+    "v": "rest → −4° → 4° → rest",
+    "d": "600 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s17": {
+  "title": "No scheduled messages",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-trail": [
+    150,
+    90
+   ],
+   "anim-dart": [
+    181.2,
+    41.2
+   ],
+   "anim-spark": [
+    40,
+    46
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "(−14, 14) → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "rest → (3, −3) → rest",
+    "d": "1600 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-trail/dot-1",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-trail/dot-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+450 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-trail/dot-3",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-trail/dot-4",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+750 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "500 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "500 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s18": {
+  "title": "No birthdays coming up",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 600,
+  "loop_ms": 3600,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-balloon": [
+    156,
+    58
+   ],
+   "anim-spark": [
+    56,
+    48
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-balloon",
+    "p": "translateX/Y",
+    "v": "(0, 20) → rest",
+    "d": "600 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-balloon",
+    "p": "translateX/Y, rotation",
+    "v": "rest → (0, −4), 3° → rest",
+    "d": "2000 ms",
+    "dl": "+800 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "600 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "600 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s19": {
+  "title": "No posts yet",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 650,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-waves": [
+    139.6,
+    58.0
+   ],
+   "anim-mega": [
+    98,
+    82
+   ],
+   "anim-spark": [
+    52,
+    48
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-mega",
+    "p": "scaleX/Y",
+    "v": "0.8 → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-waves/arc-1",
+    "p": "strokeAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "250 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-waves/arc-2",
+    "p": "strokeAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "350 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-waves/arc-3",
+    "p": "strokeAlpha",
+    "v": "0 → rest",
+    "d": "200 ms",
+    "dl": "450 ms",
+    "e": "standard-decelerate"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-waves/arc-1",
+    "p": "strokeAlpha",
+    "v": "1 → 0.25 → 1",
+    "d": "600 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-waves/arc-2",
+    "p": "strokeAlpha",
+    "v": "1 → 0.25 → 1",
+    "d": "600 ms",
+    "dl": "+500 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-waves/arc-3",
+    "p": "strokeAlpha",
+    "v": "1 → 0.25 → 1",
+    "d": "600 ms",
+    "dl": "+700 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-mega",
+    "p": "rotation",
+    "v": "rest → −4° → rest",
+    "d": "800 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "500 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "500 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s20": {
+  "title": "No topics yet",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 650,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-topic": [
+    126,
+    66
+   ],
+   "anim-spark": [
+    40,
+    56
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-topic",
+    "p": "translateX/Y",
+    "v": "(0, −14) → rest",
+    "d": "500 ms",
+    "dl": "150 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-topic",
+    "p": "translateX/Y",
+    "v": "rest → (0, −3) → rest",
+    "d": "1200 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s21": {
+  "title": "No snippets yet",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-imprint": [
+    120,
+    126
+   ],
+   "anim-press": [
+    120,
+    92
+   ],
+   "anim-stamp": [
+    120,
+    84
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-stamp",
+    "p": "translateX/Y",
+    "v": "(0, −14) → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-stamp",
+    "p": "translateX/Y",
+    "v": "rest → (0, 8) → rest",
+    "d": "600 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-press/line-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.2 → 1",
+    "d": "600 ms",
+    "dl": "+1400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-imprint/fill",
+    "p": "fillAlpha",
+    "v": "1 → 0.5 → 1",
+    "d": "700 ms",
+    "dl": "+1500 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s22": {
+  "title": "No keyword alerts",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-ring": [
+    162,
+    72
+   ],
+   "anim-bell": [
+    162,
+    48
+   ],
+   "anim-spark": [
+    56,
+    52
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-bell",
+    "p": "scaleX/Y",
+    "v": "0.7 → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bell",
+    "p": "rotation",
+    "v": "rest → −8° → 6° → rest",
+    "d": "1000 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-ring/arc-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.2 → 1",
+    "d": "1000 ms",
+    "dl": "+1400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s23": {
+  "title": "No focus profiles",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3600,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-moon": [
+    164,
+    58
+   ],
+   "anim-spark": [
+    198,
+    100
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-moon",
+    "p": "translateX/Y",
+    "v": "(0, 10) → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-moon",
+    "p": "rotation",
+    "v": "rest → −6° → rest",
+    "d": "2000 ms",
+    "dl": "+1200 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s24": {
+  "title": "No blocked users",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-ghost": [
+    98,
+    110
+   ],
+   "anim-shield": [
+    158,
+    92
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-shield",
+    "p": "scaleX/Y",
+    "v": "0.7 → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-shield",
+    "p": "scaleX/Y",
+    "v": "rest → 1.04 → rest",
+    "d": "1000 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-ghost/head",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1200 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-ghost/shoulders",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1200 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s25": {
+  "title": "No exceptions",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 600,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-bell": [
+    99,
+    46
+   ],
+   "anim-knob": [
+    146,
+    118
+   ],
+   "anim-spark": [
+    196,
+    52
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-knob",
+    "p": "translateX/Y",
+    "v": "(−50, 0) → rest",
+    "d": "600 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-knob",
+    "p": "translateX/Y",
+    "v": "rest → (−8, 0) → rest",
+    "d": "800 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bell",
+    "p": "rotation",
+    "v": "rest → −8° → 8° → rest",
+    "d": "800 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s26": {
+  "title": "No tags yet",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-tag": [
+    132,
+    71
+   ],
+   "anim-spark": [
+    210,
+    108
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-tag",
+    "p": "translateX/Y",
+    "v": "(0, −12) → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-tag",
+    "p": "rotation",
+    "v": "rest → −5° → rest",
+    "d": "1400 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s27": {
+  "title": "No recent calls",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-waves": [
+    118.1,
+    97.9
+   ],
+   "anim-handset": [
+    116,
+    100
+   ],
+   "anim-spark": [
+    54,
+    108
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-handset",
+    "p": "rotation",
+    "v": "−20° → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-handset",
+    "p": "rotation",
+    "v": "rest → −6° → 6° → rest",
+    "d": "800 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-waves/arc-1",
+    "p": "strokeAlpha",
+    "v": "1 → 0.25 → 1",
+    "d": "600 ms",
+    "dl": "+1400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-waves/arc-2",
+    "p": "strokeAlpha",
+    "v": "1 → 0.25 → 1",
+    "d": "600 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "500 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "500 ms",
+    "dl": "+2600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s28": {
+  "title": "No stories yet",
+  "size": [
+   240,
+   180
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-ring": [
+    120,
+    88
+   ],
+   "anim-spark": [
+    196,
+    40
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-ring",
+    "p": "scaleX/Y",
+    "v": "0.8 → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-ring",
+    "p": "scaleX/Y",
+    "v": "rest → 1.05 → rest",
+    "d": "1200 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s29": {
+  "title": "No GIFs or stickers yet",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 450,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-sticker": [
+    74,
+    70
+   ],
+   "anim-spark": [
+    98,
+    24
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-sticker",
+    "p": "scaleX/Y",
+    "v": "0.8 → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-sticker",
+    "p": "rotation",
+    "v": "rest → −4° → rest",
+    "d": "1000 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s30": {
+  "title": "Privacy screen",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 450,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-screen": [
+    68,
+    72
+   ],
+   "anim-spark": [
+    104,
+    22
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-screen",
+    "p": "translateX/Y",
+    "v": "(0, 12) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-screen",
+    "p": "translateX/Y",
+    "v": "rest → (6, 8) → rest",
+    "d": "1400 ms",
+    "dl": "+1200 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "450 ms",
+    "dl": "+2700 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "450 ms",
+    "dl": "+2700 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s31": {
+  "title": "Muted words",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-fold": [
+    72,
+    81
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-fold",
+    "p": "scaleY",
+    "v": "2.2 → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-fold",
+    "p": "scaleY",
+    "v": "rest → 1.35 → rest",
+    "d": "1200 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-fold/chevron",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "700 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s32": {
+  "title": "Notes and names on this phone",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-note": [
+    78,
+    26
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-note",
+    "p": "rotation",
+    "v": "12° → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-note",
+    "p": "rotation",
+    "v": "rest → −3° → rest",
+    "d": "1200 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   }
+  ]
+ },
+ "s33": {
+  "title": "Daily digest",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 600,
+  "loop_ms": 3600,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-rays": [
+    60,
+    58
+   ],
+   "anim-sun": [
+    60,
+    58
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-sun",
+    "p": "translateX/Y",
+    "v": "(0, 14) → rest",
+    "d": "600 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-sun",
+    "p": "translateX/Y",
+    "v": "rest → (0, −3) → rest",
+    "d": "2000 ms",
+    "dl": "+1200 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-rays/ray-1",
+    "p": "strokeAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "600 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-rays/ray-2",
+    "p": "strokeAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "600 ms",
+    "dl": "+450 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-rays/ray-3",
+    "p": "strokeAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "600 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-rays/ray-4",
+    "p": "strokeAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "600 ms",
+    "dl": "+750 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3600 ms",
+    "g": "anim-rays/ray-5",
+    "p": "strokeAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "600 ms",
+    "dl": "+900 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s34": {
+  "title": "Cleanup suggestions",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-dust": [
+    40,
+    96
+   ],
+   "anim-broom": [
+    90.4,
+    25.0
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-broom",
+    "p": "rotation",
+    "v": "−14° → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-broom",
+    "p": "rotation",
+    "v": "rest → 10° → −6° → rest",
+    "d": "1200 ms",
+    "dl": "+1200 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dust/dot-1",
+    "p": "fillAlpha",
+    "v": "1 → 0.2 → 1",
+    "d": "600 ms",
+    "dl": "+1500 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dust/dot-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.2 → 1",
+    "d": "600 ms",
+    "dl": "+1650 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dust/dot-3",
+    "p": "fillAlpha",
+    "v": "1 → 0.2 → 1",
+    "d": "600 ms",
+    "dl": "+1800 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s35": {
+  "title": "Listen to posts",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 450,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-waves": [
+    60,
+    71
+   ],
+   "anim-phones": [
+    60,
+    62
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-phones",
+    "p": "scaleX/Y",
+    "v": "0.8 → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-phones",
+    "p": "translateX/Y",
+    "v": "rest → (0, −2) → rest",
+    "d": "1200 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-waves/left",
+    "p": "strokeAlpha",
+    "v": "1 → 0.25 → 1",
+    "d": "600 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-waves/right",
+    "p": "strokeAlpha",
+    "v": "1 → 0.25 → 1",
+    "d": "600 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s36": {
+  "title": "Proxies",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 500,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-route": [
+    60,
+    40
+   ],
+   "anim-dart": [
+    94.4,
+    58.4
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "(−10, 10) → rest",
+    "d": "500 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-route/dot-1",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "400 ms",
+    "dl": "+200 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-route/dot-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "400 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-route/dot-3",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "400 ms",
+    "dl": "+450 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-route/dot-4",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "400 ms",
+    "dl": "+550 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-route/dot-5",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "400 ms",
+    "dl": "+700 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-route/dot-6",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "400 ms",
+    "dl": "+800 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-route/dot-7",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "400 ms",
+    "dl": "+900 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dart",
+    "p": "translateX/Y",
+    "v": "rest → (3, −3) → rest",
+    "d": "1400 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   }
+  ]
+ },
+ "s37": {
+  "title": "Backup and restore",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 700,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-arrow": [
+    60,
+    62
+   ],
+   "anim-card": [
+    60,
+    82
+   ],
+   "anim-lock": [
+    90,
+    98
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-card",
+    "p": "translateX/Y",
+    "v": "(0, 8) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-lock",
+    "p": "scaleX/Y",
+    "v": "0.6 → rest",
+    "d": "450 ms",
+    "dl": "250 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-arrow",
+    "p": "rotation",
+    "v": "rest → −40° → rest",
+    "d": "1400 ms",
+    "dl": "+1000 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-lock",
+    "p": "rotation",
+    "v": "rest → −6° → rest",
+    "d": "600 ms",
+    "dl": "+2400 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s38": {
+  "title": "Incognito keyboard",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 450,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-keys": [
+    60,
+    70
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-keys",
+    "p": "translateX/Y",
+    "v": "(0, 10) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-keys/key-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.15 → 1",
+    "d": "900 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-keys/key-7",
+    "p": "fillAlpha",
+    "v": "1 → 0.15 → 1",
+    "d": "900 ms",
+    "dl": "+700 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-keys/key-4",
+    "p": "fillAlpha",
+    "v": "1 → 0.15 → 1",
+    "d": "900 ms",
+    "dl": "+1000 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s39": {
+  "title": "Clean links",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 450,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-link": [
+    58,
+    60
+   ],
+   "anim-tail": [
+    102,
+    84
+   ],
+   "anim-spark": [
+    92,
+    22
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-link",
+    "p": "scaleX/Y",
+    "v": "0.85 → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-tail/dot-3",
+    "p": "fillAlpha",
+    "v": "1 → 0 → 1",
+    "d": "900 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-tail/dot-2",
+    "p": "fillAlpha",
+    "v": "1 → 0 → 1",
+    "d": "900 ms",
+    "dl": "+800 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-tail/dot-1",
+    "p": "fillAlpha",
+    "v": "1 → 0 → 1",
+    "d": "900 ms",
+    "dl": "+1000 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "500 ms",
+    "dl": "+2400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "500 ms",
+    "dl": "+2400 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s40": {
+  "title": "Typing status",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 450,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-speed": [
+    20,
+    90
+   ],
+   "anim-bubble": [
+    60,
+    58
+   ],
+   "anim-dot-1": [
+    46,
+    58
+   ],
+   "anim-dot-2": [
+    61,
+    58
+   ],
+   "anim-dot-3": [
+    76,
+    58
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-bubble",
+    "p": "scaleX/Y",
+    "v": "0.7 → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dot-1",
+    "p": "translateX/Y",
+    "v": "rest → (0, −5) → rest",
+    "d": "600 ms",
+    "dl": "+200 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dot-2",
+    "p": "translateX/Y",
+    "v": "rest → (0, −5) → rest",
+    "d": "600 ms",
+    "dl": "+350 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-dot-3",
+    "p": "translateX/Y",
+    "v": "rest → (0, −5) → rest",
+    "d": "600 ms",
+    "dl": "+500 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-speed/line-*",
+    "p": "strokeAlpha",
+    "v": "1 → 0.35 → 1",
+    "d": "1000 ms",
+    "dl": "+1600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s41": {
+  "title": "Secret chats",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 700,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-bubble": [
+    54,
+    60
+   ],
+   "anim-lock": [
+    90,
+    100
+   ],
+   "anim-spark": [
+    104,
+    22
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-bubble",
+    "p": "scaleX/Y",
+    "v": "0.8 → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-lock",
+    "p": "scaleX/Y",
+    "v": "0.6 → rest",
+    "d": "450 ms",
+    "dl": "250 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-lock",
+    "p": "scaleX/Y",
+    "v": "rest → 1.08 → rest",
+    "d": "800 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark",
+    "p": "scaleX/Y",
+    "v": "rest → 0.7 → rest",
+    "d": "600 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-spark/sparkle",
+    "p": "fillAlpha",
+    "v": "1 → 0.4 → 1",
+    "d": "600 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s42": {
+  "title": "Passcode lock",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 700,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-shackle": [
+    60,
+    52
+   ],
+   "anim-lock": [
+    60,
+    92
+   ],
+   "anim-code": [
+    60,
+    102
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-lock",
+    "p": "translateX/Y",
+    "v": "(0, 8) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-shackle",
+    "p": "translateX/Y",
+    "v": "(0, −8) → rest",
+    "d": "450 ms",
+    "dl": "250 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-code/dot-1",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-code/dot-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+450 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-code/dot-3",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-code/dot-4",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+750 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-shackle",
+    "p": "translateX/Y",
+    "v": "rest → (0, −4) → rest",
+    "d": "900 ms",
+    "dl": "+1800 ms",
+    "e": "emphasized"
+   }
+  ]
+ },
+ "s43": {
+  "title": "Two-step verification",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 450,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-code": [
+    84,
+    35
+   ],
+   "anim-key": [
+    30,
+    88
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-key",
+    "p": "translateX/Y",
+    "v": "(−10, 0) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-key",
+    "p": "rotation",
+    "v": "rest → −6° → rest",
+    "d": "1000 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-code/dot-1",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-code/dot-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+450 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-code/dot-3",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s44": {
+  "title": "Active sessions",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 650,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-laptop": [
+    52,
+    80
+   ],
+   "anim-phone": [
+    92,
+    92
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-laptop",
+    "p": "scaleX/Y",
+    "v": "0.85 → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Entrance",
+    "g": "anim-phone",
+    "p": "translateX/Y",
+    "v": "(10, 0) → rest",
+    "d": "450 ms",
+    "dl": "200 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-phone",
+    "p": "translateX/Y",
+    "v": "rest → (0, −3) → rest",
+    "d": "1000 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-laptop/display",
+    "p": "fillAlpha",
+    "v": "1 → 0.6 → 1",
+    "d": "800 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   }
+  ]
+ },
+ "s45": {
+  "title": "Contacts sync",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 450,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-sync": [
+    84,
+    34
+   ],
+   "anim-card": [
+    44,
+    62
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-card",
+    "p": "scaleX/Y",
+    "v": "0.85 → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-sync/dot-1",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+300 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-sync/dot-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+450 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-sync/dot-3",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+600 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-sync/dot-4",
+    "p": "fillAlpha",
+    "v": "1 → 0.3 → 1",
+    "d": "500 ms",
+    "dl": "+750 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-card",
+    "p": "translateX/Y",
+    "v": "rest → (0, −2) → rest",
+    "d": "1000 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   }
+  ]
+ },
+ "s46": {
+  "title": "Keep connected",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 450,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-pulse": [
+    60,
+    74
+   ],
+   "anim-cloud": [
+    64,
+    44
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-cloud",
+    "p": "translateX/Y",
+    "v": "(0, −8) → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-pulse",
+    "p": "translateX/Y",
+    "v": "rest → (0, −14) → rest",
+    "d": "1200 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-cloud",
+    "p": "translateX/Y",
+    "v": "rest → (0, −2) → rest",
+    "d": "1200 ms",
+    "dl": "+1600 ms",
+    "e": "emphasized"
+   }
+  ]
+ },
+ "s47": {
+  "title": "Mini Apps",
+  "size": [
+   120,
+   120
+  ],
+  "entrance_ms": 450,
+  "loop_ms": 3200,
+  "loops": 2,
+  "sequence": "entrance, loop ×2, rest on the still frame (= reduced-motion frame)",
+  "pivots": {
+   "anim-window": [
+    66,
+    50
+   ],
+   "anim-bot": [
+    32,
+    96
+   ]
+  },
+  "tracks": [
+   {
+    "ph": "Entrance",
+    "g": "anim-window",
+    "p": "scaleX/Y",
+    "v": "0.8 → rest",
+    "d": "450 ms",
+    "dl": "0 ms",
+    "e": "spring, medium stiffness, low bounce"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-bot",
+    "p": "rotation",
+    "v": "rest → −6° → 6° → rest",
+    "d": "1200 ms",
+    "dl": "+1400 ms",
+    "e": "emphasized"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-window/tile-2",
+    "p": "fillAlpha",
+    "v": "1 → 0.5 → 1",
+    "d": "600 ms",
+    "dl": "+400 ms",
+    "e": "standard"
+   },
+   {
+    "ph": "Loop ×2 · 3200 ms",
+    "g": "anim-window/tile-3",
+    "p": "fillAlpha",
+    "v": "1 → 0.5 → 1",
+    "d": "600 ms",
+    "dl": "+700 ms",
+    "e": "standard"
+   }
+  ]
+ }
+}

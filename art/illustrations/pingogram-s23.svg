@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180">
+<!-- Pingogram s23 "No focus profiles". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-primary-container">
+  <path class="slot-primary-container" data-paint="fill" d="M116,36.8L121.3,38L126.1,40.9L130.4,44.2L134.7,46.5L139.6,47.5L145,47.8L150.6,48.6L155.3,51.1L158.6,55.4L160.4,60.7L161.7,66L163.5,70.6L166.5,74.4L170.5,78.2L174.2,82.4L176.3,87.4L176,92.7L174,98L171.5,102.9L170,107.5L169.8,112.4L170.5,117.8L170.6,123.5L169,128.6L165.4,132.6L160.4,135.3L155.4,137.4L151.2,140L148,143.7L145,148.2L141.5,152.6L136.9,155.5L131.6,156.2L126.1,155.1L120.9,153.5L116,152.8L111.1,153.5L105.9,155.1L100.4,156.2L95.1,155.5L90.5,152.6L87,148.2L84,143.7L80.8,140L76.6,137.4L71.6,135.3L66.6,132.6L63,128.6L61.4,123.5L61.5,117.8L62.2,112.4L62,107.5L60.5,102.9L58,98L56,92.7L55.7,87.4L57.8,82.4L61.5,78.2L65.5,74.4L68.5,70.6L70.3,66L71.6,60.7L73.4,55.4L76.7,51.1L81.4,48.6L87,47.8L92.4,47.5L97.3,46.5L101.6,44.2L105.9,40.9L110.7,38Z"/>
+</g>
+<g id="slot-secondary-container">
+  <path class="slot-secondary-container" data-paint="fill" d="M74,152V146A30,20.4 0 0 1 134,146V152Z"/>
+</g>
+<g id="slot-surface-high">
+  <path class="slot-surface-high" data-paint="fill" d="M87,112.6A17,17 0 1 1 121,112.6A17,17 0 1 1 87,112.6Z"/>
+</g>
+<g id="slot-tertiary-container">
+  <path class="slot-tertiary-container" data-paint="fill" d="M87,111.6A17,17 0 0 1 121,111.6Q111.7,103.8 104,105.5Q95.5,103.8 87,111.6Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M123.2,107.1A17,17 0 1 1 112.3,94.1"/>
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M76.5,143.5A30,20.4 0 0 1 87.8,127.5M120.2,125.3A30,20.4 0 0 1 136.5,143.5"/>
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M95.5,116.8Q97.7,119.1 99.9,116.8M108.1,116.8Q110.3,119.1 112.5,116.8"/>
+</g>
+<g id="anim-moon" data-pivot="164,58">
+  <path id="anim-moon/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M142.9,64.4A22,22 0 1 1 165,36A18,18 0 1 0 142.9,64.4Z"/>
+</g>
+<g id="anim-spark" data-pivot="198,100">
+  <path id="anim-spark/sparkle" class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M198,95L198.8,95.9L199.1,97.4L199.2,98.2L199.5,98.5L199.8,98.8L200.6,98.9L202.1,99.2L203,100L202.1,100.8L200.6,101.1L199.8,101.2L199.5,101.5L199.2,101.8L199.1,102.6L198.8,104.1L198,105L197.2,104.1L196.9,102.6L196.8,101.8L196.5,101.5L196.2,101.2L195.4,101.1L193.9,100.8L193,100L193.9,99.2L195.4,98.9L196.2,98.8L196.5,98.5L196.8,98.2L196.9,97.4L197.2,95.9Z"/>
+</g>
+<g id="slot-accent">
+  <path class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M42,52A2,2 0 1 1 46,52A2,2 0 1 1 42,52Z"/>
+  <path class="slot-accent" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M37,104A3,3 0 1 1 43,104A3,3 0 1 1 37,104Z"/>
+</g>
+</svg>

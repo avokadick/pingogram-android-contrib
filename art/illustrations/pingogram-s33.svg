@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s33 "Daily digest". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="anim-rays" data-pivot="60,58">
+  <path id="anim-rays/ray-1" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M36.6,44.5L31.4,41.5"/>
+  <path id="anim-rays/ray-2" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M48.6,33.5L46.1,28.1"/>
+  <path id="anim-rays/ray-3" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M60,31L60,25"/>
+  <path id="anim-rays/ray-4" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M71.4,33.5L73.9,28.1"/>
+  <path id="anim-rays/ray-5" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M83.4,44.5L88.6,41.5"/>
+</g>
+<g id="anim-sun" data-pivot="60,58">
+  <path id="anim-sun/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M40,58A20,20 0 1 1 80,58A20,20 0 1 1 40,58Z"/>
+</g>
+<g id="slot-secondary-container">
+  <path class="slot-secondary-container" data-paint="fill" d="M30,62H90A14,14 0 0 1 104,76V90A14,14 0 0 1 90,104H30A14,14 0 0 1 16,90V76A14,14 0 0 1 30,62Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M84.1,59.5L92.5,59.5A14,14 0 0 1 106.5,73.5L106.5,87.5A14,14 0 0 1 92.5,101.5L32.5,101.5A14,14 0 0 1 18.5,87.5L18.5,73.5A14,14 0 0 1 32.5,59.5L75.7,59.5"/>
+</g>
+<g id="slot-surface-high">
+  <path class="slot-surface-high" data-paint="fill" d="M31.5,74H70.5A3.5,3.5 0 0 1 74,77.5V77.5A3.5,3.5 0 0 1 70.5,81H31.5A3.5,3.5 0 0 1 28,77.5V77.5A3.5,3.5 0 0 1 31.5,74Z"/>
+  <path class="slot-surface-high" data-paint="fill" d="M31.5,86H54.5A3.5,3.5 0 0 1 58,89.5V89.5A3.5,3.5 0 0 1 54.5,93H31.5A3.5,3.5 0 0 1 28,89.5V89.5A3.5,3.5 0 0 1 31.5,86Z"/>
+</g>
+</svg>

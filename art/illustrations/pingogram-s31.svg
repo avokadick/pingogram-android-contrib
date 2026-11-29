@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s31 "Muted words". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-secondary-container">
+  <path class="slot-secondary-container" data-paint="fill" d="M30,18H64A16,16 0 0 1 80,34V38A16,16 0 0 1 64,54H30A16,16 0 0 1 14,38V34A16,16 0 0 1 30,18Z"/>
+  <path class="slot-secondary-container" data-paint="fill" d="M26,44L18,56Q16,59 19,58L36,50Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M61.7,15.5L66.5,15.5A16,16 0 0 1 82.5,31.5L82.5,35.5A16,16 0 0 1 66.5,51.5L32.5,51.5A16,16 0 0 1 16.5,35.5L16.5,31.5A16,16 0 0 1 32.5,15.5L57,15.5"/>
+</g>
+<g id="anim-fold" data-pivot="72,81">
+  <path id="anim-fold/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M47,70H97A11,11 0 0 1 108,81V81A11,11 0 0 1 97,92H47A11,11 0 0 1 36,81V81A11,11 0 0 1 47,70Z"/>
+  <path id="anim-fold/line" class="slot-primary-container" data-paint="fill" d="M49,78H61A3,3 0 0 1 64,81V81A3,3 0 0 1 61,84H49A3,3 0 0 1 46,81V81A3,3 0 0 1 49,78Z"/>
+  <path id="anim-fold/chevron" class="slot-primary-container" data-paint="fill" d="M71,77Q73,75 75,77L81,82.5L87,77Q89,75 91,77L83.5,85Q81,87 78.5,85Z"/>
+</g>
+<g id="slot-accent">
+  <path class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M20,98A2,2 0 1 1 24,98A2,2 0 1 1 20,98Z"/>
+</g>
+</svg>

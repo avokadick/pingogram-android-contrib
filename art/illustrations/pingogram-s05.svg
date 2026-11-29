@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180">
+<!-- Pingogram s05 "Waiting for network". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-primary-container">
+  <path class="slot-primary-container" data-paint="fill" d="M108,43.9L112.6,45.2L116.8,47.8L120.9,49.8L125.4,50.1L130.4,49.9L135,51.2L138.4,54.6L140.8,59L143.3,62.7L147,65.2L151.4,67.6L154.8,71L156.1,75.6L155.9,80.6L156.2,85.1L158.2,89.2L160.8,93.4L162.1,98L160.8,102.6L158.2,106.8L156.2,110.9L155.9,115.4L156.1,120.4L154.8,125L151.4,128.4L147,130.8L143.3,133.3L140.8,137L138.4,141.4L135,144.8L130.4,146.1L125.4,145.9L120.9,146.2L116.8,148.2L112.6,150.8L108,152.1L103.4,150.8L99.2,148.2L95.1,146.2L90.6,145.9L85.6,146.1L81,144.8L77.6,141.4L75.2,137L72.7,133.3L69,130.8L64.6,128.4L61.2,125L59.9,120.4L60.1,115.4L59.8,110.9L57.8,106.8L55.2,102.6L53.9,98L55.2,93.4L57.8,89.2L59.8,85.1L60.1,80.6L59.9,75.6L61.2,71L64.6,67.6L69,65.2L72.7,62.7L75.2,59L77.6,54.6L81,51.2L85.6,49.9L90.6,50.1L95.1,49.8L99.2,47.8L103.4,45.2Z"/>
+</g>
+<g id="slot-secondary-container">
+  <path class="slot-secondary-container" data-paint="fill" d="M162,46H198A12,12 0 0 1 210,58V58A12,12 0 0 1 198,70H162A12,12 0 0 1 150,58V58A12,12 0 0 1 162,46Z"/>
+  <path class="slot-secondary-container" data-paint="fill" d="M156,48A14,14 0 1 1 184,48A14,14 0 1 1 156,48Z"/>
+  <path class="slot-secondary-container" data-paint="fill" d="M182,52A10,10 0 1 1 202,52A10,10 0 1 1 182,52Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M159.3,40.7A14,14 0 0 1 184.6,38.5"/>
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M191.1,40.1A10,10 0 0 1 203.9,52.9"/>
+</g>
+<g id="slot-surface-high">
+  <path class="slot-surface-high" data-paint="fill" d="M42,134H134A6,6 0 0 1 140,140V140A6,6 0 0 1 134,146H42A6,6 0 0 1 36,140V140A6,6 0 0 1 42,134Z"/>
+</g>
+<g id="slot-line-2">
+  <path id="speed/line-1" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3" data-paint="stroke" d="M70.3,110.7L55.3,116.3"/>
+  <path id="speed/line-2" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3" data-paint="stroke" d="M70,118.2L62.5,121"/>
+  <path id="speed/line-3" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.3" data-paint="stroke" d="M65.9,104.9L59.5,107.4"/>
+</g>
+<g id="anim-dart" data-pivot="82,106">
+  <path id="anim-dart/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M109.9,95.7L63.1,94L76.8,108.2L77.5,127.9Z"/>
+  <path id="anim-dart/crease" class="slot-primary-container" data-paint="fill" d="M105.3,97.6L78.9,106.9L79.5,110.9Z"/>
+</g>
+<g id="anim-ping" data-pivot="126.9,85.3">
+  <path id="anim-ping/dot-1" class="slot-line" fill-opacity="0.35" data-paint="fill" d="M116.1,90.7A1.8,1.8 0 1 1 119.7,90.7A1.8,1.8 0 1 1 116.1,90.7Z"/>
+  <path id="anim-ping/dot-2" class="slot-line" fill-opacity="0.35" data-paint="fill" d="M125.1,85.3A1.8,1.8 0 1 1 128.7,85.3A1.8,1.8 0 1 1 125.1,85.3Z"/>
+  <path id="anim-ping/dot-3" class="slot-line" fill-opacity="0.35" data-paint="fill" d="M134.1,79.9A1.8,1.8 0 1 1 137.7,79.9A1.8,1.8 0 1 1 134.1,79.9Z"/>
+</g>
+<g id="slot-line-3">
+  <path class="slot-line" fill-opacity="0.35" data-paint="fill" d="M152.1,69.1A1.8,1.8 0 1 1 155.7,69.1A1.8,1.8 0 1 1 152.1,69.1Z"/>
+</g>
+<g id="slot-accent">
+  <path class="slot-accent" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M37,52A3,3 0 1 1 43,52A3,3 0 1 1 37,52Z"/>
+  <path class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M210,110A2,2 0 1 1 214,110A2,2 0 1 1 210,110Z"/>
+</g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s36 "Proxies". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-secondary-container">
+  <path class="slot-secondary-container" data-paint="fill" d="M55,40H63A9,9 0 0 1 72,49V93A9,9 0 0 1 63,102H55A9,9 0 0 1 46,93V49A9,9 0 0 1 55,40Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M74.5,68.5L74.5,90.5A9,9 0 0 1 65.5,99.5L57.5,99.5A9,9 0 0 1 48.5,90.5L48.5,46.5A9,9 0 0 1 57.5,37.5L65.5,37.5A9,9 0 0 1 74.5,46.5L74.5,55.3"/>
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M65.5,43V55.5M48.5,55.5H74.5"/>
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M58.5,55.5V77.5M48.5,77.5H74.5"/>
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M65.5,77.5V94"/>
+</g>
+<g id="anim-route" data-pivot="60,40">
+  <path id="anim-route/dot-1" class="slot-line" data-paint="fill" d="M22.8,78.1A1.8,1.8 0 1 1 26.4,78.1A1.8,1.8 0 1 1 22.8,78.1Z"/>
+  <path id="anim-route/dot-2" class="slot-line" data-paint="fill" d="M32.3,53.8A1.8,1.8 0 1 1 35.9,53.8A1.8,1.8 0 1 1 32.3,53.8Z"/>
+  <path id="anim-route/dot-3" class="slot-line" data-paint="fill" d="M41.2,36.4A1.8,1.8 0 1 1 44.8,36.4A1.8,1.8 0 1 1 41.2,36.4Z"/>
+  <path id="anim-route/dot-4" class="slot-line" data-paint="fill" d="M49.7,25.8A1.8,1.8 0 1 1 53.3,25.8A1.8,1.8 0 1 1 49.7,25.8Z"/>
+  <path id="anim-route/dot-5" class="slot-line" data-paint="fill" d="M57.6,21.9A1.8,1.8 0 1 1 61.2,21.9A1.8,1.8 0 1 1 57.6,21.9Z"/>
+  <path id="anim-route/dot-6" class="slot-line" data-paint="fill" d="M65,24.9A1.8,1.8 0 1 1 68.6,24.9A1.8,1.8 0 1 1 65,24.9Z"/>
+  <path id="anim-route/dot-7" class="slot-line" data-paint="fill" d="M71.9,34.6A1.8,1.8 0 1 1 75.5,34.6A1.8,1.8 0 1 1 71.9,34.6Z"/>
+</g>
+<g id="anim-dart" data-pivot="94.4,58.4">
+  <path id="anim-dart/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M107.6,46.4L81.2,56L92,60.8L96.8,71.6Z"/>
+  <path id="anim-dart/crease" class="slot-primary-container" data-paint="fill" d="M105.5,48.5L92.9,59.6L94.1,61.7Z"/>
+</g>
+<g id="slot-accent">
+  <path class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M18,22A2,2 0 1 1 22,22A2,2 0 1 1 18,22Z"/>
+</g>
+</svg>

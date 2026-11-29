@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s44 "Active sessions". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="anim-laptop" data-pivot="52,80">
+  <path id="anim-laptop/screen" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M26,28H76A8,8 0 0 1 84,36V66A8,8 0 0 1 76,74H26A8,8 0 0 1 18,66V36A8,8 0 0 1 26,28Z"/>
+  <path id="anim-laptop/display" class="slot-primary-container" data-paint="fill" d="M29,35H73A4,4 0 0 1 77,39V63A4,4 0 0 1 73,67H29A4,4 0 0 1 25,63V39A4,4 0 0 1 29,35Z"/>
+  <path id="anim-laptop/base" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M14,76H88A4,4 0 0 1 92,80V80A4,4 0 0 1 88,84H14A4,4 0 0 1 10,80V80A4,4 0 0 1 14,76Z"/>
+</g>
+<g id="anim-phone" data-pivot="92,92">
+  <path id="anim-phone/body" class="slot-secondary-container" data-paint="fill" d="M86,46H98A8,8 0 0 1 106,54V86A8,8 0 0 1 98,94H86A8,8 0 0 1 78,86V54A8,8 0 0 1 86,46Z"/>
+  <path id="anim-phone/screen" class="slot-surface-high" data-paint="fill" d="M87,53H97A4,4 0 0 1 101,57V75A4,4 0 0 1 97,79H87A4,4 0 0 1 83,75V57A4,4 0 0 1 87,53Z"/>
+  <path id="anim-phone/line" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M98.8,43.5L100.5,43.5A8,8 0 0 1 108.5,51.5L108.5,83.5A8,8 0 0 1 100.5,91.5L88.5,91.5A8,8 0 0 1 80.5,83.5L80.5,51.5A8,8 0 0 1 88.5,43.5L97.1,43.5"/>
+</g>
+<g id="slot-accent">
+  <path class="slot-accent" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M97,20A3,3 0 1 1 103,20A3,3 0 1 1 97,20Z"/>
+</g>
+</svg>
