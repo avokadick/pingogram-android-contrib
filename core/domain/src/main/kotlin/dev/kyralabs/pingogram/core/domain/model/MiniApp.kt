@@ -1,0 +1,49 @@
+package dev.kyralabs.pingogram.core.domain.model
+
+/**
+ * The colors a Mini App gets from the app's theme (td_api.tl `themeParameters`), each as ARGB from a color role
+ * (`docs/adr/0044-mini-apps.md` point 4); TDLib takes them without alpha.
+ */
+data class MiniAppTheme(
+    val background: Int,
+    val secondaryBackground: Int,
+    val headerBackground: Int,
+    val bottomBarBackground: Int,
+    val sectionBackground: Int,
+    val sectionSeparator: Int,
+    val text: Int,
+    val accentText: Int,
+    val sectionHeaderText: Int,
+    val subtitleText: Int,
+    val destructiveText: Int,
+    val hint: Int,
+    val link: Int,
+    val button: Int,
+    val buttonText: Int,
+)
+
+/** How a Mini App wants to be shown (td_api.tl `webAppOpenMode`). */
+enum class MiniAppMode { Compact, FullSize, FullScreen }
+
+/** What a Mini App is opened with: the app's [theme] and the [mode] it opens in. */
+data class MiniAppOptions(
+    val theme: MiniAppTheme,
+    val mode: MiniAppMode = MiniAppMode.FullSize,
+)
+
+/**
+ * The address a Mini App loads (td_api.tl `webAppUrl`), with the user's data in its fragment, hence never logged; with
+ * [requireSameOrigin], the page's events count only from [url]'s origin.
+ */
+data class MiniAppUrl(
+    val url: String,
+    val requireSameOrigin: Boolean,
+) {
+    override fun toString() = "MiniAppUrl(…, requireSameOrigin=$requireSameOrigin)"
+}
+
+/** A Mini App opened from a button or the menu (td_api.tl `webAppInfo`): [launchId] until it closes, and its [url]. */
+data class MiniAppLaunch(
+    val launchId: Long,
+    val url: MiniAppUrl,
+)

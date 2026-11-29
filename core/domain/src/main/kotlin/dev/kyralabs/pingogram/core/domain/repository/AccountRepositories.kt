@@ -166,6 +166,8 @@ interface AccountRepositories {
 
     fun inlineBotRepository(): InlineBotRepository
 
+    fun miniAppRepository(): MiniAppRepository
+
     fun secretChatRepository(): SecretChatRepository
 
     fun communityRepository(): CommunityRepository
