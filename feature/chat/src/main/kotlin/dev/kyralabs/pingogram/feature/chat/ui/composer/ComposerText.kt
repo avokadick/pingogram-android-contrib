@@ -26,7 +26,8 @@ import kotlinx.collections.immutable.toImmutableList
  *   pasting, the keyboard's corrections), from the exact changes of the edit ([afterReplace]). An edit it does not see
  *   (an undo, a text set from code) is reconciled when the text is next read ([afterChange]).
  * - **Formatting**: [toggle] applies or removes a type over a selection, [setLink] links it.
- * - **Emoji panel**: [insert] puts an emoji at the cursor, [deleteBackward] deletes what is before it.
+ * - **Emoji panel**: [insert] puts an emoji at the cursor, [insertCustomEmoji] a custom emoji from the user's packs,
+ *   [deleteBackward] deletes what is before it.
  * - **Reading**: [content] is the text with its entities, both snapshot state, so readers in composition or a
  *   `snapshotFlow` follow every change.
  *
@@ -86,6 +87,21 @@ class ComposerText(
     fun insert(text: String) {
         val selection = state.selection
         replace(selection.min, selection.max, text)
+    }
+
+    /**
+     * Puts custom emoji [customEmojiId] in place of the selection, or at the cursor, the cursor after it: its fallback
+     * [emoji] in the text, which a custom emoji entity over it names, so it is sent, saved as a draft and drawn as the
+     * picture. Formatting around it moves as it does for typed text.
+     */
+    fun insertCustomEmoji(
+        emoji: String,
+        customEmojiId: Long,
+    ) {
+        val start = state.selection.min
+        insert(emoji)
+        val custom = TextEntity(start, emoji.length, TextEntityType.CustomEmoji(customEmojiId))
+        changeEntities { entities -> (entities + custom).sortedBy { it.offset } }
     }
 
     /**

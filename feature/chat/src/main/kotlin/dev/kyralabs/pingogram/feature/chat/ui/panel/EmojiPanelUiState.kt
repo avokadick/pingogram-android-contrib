@@ -27,9 +27,13 @@ sealed interface EmojiTab {
     /** Reading the catalog. */
     data object Loading : EmojiTab
 
-    /** The emoji in [sections]: the recent ones first, when there are any, then Unicode's groups. */
+    /**
+     * The emoji in [sections]: the recent ones first, when there are any, then Unicode's groups; and the user's emoji
+     * [packs], for a Telegram Premium subscriber ([PanelEmojiPacks]).
+     */
     data class Content(
         val sections: ImmutableList<EmojiSection>,
+        val packs: ImmutableList<EmojiPackSection> = persistentListOf(),
     ) : EmojiTab
 }
 

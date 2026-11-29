@@ -17,6 +17,11 @@ sealed interface EmojiPanelEvent {
         val setIds: List<Long>,
     ) : EmojiPanelEvent
 
+    /** The sections of emoji packs [setIds] are on screen, or about to be: their emoji load. */
+    data class PacksVisible(
+        val setIds: List<Long>,
+    ) : EmojiPanelEvent
+
     /** The composer's text is now [text]: one emoji alone suggests its stickers ([EmojiPanelUiState.suggestions]). */
     data class TextChanged(
         val text: String,
