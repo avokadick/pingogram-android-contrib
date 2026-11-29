@@ -248,17 +248,10 @@ internal fun Context.shareStickerSet(
     }
 }
 
+// The sets with their settings below the pages, as the screen shows them.
 @PingogramPreviews
 @Composable
 private fun StickersScreenPreview() {
-    PingogramPreview {
-        StickersScreen(StickersPreviewStates.content, onEvent = {}, onOpenList = {}, onShare = {}, onBack = {})
-    }
-}
-
-@PingogramPreviews
-@Composable
-private fun StickersSettingsPreview() {
     PingogramPreview {
         StickersScreen(StickersPreviewStates.withSettings, onEvent = {}, onOpenList = {}, onShare = {}, onBack = {})
     }
