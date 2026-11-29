@@ -1,6 +1,7 @@
 package dev.kyralabs.pingogram.core.data.repository
 
 import dev.kyralabs.pingogram.core.common.ApplicationScope
+import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.common.result.map
 import dev.kyralabs.pingogram.core.data.di.AccountScoped
@@ -8,6 +9,8 @@ import dev.kyralabs.pingogram.core.data.mapper.toInputMessageReplyTo
 import dev.kyralabs.pingogram.core.data.mapper.toTdMessageTopic
 import dev.kyralabs.pingogram.core.data.updates.updateRouter
 import dev.kyralabs.pingogram.core.data.updates.updatesOf
+import dev.kyralabs.pingogram.core.domain.model.FoundMiniApp
+import dev.kyralabs.pingogram.core.domain.model.MainMiniApp
 import dev.kyralabs.pingogram.core.domain.model.MessageTopic
 import dev.kyralabs.pingogram.core.domain.model.MiniAppLaunch
 import dev.kyralabs.pingogram.core.domain.model.MiniAppMode
@@ -76,6 +79,47 @@ class TdlibMiniAppRepository
             buttonText: String,
             data: String,
         ): Outcome<Unit> = client.request(TdApi.SendWebAppData(botUserId, buttonText, data)).map {}
+
+        override suspend fun mainApp(
+            chatId: Long,
+            botUserId: Long,
+            options: MiniAppOptions,
+            startParameter: String,
+        ): Outcome<MainMiniApp> =
+            client
+                .request(TdApi.GetMainWebApp(chatId, botUserId, startParameter, options.toTdApi()))
+                .map { MainMiniApp(it.url.toMiniAppUrl(), it.mode.toMiniAppMode()) }
+
+        override suspend fun search(
+            botUserId: Long,
+            shortName: String,
+        ): Outcome<FoundMiniApp?> =
+            when (val found = client.request(TdApi.SearchWebApp(botUserId, shortName))) {
+                is Outcome.Success -> Outcome.Success(found.value.toFoundMiniApp())
+
+                // "Returns a 404 error if the Web App is not found" (td_api.tl).
+                is Outcome.Failure -> if (found.error == DomainError.NotFound) Outcome.Success(null) else found
+            }
+
+        override suspend fun linkUrl(
+            chatId: Long,
+            botUserId: Long,
+            shortName: String,
+            options: MiniAppOptions,
+            startParameter: String,
+            allowWriteAccess: Boolean,
+        ): Outcome<MiniAppUrl> {
+            val link =
+                TdApi.GetWebAppLinkUrl(
+                    chatId,
+                    botUserId,
+                    shortName,
+                    startParameter,
+                    allowWriteAccess,
+                    options.toTdApi(),
+                )
+            return client.request(link).map { it.toMiniAppUrl() }
+        }
     }
 
 /** The platform name every Mini App sees (`tgWebAppPlatform`). */
@@ -115,3 +159,21 @@ private fun MiniAppTheme.toTdApi() =
     )
 
 private fun TdApi.WebAppUrl.toMiniAppUrl() = MiniAppUrl(url, requireSameOrigin)
+
+private fun TdApi.WebAppOpenMode?.toMiniAppMode() =
+    when (this) {
+        is TdApi.WebAppOpenModeCompact -> MiniAppMode.Compact
+        is TdApi.WebAppOpenModeFullScreen -> MiniAppMode.FullScreen
+        else -> MiniAppMode.FullSize
+    }
+
+private fun TdApi.FoundWebApp.toFoundMiniApp() =
+    webApp?.let {
+        FoundMiniApp(
+            shortName = it.shortName,
+            title = it.title,
+            description = it.description.orEmpty(),
+            requestsWriteAccess = requestWriteAccess,
+            skipConfirmation = skipConfirmation,
+        )
+    }

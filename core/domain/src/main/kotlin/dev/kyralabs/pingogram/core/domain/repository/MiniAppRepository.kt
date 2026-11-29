@@ -1,6 +1,8 @@
 package dev.kyralabs.pingogram.core.domain.repository
 
 import dev.kyralabs.pingogram.core.common.result.Outcome
+import dev.kyralabs.pingogram.core.domain.model.FoundMiniApp
+import dev.kyralabs.pingogram.core.domain.model.MainMiniApp
 import dev.kyralabs.pingogram.core.domain.model.MessageTopic
 import dev.kyralabs.pingogram.core.domain.model.MiniAppLaunch
 import dev.kyralabs.pingogram.core.domain.model.MiniAppOptions
@@ -53,4 +55,34 @@ interface MiniAppRepository {
         buttonText: String,
         data: String,
     ): Outcome<Unit>
+
+    /**
+     * Bot [botUserId]'s main Mini App opened in chat [chatId] (its profile's "Open app", a `?startapp` link with
+     * [startParameter]) (td_api.tl `getMainWebApp`).
+     */
+    suspend fun mainApp(
+        chatId: Long,
+        botUserId: Long,
+        options: MiniAppOptions,
+        startParameter: String = "",
+    ): Outcome<MainMiniApp>
+
+    /** Bot [botUserId]'s Mini App named [shortName] in a `t.me/bot/app` link, or null without one (`searchWebApp`). */
+    suspend fun search(
+        botUserId: Long,
+        shortName: String,
+    ): Outcome<FoundMiniApp?>
+
+    /**
+     * The address of the Mini App a `t.me/bot/app` link names, opened in chat [chatId] with [startParameter], allowing
+     * the bot to send messages where the user ticked [allowWriteAccess] (td_api.tl `getWebAppLinkUrl`).
+     */
+    suspend fun linkUrl(
+        chatId: Long,
+        botUserId: Long,
+        shortName: String,
+        options: MiniAppOptions,
+        startParameter: String = "",
+        allowWriteAccess: Boolean = false,
+    ): Outcome<MiniAppUrl>
 }
