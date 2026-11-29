@@ -1,6 +1,6 @@
 # 0030 · Calls in the F-Droid build
 
-Date: 2026-10-25, spike 2026-10-27 · Status: decided by the owner on 2026-10-25 ("check Telegram or other Telegram
+Date: 2026-10-25, spike 2026-10-27, inclusion policy checked 2026-11-28 · Status: decided by the owner on 2026-10-25 ("check Telegram or other Telegram
 clients, and do the same"): **no build without calls**. F-Droid's build keeps calls, with the call engine built from
 source, as the Telegram clients on F-Droid do. The proposal of a `-Ppingogram.calls=false` build is withdrawn.
 
@@ -147,9 +147,72 @@ and that is the next step, not a guess:
 Nothing of Pingogram's build changed: the spike workflow builds and ships nothing. The submission keeps waiting for
 the engine.
 
+## F-Droid's inclusion policy, checked before the engine work (2026-11-28)
+
+The owner asked for this check before weeks of engine work. F-Droid's pages as they read on 2026-11-28
+(https://f-droid.org/docs/Inclusion_Policy/, `Anti-Features`, `Build_Metadata_Reference`, `Reproducible_Builds`),
+against the repository and fdroiddata's Telegram recipes.
+
+**Could stop the submission, each waiting for the owner:**
+
+1. **The Telegram API values become public.** "F-Droid does not sign up for any API keys. Even if provided by a third
+   party, we include them in both binary and source code releases." So `api_id` and `api_hash` must be in the source
+   or in the public recipe. `CLAUDE.md` hard rule 1 forbids both today, and there is no secret-based way round it on
+   F-Droid. The Telegram clients there carry theirs in clear text (Mercurygram's recipe writes `APP_ID` and
+   `APP_HASH` into `API_KEYS` in `prebuild`; Telegram FOSS's the same). Telegram's terms ask for one's own `api_id`
+   ("You must obtain your own api_id for your application", https://core.telegram.org/api/terms) and do not say the
+   hash must stay secret; it is in every APK anyway. The risk is that a published `api_id` is used by others and
+   Telegram limits or blocks it, for every build that shares it. The choice: an exception to rule 1 for F-Droid's
+   recipe with the release `api_id`; a second `api_id` for the F-Droid build only (my.telegram.org gives one per
+   Telegram account, so a second account; not checked whether Telegram's terms allow two for one app); or no F-Droid
+   listing.
+2. **Three months of development.** "The application should have been actively developed for at least 3 months",
+   unless it "has been proven to have some users" or "the author has been maintaining other apps on F-Droid". The
+   first release is 0.1.0 of 2026-10-18 (`CHANGELOG.md`), so mid-January 2027 at the earliest without an exception.
+   It sets no limit the engine work would not take anyway.
+3. **No prebuilt binaries** ("All binary dependencies including JAR files must originate either from source
+   compilation or Debian repository downloads"): the known blocker this ADR is about. `PrebuiltAar` downloads TDLib's
+   and NTgCalls' AARs from GitHub releases in Kotlin, which F-Droid's scanner does not read, so the recipe must always
+   set `pingogram.tdlib.aar` and `pingogram.ntgcalls.aar` to libraries it built.
+
+**Need work or a decision, none a stop:**
+
+- **Anti-features must be declared** ("Apps which fail to rebuild … or contain undisclosed anti-features will receive
+  a rejection"): `NonFreeNet` ("Relies on Telegram's servers", as Telegram X's recipe) and `Ads`, since Telegram's
+  terms require sponsored messages in channels and Pingogram shows them (`REQUIREMENTS.md` §2); Mercurygram's recipe
+  declares both ("Displays advertisements in channels, bot chats, and search"). The listing shows them as warnings.
+- **Signing.** F-Droid signs with its own key, so a phone cannot move between F-Droid's build and the others
+  (`docs/STORES.md` §1: every build carries the owner's release key) without reinstalling. The way round is a
+  reproducible build published with the owner's signature (`Binaries:` and `AllowedAPKSigningKeys`): "Publishing only
+  takes place if there is a proper match". That needs F-Droid's native TDLib and WebRTC builds to come out byte for
+  byte as CI's, which embedded build paths and build ids make hard, and an AGP `dependenciesInfo` block with
+  `includeInApk = false` (none today), whose signing block F-Droid rejects in developer-signed APKs.
+- **Version codes.** F-Droid reads versions by pattern and runs no Gradle code; `PingogramVersion` computes the code,
+  so automatic updates need a `VercodeOperation` in the recipe (Telegram X's: `1000 * %c + 202`).
+- **Build time per ABI.** The default timeout is 2 h ("0 means no limit"); Telegram X's recipe sets 5 h
+  (`timeout: 18000`) and builds `arm64-v8a` only. Pingogram's three ABIs are three builds of TDLib and WebRTC each.
+  F-Droid publishes no figures for its build machines.
+- **NDK r28b.** F-Droid's documentation lists no versions; a build log of 2026-05-05 shows r28c
+  (https://monitor.f-droid.org/builds/log/com.amanoteam.kurt/7). The recipe should name the NDK the release workflow
+  uses once both are r28c or later.
+- **Before submitting**: `fdroid scanner` and `fdroid build` run locally on the recipe, to see whether the scanner
+  flags the `gms` flavor's Firebase dependencies (declared as `"gmsImplementation"(…)`) or the Google Services plugin,
+  which every flavor applies to the classpath.
+
+**No obstacle:** the license (F-Droid follows the DFSG, FSF and OSI lists; the GPL FAQ itself suggests a section 7
+permission for this case, and F-Droid's pages say nothing against one); a `gms` flavor beside `foss` in the same
+repository (F-Droid asks for exactly that); the repositories (`google()`, `mavenCentral()`, the Gradle plugin portal);
+the Gradle wrapper's jar, which the scanner removes; no tracking; the name (Telegram's terms: "the title of your app
+must not include the word 'Telegram'"); fastlane metadata. Reproducible builds are not required. F-Droid opposes
+Google's developer verification (open letter, 2026-02-24) but has not changed its inclusion policy for it. The TDLib
+AAR is not in the repository (`core/tdlib/libs/` is git-ignored).
+
+**So:** the engine work can proceed on its merits, but a listing needs the owner's answer on the API values first; if
+they must stay secret, F-Droid's main repository is closed to Pingogram whatever engine is built.
+
 ## Consequences
 
 - No second build configuration: the F-Droid build is the `foss` build.
 - Building WebRTC from source adds a long native build to the release workflow, cached per commit as TDLib's is.
-- Pingogram's F-Droid listing waits for the engine work (the spike is done); the other F-Droid TODOs (the API values
-  in the public recipe, TDLib's AAR packaged in the recipe) are independent of it.
+- Pingogram's F-Droid listing waits for the engine work and for the owner's answer on the public API values (above);
+  TDLib's AAR packaged in the recipe is independent of both.
