@@ -1,0 +1,56 @@
+package dev.kyralabs.pingogram.core.domain.repository
+
+import dev.kyralabs.pingogram.core.common.result.Outcome
+import dev.kyralabs.pingogram.core.domain.model.MessageTopic
+import dev.kyralabs.pingogram.core.domain.model.MiniAppLaunch
+import dev.kyralabs.pingogram.core.domain.model.MiniAppOptions
+import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
+import dev.kyralabs.pingogram.core.domain.model.ReplyTarget
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * Bots' Mini Apps (`REQUIREMENTS.md` FR-X30, `docs/adr/0044-mini-apps.md`): the address each entry point opens, the
+ * launch TDLib keeps alive until it closes, and the one answer a keyboard button's Mini App may send. Every call comes
+ * from the user's tap; nothing here opens a page.
+ */
+interface MiniAppRepository {
+    /**
+     * Opens bot [botUserId]'s Mini App at [url] from an inline keyboard button or the bot's menu button in chat
+     * [chatId] (td_api.tl `openWebApp`), in [topic] and replying to [replyTo] where the page sends a message; TDLib
+     * keeps the launch alive until [close]. Not in secret chats.
+     */
+    suspend fun open(
+        chatId: Long,
+        botUserId: Long,
+        url: String,
+        options: MiniAppOptions,
+        topic: MessageTopic? = null,
+        replyTo: ReplyTarget? = null,
+    ): Outcome<MiniAppLaunch>
+
+    /** Ends launch [launchId] (td_api.tl `closeWebApp`); every launch is closed, whatever closed its screen. */
+    suspend fun close(launchId: Long): Outcome<Unit>
+
+    /** The launches whose page sent its message, which must close now (td_api.tl `updateWebAppMessageSent`). */
+    val messageSent: Flow<Long>
+
+    /**
+     * The address of bot [botUserId]'s Mini App at [url] opened from a reply keyboard button or an inline results'
+     * button (td_api.tl `getWebAppUrl`).
+     */
+    suspend fun url(
+        botUserId: Long,
+        url: String,
+        options: MiniAppOptions,
+    ): Outcome<MiniAppUrl>
+
+    /**
+     * Sends [data] to bot [botUserId] as the answer of the reply keyboard button [buttonText] that opened its Mini App
+     * (td_api.tl `sendWebAppData`), which Telegram shows in the chat.
+     */
+    suspend fun sendData(
+        botUserId: Long,
+        buttonText: String,
+        data: String,
+    ): Outcome<Unit>
+}

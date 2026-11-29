@@ -927,7 +927,15 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   (`ComposerUiState.BotStart`) and the bot's intro the empty state's (`ChatUiState.botIntro`); a tap sends
   `sendBotStartMessage` with the link's parameter, which `:app`'s `LinkViewModel` hands over through `feature:chat`'s
   `BotStartInbox` (a singleton, in memory, like `ShareInbox`; the conversation takes it, also when already open, and
-  keeps it in its saved state until sent). Mini Apps come later; reply keyboards are below (Bot keyboards).
+  keeps it in its saved state until sent). Mini Apps are the next bullet; reply keyboards are below (Bot keyboards).
+- **Mini Apps** (FR-X30, `docs/adr/0044-mini-apps.md`): `core:domain`'s `MiniAppSettingsRepository`
+  (`DataStoreMiniAppSettingsRepository`, `bots.mini_apps`, off by default, backed up) is the switch.
+  `MiniAppRepository` (`TdlibMiniAppRepository`, `core:data`, no cache: each address is Telegram's for one open, with
+  the user's data in its fragment, so `MiniAppUrl` is never logged) gives each entry point its address: `openWebApp`
+  for inline keyboard and menu buttons (a launch TDLib keeps alive until `closeWebApp`, which every close calls;
+  `updateWebAppMessageSent` as `messageSent`), and `getWebAppUrl` for reply keyboard and inline results' buttons (with
+  `sendWebAppData` for a keyboard button's one answer). Each request carries `MiniAppOptions`: the colors of the app's
+  theme (`themeParameters`, RGB) and the mode, with the platform `android`.
 - **Inline bots** (FR-C5, "@gif cats"): `core:domain`'s `InlineBotRepository` (`TdlibInlineBotRepository`, `core:data`,
   no cache: TDLib keeps the users it resolved and recent answers) finds the bot a typed username names
   (`searchPublicChat`, then `getUser`'s `userTypeBot.is_inline`, `inline_query_placeholder`, `need_location`; a username
