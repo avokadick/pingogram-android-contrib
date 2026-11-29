@@ -155,6 +155,7 @@ class StickersViewModel internal constructor(
             is StickersEvent.AddFound -> addFound(event.id)
             is StickersEvent.SetSuggestions -> save { stickerSettingsRepository.setSuggestions(event.suggestions) }
             is StickersEvent.SetLoop -> save { stickerSettingsRepository.setLoop(event.loop) }
+            is StickersEvent.SetOpensEmojiPacks -> save { stickerSettingsRepository.setOpensEmojiPacks(event.opens) }
         }
     }
 

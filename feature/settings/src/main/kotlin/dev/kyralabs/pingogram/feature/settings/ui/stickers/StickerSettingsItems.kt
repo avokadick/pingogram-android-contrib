@@ -25,8 +25,9 @@ import kotlinx.collections.immutable.toImmutableList
 
 /**
  * The stickers' own settings on the stickers' page, under "Settings": "Suggest stickers by emoji" (All sets, My sets,
- * Off as [ChoiceRow]'s connected buttons in a segment, over what the choice does) and "Loop animated stickers" (a
- * switch row). Each change is saved at once ([StickersEvent.SetSuggestions], [StickersEvent.SetLoop]).
+ * Off as [ChoiceRow]'s connected buttons in a segment, over what the choice does), "Loop animated stickers" and "Open
+ * emoji packs from messages" (switch rows). Each change is saved at once ([StickersEvent.SetSuggestions],
+ * [StickersEvent.SetLoop], [StickersEvent.SetOpensEmojiPacks]).
  */
 internal fun LazyListScope.stickerSettings(
     settings: StickerSettings,
@@ -43,7 +44,7 @@ internal fun LazyListScope.stickerSettings(
     }
     item(key = SUGGESTIONS, contentType = SUGGESTIONS) {
         Box(Modifier.settingsListRow(this, style)) {
-            SettingsSegment(ListItemDefaults.segmentedShapes(0, 2)) {
+            SettingsSegment(ListItemDefaults.segmentedShapes(0, SETTINGS_ROWS)) {
                 SettingsListItem(
                     shapes = ListItemDefaults.shapes(),
                     supportingContent = { Text(stringResource(settings.suggestions.summaryRes())) },
@@ -72,8 +73,19 @@ internal fun LazyListScope.stickerSettings(
                 title = stringResource(R.string.settings_stickers_loop),
                 summary = stringResource(R.string.settings_stickers_loop_summary),
                 checked = settings.loop,
-                shapes = ListItemDefaults.segmentedShapes(1, 2),
+                shapes = ListItemDefaults.segmentedShapes(1, SETTINGS_ROWS),
                 onCheckedChange = { onEvent(StickersEvent.SetLoop(it)) },
+            )
+        }
+    }
+    item(key = OPENS_PACKS, contentType = OPENS_PACKS) {
+        Box(Modifier.settingsListRow(this, style)) {
+            SwitchItem(
+                title = stringResource(R.string.settings_stickers_open_packs),
+                summary = stringResource(R.string.settings_stickers_open_packs_summary),
+                checked = settings.opensEmojiPacks,
+                shapes = ListItemDefaults.segmentedShapes(2, SETTINGS_ROWS),
+                onCheckedChange = { onEvent(StickersEvent.SetOpensEmojiPacks(it)) },
             )
         }
     }
@@ -98,3 +110,7 @@ private fun StickerSuggestions.summaryRes(): Int =
 private const val SETTINGS_HEADER = "settings-header"
 private const val SUGGESTIONS = "settings-suggestions"
 private const val LOOP = "settings-loop"
+private const val OPENS_PACKS = "settings-opens-packs"
+
+/** The rows of the settings group, for their segmented shapes. */
+private const val SETTINGS_ROWS = 3

@@ -258,6 +258,14 @@ private fun StickersScreenPreview() {
 
 @PingogramPreviews
 @Composable
+private fun StickersSettingsPreview() {
+    PingogramPreview {
+        StickersScreen(StickersPreviewStates.withSettings, onEvent = {}, onOpenList = {}, onShare = {}, onBack = {})
+    }
+}
+
+@PingogramPreviews
+@Composable
 private fun EmojiSetsScreenPreview() {
     PingogramPreview {
         StickersScreen(
