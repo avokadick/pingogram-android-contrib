@@ -10,7 +10,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 ## [Unreleased]
 
 ### Added
-- Tap a custom emoji in a message to see its pack, and add it from there.
+- Tap a custom emoji in a message to see its pack, and add it from there. Settings → Stickers and emoji → Open emoji
+  packs from messages turns this off.
 - Notes and names on this phone: on the info page of a group, channel or bot, or the profile of someone who isn't
   your contact, give the chat your own name, which search finds and the chat list, the conversation, notifications,
   the forward and share sheets and the home-screen widgets show, and a private note. Only your phone and your backups
