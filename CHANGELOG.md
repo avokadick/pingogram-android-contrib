@@ -66,6 +66,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- Opening a channel that reposts photo albums no longer crashes.
+- Opening a chat whose messages are dated out of order (such as imported history) no longer crashes.
 - A birthday reminder moves with its contact's birthday when they change it.
 - An account that logged out but whose connection never finished closing no longer stays on the phone: after 30
   seconds its data is deleted anyway, and its place is free for another account.

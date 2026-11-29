@@ -25,6 +25,8 @@ import dev.kyralabs.pingogram.feature.chat.ui.giveaway.chatIdsOf
  * holds every loaded item, oldest first; it is empty for any other message.
  */
 internal data class ItemInputs(
+    /** The list key of the item ([ItemUnit.key]). */
+    val key: Any,
     val message: Message,
     val album: List<Message>,
     val position: GroupPosition,
@@ -77,6 +79,7 @@ internal fun ItemSources.inputsOf(
     val newest = unit.newest
     val message = if (unit.isAlbum) unit.messages.firstOrNull { it.content.hasCaption } ?: newest else newest
     return ItemInputs(
+        key = unit.key,
         message = message,
         album = if (unit.isAlbum) unit.messages.reversed() else emptyList(),
         position = position,

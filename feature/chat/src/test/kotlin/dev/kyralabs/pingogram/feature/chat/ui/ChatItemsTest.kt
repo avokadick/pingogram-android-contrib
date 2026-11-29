@@ -235,6 +235,7 @@ class ChatItemsTest : ChatViewModelHarness() {
                 ),
                 viewModel.items.filterIsInstance<ChatItem.DateSeparator>().map { it.date },
             )
+            assertUniqueKeys(viewModel.items)
         }
 
     @Test
