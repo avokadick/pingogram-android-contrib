@@ -36,7 +36,8 @@ import dev.kyralabs.pingogram.core.domain.model.TextEntityType
  *   Hashtags, cashtags, bot commands and media timestamps are colored; tapping them does nothing yet. Dates stay as
  *   written.
  * - **Custom emoji** keep the regular emoji the text holds for them, marked with [CUSTOM_EMOJI_TAG] annotations (their
- *   ids), over which [customEmoji] draws their pictures.
+ *   ids), over which [customEmoji] draws their pictures. With [onCustomEmojiClick], each one outside a link, a
+ *   mention and a hidden spoiler is a link too ([customEmojiIdOf]): its pack opens from it.
  * - **Spoilers** are hidden as blocks of [FormattedTextStyles.spoilerColor] until [spoilersRevealed]; tapping a hidden
  *   one calls [onSpoilerClick] (a [LinkAnnotation.Clickable] tagged [SPOILER_TAG]), and links inside it stay inert.
  * - **Blocks**: with [drawsBlocks], code, pre blocks and hidden spoilers get no span background. They are marked with
@@ -54,6 +55,7 @@ fun FormattedText.toAnnotatedString(
     onLinkClick: LinkInteractionListener? = null,
     drawsBlocks: Boolean = false,
     onMentionClick: LinkInteractionListener? = null,
+    onCustomEmojiClick: LinkInteractionListener? = null,
 ): AnnotatedString {
     val ranges = entities.mapNotNull { it.rangeIn(text) }
     if (ranges.isEmpty()) return AnnotatedString(text)
@@ -62,6 +64,8 @@ fun FormattedText.toAnnotatedString(
         TextLinkStyles(style = SpanStyle(color = styles.linkColor, textDecoration = TextDecoration.Underline))
     // Colored by their span style already; a link's default look would underline them.
     val mentionStyles = TextLinkStyles(style = SpanStyle(color = styles.mentionColor))
+    // A custom emoji hidden, or in a link or a mention, opens only what holds it.
+    val noEmojiLinks = hiddenSpoilers + ranges.filter { it.isLink(text) }
     return AnnotatedString
         .Builder(text)
         .apply {
@@ -81,6 +85,8 @@ fun FormattedText.toAnnotatedString(
                     addDateTime(range, mentionStyles, onMentionClick)
                 }
                 addCustomEmoji(range.type, range.start, range.end)
+                val emojiListener = onCustomEmojiClick.takeUnless { noEmojiLinks.any { it.overlaps(range) } }
+                addCustomEmojiLink(range.type, range.start, range.end, emojiListener)
             }
             addDecorations(ranges)
             // Last, so that a hidden spoiler covers every other style within it.
@@ -160,6 +166,12 @@ internal class EntityRange(
     val type: TextEntityType,
 ) {
     fun overlaps(other: EntityRange) = start < other.end && other.start < end
+
+    /** Whether a tap on this range opens something already: a link or a mention in [text]. */
+    fun isLink(text: String): Boolean {
+        val part = text.substring(start, end)
+        return type.url(part) != null || type.mentionTag(part) != null
+    }
 }
 
 /** The entity's range in [text], cut to the text; null if nothing is left of it. */
