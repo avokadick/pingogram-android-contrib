@@ -1,6 +1,6 @@
 # 0046. Illustrations for empty states, sign-in and feature pages
 
-- Status: proposed (for the owner, 2026-11-29)
+- Status: accepted (owner, 2026-11-29)
 - Concerns `docs/DESIGN_SYSTEM.md` §4 (`MaterialShapes` uses), §6 ("Empty states"), §8 (imagery) and `EmptyState`
   (`core:ui`).
 

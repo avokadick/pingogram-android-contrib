@@ -296,7 +296,7 @@ Features (owner decision 2026-11-28):
   beside the color themes (ADR 0016, ADR 0041)
 - [ ] Custom emoji pack management: the user's custom emoji sets listed, reordered, archived and removed, and a pack's
   page from a tapped custom emoji
-- [ ] Illustrations (ADR 0046, for the owner first): the 49 scenes of `art/illustrations/` in the empty states,
+- [ ] Illustrations (ADR 0046): the 49 scenes of `art/illustrations/` in the empty states,
   Welcome, three sign-in steps and the feature pages' explainers, drawn by one renderer in `core:ui`, in small pull
   requests (renderer first, then Set 1, Set 2, sign-in, explainers, the old empty state removed)
 - [ ] Bot reply keyboards: a bot's custom keyboard in place of the system one, resized and one-time as the bot asks;

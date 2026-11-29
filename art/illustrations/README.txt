@@ -32,3 +32,11 @@ RTL             Ship with autoMirror on; no second drawing.
                 counter-clockwise), and time keeps its direction in RTL. Every other scene
                 ships with autoMirror on.
   s35           Headphones are symmetric; autoMirror on is harmless.
+
+App code       The app draws these files through generated Kotlin (docs/adr/0046-illustrations.md):
+                 python3 tools/illustrations/generate.py
+               rewrites core/ui/src/main/kotlin/dev/kyralabs/pingogram/core/ui/illustration/Illustrations.kt
+               from every SVG, motion-spec.json and this file's autoMirror line (Python 3, no packages).
+               Run it after changing any of them and commit both; core:ui's IllustrationSourcesTest fails
+               while the generated file is stale. The script stops, naming the scene and the string, on
+               anything it cannot read exactly.
