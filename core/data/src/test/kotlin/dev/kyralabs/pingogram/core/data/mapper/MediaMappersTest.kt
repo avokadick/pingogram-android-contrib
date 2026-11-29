@@ -3,6 +3,7 @@ package dev.kyralabs.pingogram.core.data.mapper
 import dev.kyralabs.pingogram.core.domain.model.FileRef
 import dev.kyralabs.pingogram.core.domain.model.Minithumbnail
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures
+import org.drinkless.tdlib.TdApi
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -22,5 +23,13 @@ class MediaMappersTest {
         val mapped = TdApiFixtures.minithumbnail(width = 40, height = 30, data = byteArrayOf(9, 8)).toMinithumbnail()
 
         assertEquals(Minithumbnail(40, 30, byteArrayOf(9, 8)), mapped)
+    }
+
+    @Test
+    fun `a custom emoji's sticker names the custom emoji it is, other stickers none`() {
+        val emoji = TdApiFixtures.sticker().apply { fullType = TdApi.StickerFullTypeCustomEmoji(5_000, false) }
+
+        assertEquals(5_000L, emoji.toSticker()?.customEmojiId)
+        assertEquals(0L, TdApiFixtures.sticker().toSticker()?.customEmojiId)
     }
 }
