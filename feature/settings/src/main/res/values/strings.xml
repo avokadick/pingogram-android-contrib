@@ -1162,7 +1162,7 @@
     <string name="settings_stickers_loop">Loop animated stickers</string>
     <string name="settings_stickers_loop_summary">When off, an animated sticker plays once, then stops</string>
     <!-- Settings → Stickers → Emoji: the user's custom emoji sets, managed as the sticker sets are. -->
-    <string name="settings_emoji">Emoji</string>
+    <string name="settings_emoji">Emoji packs</string>
     <string name="settings_emoji_summary">Your custom emoji sets, trending and archived sets</string>
     <string name="settings_emoji_loading">Loading emoji sets</string>
     <string name="settings_emoji_trending">Trending emoji</string>

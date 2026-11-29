@@ -383,6 +383,11 @@ the typing status (FR-X17) and removing tracking from links (FR-X8) (owner decis
   its sheet. "Test all" pings every proxy and sorts them by speed. "Switch to a working proxy", off by default: after
   about 15 seconds of connecting through the proxy in use, Pingogram pings the others and uses the quickest that
   answers, on every account, and says which; it never turns the proxy off by itself. The setting goes into backups.
+- FR-X29 Should: **Emoji packs** (owner decisions 2026-11-29; FR-X28 is ADR 0045's). Settings → "Stickers and
+  emoji" → "Emoji packs" shows "Trending emoji" and "Archived emoji", to add sets from, then the user's custom emoji
+  sets (`stickerTypeCustomEmoji`) in the account's order, which a drag changes on every device, each with "Show
+  emoji", "Share link", "Archive" and "Remove" (asked first, with "Undo"); `t.me/addemoji/…` links open a set's
+  sheet. Settings search finds the page.
 
 ## 6. Non-functional requirements
 
