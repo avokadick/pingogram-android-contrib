@@ -14,20 +14,24 @@ import dev.kyralabs.pingogram.core.domain.model.FoundPublicPosts
 import dev.kyralabs.pingogram.core.domain.model.MessageSearchFilter
 import dev.kyralabs.pingogram.core.domain.model.PublicPostSearchLimits
 import dev.kyralabs.pingogram.core.domain.model.UsernameOwner
+import dev.kyralabs.pingogram.core.domain.model.toPrivateChat
 import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.SearchRepository
+import dev.kyralabs.pingogram.core.domain.repository.UserRepository
 import dev.kyralabs.pingogram.core.tdlib.TdlibClient
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withTimeoutOrNull
 import org.drinkless.tdlib.TdApi
 import java.text.Collator
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * [SearchRepository] on TDLib's searches. Nothing is cached, so it is no `TdlibUpdateCache`: TDLib announces every
@@ -61,6 +65,7 @@ class TdlibSearchRepository
     constructor(
         private val client: TdlibClient,
         private val chatRepository: ChatRepository,
+        private val userRepository: UserRepository,
     ) : SearchRepository {
         override fun searchChats(query: String): Flow<Outcome<ImmutableList<Chat>>> =
             flow {
@@ -107,17 +112,24 @@ class TdlibSearchRepository
             }
         }
 
+        /**
+         * Without asking TDLib for a chat each: the chat TDLib has, else the chat as it will be, from the user
+         * ([toPrivateChat]), which opening it makes. A contact TDLib never announced is left out.
+         */
         override suspend fun contacts(): Outcome<ImmutableList<Chat>> =
-            client.request(TdApi.GetContacts()).map { users ->
-                val chats =
-                    coroutineScope {
-                        users.userIds
-                            .distinct()
-                            .map { async { chatRepository.privateChat(client, it) } }
-                            .awaitAll()
-                    }
+            client.request(TdApi.GetContacts()).map { found ->
+                val ids = found.userIds.distinct()
+                val known = chatRepository.chats(ids.toSet()).first()
+                // TDLib announced every contact before it answered; the user cache applies those on its own coroutine.
+                val missing = ids.filterNot { it in known }
+                val profiles =
+                    withTimeoutOrNull(USERS_TIMEOUT) { userRepository.profiles.first { it.keys.containsAll(missing) } }
+                        ?: userRepository.profiles.first()
                 val collator = Collator.getInstance()
-                chats.filterNotNull().sortedWith { a, b -> collator.compare(a.title, b.title) }.toImmutableList()
+                ids
+                    .mapNotNull { id -> known[id] ?: profiles[id]?.toPrivateChat() }
+                    .sortedWith { a, b -> collator.compare(a.title, b.title) }
+                    .toImmutableList()
             }
 
         override suspend fun searchPublicChats(query: String): Outcome<ImmutableList<Chat>> {
@@ -271,6 +283,9 @@ private fun MessageSearchFilter.toTdApi(): TdApi.SearchMessagesFilter? =
 /** Chats per search of chats, on the device and on the server each, and contacts per search. */
 private const val CHAT_LIMIT = 30
 private const val CONTACT_LIMIT = 30
+
+/** How long [TdlibSearchRepository.contacts] waits for the user cache to have every contact TDLib announced. */
+private val USERS_TIMEOUT = 5.seconds
 
 /** Posts per page of [TdlibSearchRepository.searchPublicPosts]. */
 private const val POST_PAGE_SIZE = 20
