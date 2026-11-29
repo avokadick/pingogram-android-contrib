@@ -55,6 +55,7 @@ import dev.kyralabs.pingogram.core.ui.text.IncognitoKeyboard
 import dev.kyralabs.pingogram.core.ui.text.LocalPhoneNumbersHidden
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
 import dev.kyralabs.pingogram.core.ui.theme.isDark
+import dev.kyralabs.pingogram.core.ui.theme.themeWallpaperSeeds
 import dev.kyralabs.pingogram.feature.calls.Calls
 import dev.kyralabs.pingogram.feature.chat.ui.share.ShareInbox
 import dev.kyralabs.pingogram.feature.chats.ui.focus.FocusSwitcherRequests
@@ -400,6 +401,7 @@ class MainActivity : ComponentActivity() {
             contrast = settings.contrast,
             amoled = settings.amoled,
             chat = settings.chat,
+            chatWallpaperSeeds = settings.themeWallpaperSeeds,
         ) {
             // The one full-screen layer behind the pages (docs/PERFORMANCE.md, "Overdraw"): the window in the theme's
             // background, where the navigation scaffold painted it over the launch theme's color before.

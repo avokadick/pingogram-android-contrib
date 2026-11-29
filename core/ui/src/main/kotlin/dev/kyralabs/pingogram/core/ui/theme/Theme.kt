@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import dev.kyralabs.pingogram.core.domain.model.ChatAppearance
+import dev.kyralabs.pingogram.core.domain.model.ChatWallpaperSeeds
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
@@ -41,7 +42,9 @@ import dev.kyralabs.pingogram.core.domain.model.ThemePalette
  *   contrast level replaces it ([systemContrastOrNull]), for the colors and the typography alike.
  * @param amoled true-black surfaces in dark theme.
  * @param chat how conversations look ([ChatStyle], `MaterialTheme.chatStyle`): message text size, bubble corners and
- *   wallpaper.
+ *   wallpaper. * @param chatWallpaperSeeds the active account's chat wallpaper seeds while the colors come from it
+ *   ([themeWallpaperSeeds], ADR 0045): its scheme for the current mode, made off the main thread unless prepared
+ *   ([prepareChatWallpaperSchemes]); [palette]'s colors without a seed for that mode.
  */
 @Composable
 fun PingogramTheme(
@@ -51,11 +54,15 @@ fun PingogramTheme(
     contrast: Contrast = Contrast.Standard,
     amoled: Boolean = false,
     chat: ChatAppearance = ChatAppearance(),
+    chatWallpaperSeeds: ChatWallpaperSeeds? = null,
     content: @Composable () -> Unit,
 ) {
     val dark = themeMode.isDark()
     val effectiveContrast = systemContrastOrNull() ?: contrast
-    val targetScheme = rememberPingogramColorScheme(dark, dynamicColor, palette, effectiveContrast, amoled)
+    val basicScheme = rememberPingogramColorScheme(dark, dynamicColor, palette, effectiveContrast, amoled)
+    // The chat wallpaper's colors where they are chosen and it has a seed; the basic colors otherwise (ADR 0045).
+    val targetScheme =
+        rememberChatWallpaperScheme(chatWallpaperSeeds, dark, effectiveContrast, amoled) ?: basicScheme
     val colorScheme =
         animateColorScheme(
             target = targetScheme,
@@ -65,8 +72,8 @@ fun PingogramTheme(
         remember(targetScheme, dark, effectiveContrast) { categoryPalette(targetScheme, dark, effectiveContrast) }
     val pingogramColors = remember(colorScheme, dark, categories) { pingogramColors(colorScheme, dark, categories) }
     val settings =
-        remember(dynamicColor, palette, contrast, amoled, dark, chat) {
-            ThemeSettings(dynamicColor, palette, contrast, amoled, dark && amoled, chat, dark)
+        remember(dynamicColor, palette, contrast, amoled, dark, chat, chatWallpaperSeeds) {
+            ThemeSettings(dynamicColor, palette, contrast, amoled, dark && amoled, chat, dark, chatWallpaperSeeds)
         }
     val fontWeightAdjustment = LocalConfiguration.current.fontWeightAdjustmentOrZero()
     val messageText = pingogramMessageText(chat.textScale, fontWeightAdjustment, effectiveContrast)
@@ -108,6 +115,7 @@ fun PingogramDarkTheme(content: @Composable () -> Unit) {
         contrast = settings.contrast,
         amoled = settings.amoled,
         chat = settings.chat,
+        chatWallpaperSeeds = settings.chatWallpaperSeeds,
         content = content,
     )
 }
@@ -124,6 +132,7 @@ internal data class ThemeSettings(
     val amoledBlack: Boolean,
     val chat: ChatAppearance,
     val dark: Boolean = false,
+    val chatWallpaperSeeds: ChatWallpaperSeeds? = null,
 )
 
 internal val LocalThemeSettings =

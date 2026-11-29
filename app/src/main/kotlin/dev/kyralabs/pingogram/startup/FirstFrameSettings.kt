@@ -7,10 +7,12 @@ import dev.kyralabs.pingogram.core.domain.repository.CleanLinksRepository
 import dev.kyralabs.pingogram.core.domain.repository.IncognitoKeyboardRepository
 import dev.kyralabs.pingogram.core.domain.repository.PhoneNumberVisibilityRepository
 import dev.kyralabs.pingogram.core.domain.repository.PrivacyScreenRepository
+import dev.kyralabs.pingogram.core.ui.theme.prepareChatWallpaperSchemes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,9 +33,14 @@ class FirstFrameSettings
         privacyScreen: PrivacyScreenRepository,
         @ApplicationScope scope: CoroutineScope,
     ) {
-        /** The Appearance settings the app's theme follows. */
+        /**
+         * The Appearance settings the app's theme follows, each once the chat wallpaper's schemes it may need are made
+         * (on the application scope's default dispatcher, while the splash screen holds), so the first frame has them.
+         */
         val appearance: StateFlow<AppearanceSettings?> =
-            appearanceRepository.appearance.stateIn(scope, SharingStarted.Eagerly, initialValue = null)
+            appearanceRepository.appearance
+                .onEach(::prepareChatWallpaperSchemes)
+                .stateIn(scope, SharingStarted.Eagerly, initialValue = null)
 
         /** Privacy and security's settings the whole app follows on screen. */
         val screenPrivacy: StateFlow<ScreenPrivacy?> =
