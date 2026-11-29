@@ -40,6 +40,7 @@ import java.util.Locale
 @OptIn(ExperimentalCoroutinesApi::class)
 class NewChatViewModelTest {
     private val search = FakeSearchRepository()
+    private val chats = FakeChatRepository()
     private val users = FakeUserRepository().apply { myUserId.value = ME }
     private val groups = FakeGroupRepository()
 
@@ -56,6 +57,7 @@ class NewChatViewModelTest {
     private fun TestScope.createViewModel() =
         NewChatViewModel(
             searchRepository = search,
+            chatRepository = chats,
             userRepository = users,
             groupRepository = groups,
             clock = FakeWallClock(NOW),
@@ -220,14 +222,17 @@ class NewChatViewModelTest {
     // Taps
 
     @Test
-    fun `a contact opens its private chat`() =
+    fun `a contact opens its private chat, made on the device only then, once for a double tap`() =
         runTest {
             search.onContacts = { found(chat(2)) }
             val viewModel = viewModel()
             val effects = effectsOf(viewModel)
+            assertEquals(emptyList<Long>(), chats.privateChats)
 
+            viewModel.onEvent(NewChatEvent.OpenChat(2))
             send(viewModel, NewChatEvent.OpenChat(2))
 
+            assertEquals(listOf(2L), chats.privateChats)
             assertEquals(listOf(NewChatEffect.OpenChat(2)), effects)
         }
 

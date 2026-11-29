@@ -34,6 +34,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
+- New chat and a bot's "choose people" button list your contacts without first setting up a chat with each of
+  them: a contact's chat is made when you open it.
 - Animated stickers kept ready to play are limited by the memory they take rather than by their number, so packs
   of large stickers take less memory.
 - New messages take less work: keyword alerts check each one without starting a task for it, and an account's

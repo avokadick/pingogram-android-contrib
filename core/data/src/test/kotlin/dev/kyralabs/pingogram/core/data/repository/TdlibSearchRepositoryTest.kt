@@ -3,6 +3,7 @@ package dev.kyralabs.pingogram.core.data.repository
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.Chat
+import dev.kyralabs.pingogram.core.domain.model.ChatType
 import dev.kyralabs.pingogram.core.domain.model.FoundMessages
 import dev.kyralabs.pingogram.core.domain.model.MessageSearchFilter
 import dev.kyralabs.pingogram.core.domain.model.PublicPostSearchLimits
@@ -13,6 +14,9 @@ import dev.kyralabs.pingogram.core.tdlib.TdResult
 import dev.kyralabs.pingogram.core.testing.FakeTdlibClient
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures.chat
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures.message
+import dev.kyralabs.pingogram.core.testing.TdApiFixtures.updateNewChat
+import dev.kyralabs.pingogram.core.testing.TdApiFixtures.updateUser
+import dev.kyralabs.pingogram.core.testing.TdApiFixtures.user
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -50,7 +54,7 @@ class TdlibSearchRepositoryTest {
 
     private fun TestScope.repository(): TdlibSearchRepository {
         val chats = TdlibChatRepository(client, backgroundScope, StandardTestDispatcher(testScheduler), OpenChats())
-        return TdlibSearchRepository(client, chats)
+        return TdlibSearchRepository(client, chats, TdlibUserRepository(client, backgroundScope))
     }
 
     private fun failure(
@@ -185,25 +189,23 @@ class TdlibSearchRepositoryTest {
         }
 
     @Test
-    fun `all contacts are their private chats, sorted by name, without the ones that cannot be read`() =
+    fun `contacts are their private chats, sorted by name, none made or asked of TDLib one by one`() =
         runTest {
+            val repository = repository()
+            // Ada's chat TDLib has; Grace and Bea it knows as users only; UNKNOWN_CHAT it never announced.
+            client.emit(updateNewChat(chat(id = 8, title = "ada", type = TdApi.ChatTypePrivate(8))))
+            client.emit(updateUser(user(id = 7, firstName = "Grace")))
+            client.emit(updateUser(user(id = 9, firstName = "Bea", lastName = "Lovelace")))
+            runCurrent()
             client.on(TdApi.GetContacts::class) { TdResult.Success(TdApi.Users(4, longArrayOf(7, 8, 9, UNKNOWN_CHAT))) }
-            client.on(TdApi.CreatePrivateChat::class) { request ->
-                TdResult.Success(chat(id = request.userId, type = TdApi.ChatTypePrivate(request.userId)))
-            }
-            val names = mapOf(7L to "Grace", 8L to "ada", 9L to "Bea")
-            client.on(TdApi.GetChat::class) { request ->
-                names[request.chatId]?.let { TdResult.Success(chat(id = request.chatId, title = it)) }
-                    ?: failure(400, "Chat not found")
-            }
 
-            val contacts = repository().contacts()
+            val contacts = (repository.contacts() as Outcome.Success).value
 
-            assertEquals(listOf(8L, 9L, 7L), contacts.ids())
-            assertEquals(
-                listOf(7L, 8L, 9L, UNKNOWN_CHAT),
-                client.sentOf<TdApi.CreatePrivateChat>().map { it.userId }.sorted(),
-            )
+            assertEquals(listOf(8L, 9L, 7L), contacts.map { it.id })
+            assertEquals(listOf("ada", "Bea Lovelace", "Grace"), contacts.map { it.title })
+            assertEquals(ChatType.Private(userId = 9), contacts[1].type)
+            assertTrue(client.sentOf<TdApi.CreatePrivateChat>().isEmpty())
+            assertTrue(client.sentOf<TdApi.GetChat>().isEmpty())
         }
 
     @Test
