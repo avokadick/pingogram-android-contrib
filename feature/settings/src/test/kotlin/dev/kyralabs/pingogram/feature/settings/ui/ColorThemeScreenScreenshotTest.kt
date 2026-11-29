@@ -3,10 +3,12 @@ package dev.kyralabs.pingogram.feature.settings.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ChatWallpaperSeeds
 import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
+import dev.kyralabs.pingogram.core.ui.theme.prepareChatWallpaperSchemes
 import dev.kyralabs.pingogram.core.ui.theme.themeColorScheme
 import org.junit.Rule
 import org.junit.Test
@@ -61,6 +63,18 @@ class ColorThemeScreenScreenshotTest {
             )
         }
 
+    // The chat wallpaper's colors chosen (ADR 0045): its chip in a warm photo's colors, or without a seed the basic
+    // color with a line saying so.
+    @Test
+    fun chatWallpaperChosenLight() = captureChatWallpaper("chatWallpaperChosenLight", WARM)
+
+    @Test
+    fun chatWallpaperWithoutSeedLight() = captureChatWallpaper("chatWallpaperWithoutSeedLight", ChatWallpaperSeeds())
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi", fontScale = FONT_SCALE_200)
+    fun fontScale200() = capture("fontScale200", ThemeMode.Light, ThemePalette.Teal)
+
     @Test
     @Config(qualifiers = EXPANDED)
     fun tealExpanded() = capture("tealExpanded", ThemeMode.Light, ThemePalette.Teal)
@@ -92,6 +106,28 @@ class ColorThemeScreenScreenshotTest {
         )
     }
 
+    private fun captureChatWallpaper(
+        name: String,
+        seeds: ChatWallpaperSeeds,
+    ) {
+        val settings =
+            AppearanceSettings(
+                colorSource = ColorSource.ChatWallpaper,
+                palette = ThemePalette.Teal,
+                chatWallpaperSeeds = seeds,
+            )
+        // As the app does before its first frame, so the capture never waits for the chip's scheme.
+        prepareChatWallpaperSchemes(settings)
+        composeRule.captureScreen(javaClass, name, ThemeMode.Light, palette = ThemePalette.Teal) {
+            ColorThemeScreen(
+                state = ColorThemeUiState.Content(settings),
+                onSelect = {},
+                onBack = {},
+                wallpaperSchemes = StandInWallpaper,
+            )
+        }
+    }
+
     private fun captureAudit(
         variant: ScreenshotVariant,
         palette: ThemePalette,
@@ -110,6 +146,9 @@ class ColorThemeScreenScreenshotTest {
     ) = AppearanceSettings(themeMode = themeMode, colorSource = ColorSource.Basic, palette = palette)
 
     private companion object {
+        /** A warm photo's seed for both themes. */
+        val WARM = ChatWallpaperSeeds(light = 0xFFB5651D.toInt(), dark = 0xFFB5651D.toInt())
+
         /** A wallpaper's colors, the same in every run: those of the Blue theme. */
         val StandInWallpaper =
             WallpaperSchemes(

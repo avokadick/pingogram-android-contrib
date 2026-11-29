@@ -23,8 +23,11 @@ import javax.inject.Inject
 /** A color theme the Theme page offers (`docs/adr/0016-color-themes.md`). */
 @Immutable
 sealed interface ColorThemeOption {
-    /** Material You from the wallpaper (Android 12+). */
+    /** Material You from the phone's wallpaper (Android 12+). */
     data object Wallpaper : ColorThemeOption
+
+    /** The active account's chat wallpaper (`docs/adr/0045-theme-and-wallpaper-as-one-look.md`), on every version. */
+    data object ChatWallpaper : ColorThemeOption
 
     /** One of the generated themes. */
     data class Palette(
@@ -33,11 +36,16 @@ sealed interface ColorThemeOption {
 }
 
 /**
- * The color theme [this] settings show: the wallpaper's where dynamic color is on and [wallpaperAvailable], the
- * palette's otherwise (also before Android 12, where dynamic color is on by default but has no colors).
+ * The color theme [this] settings show: the chat wallpaper's where it is the source; the phone wallpaper's where it is
+ * and [wallpaperAvailable]; the palette's otherwise (also before Android 12, where the phone's wallpaper is the
+ * default source but has no colors).
  */
 internal fun AppearanceSettings.colorTheme(wallpaperAvailable: Boolean): ColorThemeOption =
-    if (dynamicColor && wallpaperAvailable) ColorThemeOption.Wallpaper else ColorThemeOption.Palette(palette)
+    when {
+        colorSource == ColorSource.ChatWallpaper -> ColorThemeOption.ChatWallpaper
+        dynamicColor && wallpaperAvailable -> ColorThemeOption.Wallpaper
+        else -> ColorThemeOption.Palette(palette)
+    }
 
 /** What the Theme page shows: nothing until the settings are read, then the settings. */
 @Immutable
@@ -59,10 +67,12 @@ sealed interface ColorThemeEffect {
 
 /**
  * The Theme page (`REQUIREMENTS.md` FR-S2, `docs/adr/0016-color-themes.md`): the saved settings, and saving the theme
- * the user picks. A generated theme turns dynamic color off with it, in one write ([AppearanceRepository.setPalette]);
- * the wallpaper's colors turn it back on and keep the last theme for where they have no colors (a medium or high
- * contrast before Android 14). The page shows what is saved, which the app's theme follows too, so a pick shows on the
- * page and in the whole app at once; one that cannot be saved changes neither. Nothing to restore after process death.
+ * the user picks. A generated theme becomes the color source with it, in one write
+ * ([AppearanceRepository.setPalette]); the phone's or the chat's wallpaper colors make theirs the source and keep the
+ * last theme for where they have no colors (a medium or high contrast before Android 14; a chat wallpaper without a
+ * seed). The three exclude each other. The page shows what is saved, which the app's theme follows too, so a pick
+ * shows on the page and in the whole app at once; one that cannot be saved changes neither. Nothing to restore after
+ * process death.
  */
 @HiltViewModel
 class ColorThemeViewModel
@@ -84,6 +94,7 @@ class ColorThemeViewModel
                 val saved =
                     when (option) {
                         ColorThemeOption.Wallpaper -> appearanceRepository.setColorSource(ColorSource.PhoneWallpaper)
+                        ColorThemeOption.ChatWallpaper -> appearanceRepository.setColorSource(ColorSource.ChatWallpaper)
                         is ColorThemeOption.Palette -> appearanceRepository.setPalette(option.palette)
                     }
                 saved.onFailure { effectChannel.trySend(ColorThemeEffect.ShowError(it)) }

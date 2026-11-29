@@ -256,6 +256,7 @@ private fun PreviewBubble(
 internal fun ColorThemeOption.name(): String =
     when (this) {
         ColorThemeOption.Wallpaper -> stringResource(R.string.settings_color_theme_wallpaper)
+        ColorThemeOption.ChatWallpaper -> stringResource(R.string.settings_color_theme_chat_wallpaper)
         is ColorThemeOption.Palette -> stringResource(palette.nameRes())
     }
 

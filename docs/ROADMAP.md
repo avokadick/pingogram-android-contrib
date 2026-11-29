@@ -294,7 +294,7 @@ Platform, each an ADR for the owner first (owner decision 2026-11-28):
 Features (owner decisions 2026-11-28 and 2026-11-29), in this order:
 - [x] Bot reply keyboards (`REQUIREMENTS.md` FR-C11): already shipped; their requirement written down, and the
   keyboard in forum topics and threads when its message is there (#1087)
-- [ ] One look for the theme and the wallpaper (`docs/adr/0045-theme-and-wallpaper-as-one-look.md`, accepted by the
+- [x] One look for the theme and the wallpaper (`docs/adr/0045-theme-and-wallpaper-as-one-look.md`, accepted by the
   owner 2026-11-29): "Chat wallpaper colors" beside the phone's wallpaper colors and the basic colors, from the active
   account's wallpaper for light and dark, in ADR 0041's scheme; built in three steps (domain and data, the theme root,
   the Theme page)

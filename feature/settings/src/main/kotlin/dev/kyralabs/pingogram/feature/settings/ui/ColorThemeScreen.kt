@@ -11,6 +11,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +37,7 @@ import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.core.ui.theme.isDark
+import dev.kyralabs.pingogram.core.ui.theme.rememberChatWallpaperScheme
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.core.ui.theme.themeColorScheme
 import dev.kyralabs.pingogram.core.ui.theme.wallpaperColorScheme
@@ -102,7 +104,8 @@ internal class WallpaperSchemes(
 /**
  * Settings → Appearance → Theme (`REQUIREMENTS.md` FR-S2, `docs/DESIGN_SYSTEM.md` §6 "Color themes",
  * `docs/adr/0016-color-themes.md`), wallpaper colors and basic colors side by side: a live preview of the theme in use
- * ([ThemePreview]) on top; then "Wallpaper colors" where [wallpaperSchemes] exist (Android 12+); then the generated
+ * ([ThemePreview]) on top; then "Wallpaper colors": the phone's where [wallpaperSchemes] exist (Android 12+) and the
+ * chat wallpaper's, in its seed's colors or, without one, the basic color with a line saying so; then the generated
  * themes, Pingogram's first, as chips ([ThemeChip]) in a grid that wraps to the page's width, each in the light or dark
  * scheme the app shows now. Picking one calls [onSelect]; the app's theme, this page included, cross-fades to it at
  * once. The chips of each group are one radio group for screen readers.
@@ -148,10 +151,13 @@ private fun ColorThemeContent(
     SettingsGroup {
         item { shapes -> SettingsSegment(shapes) { ThemePreview(themeName = selected.name()) } }
     }
-    if (wallpaperSchemes != null) {
-        SettingsGroup(title = stringResource(R.string.settings_color_theme_section_wallpaper)) {
-            item { shapes ->
-                ChipGrid(shapes) {
+    // The chat wallpaper's colors for the current mode, its seed's scheme (ADR 0045), else the basic colors that show.
+    val chatScheme =
+        rememberChatWallpaperScheme(settings.chatWallpaperSeeds, dark, Contrast.Standard, amoled = false)
+    SettingsGroup(title = stringResource(R.string.settings_color_theme_section_wallpaper)) {
+        item { shapes ->
+            ChipGrid(shapes) {
+                if (wallpaperSchemes != null) {
                     ThemeChip(
                         scheme = if (dark) wallpaperSchemes.dark else wallpaperSchemes.light,
                         name = ColorThemeOption.Wallpaper.name(),
@@ -159,7 +165,16 @@ private fun ColorThemeContent(
                         onClick = { onSelect(ColorThemeOption.Wallpaper) },
                     )
                 }
+                ThemeChip(
+                    scheme = chatScheme ?: themeColorScheme(settings.palette, dark, Contrast.Standard),
+                    name = ColorThemeOption.ChatWallpaper.name(),
+                    selected = selected == ColorThemeOption.ChatWallpaper,
+                    onClick = { onSelect(ColorThemeOption.ChatWallpaper) },
+                )
             }
+        }
+        if (selected == ColorThemeOption.ChatWallpaper && chatScheme == null) {
+            item { shapes -> SettingsSegment(shapes) { ChatWallpaperFallbackNote() } }
         }
     }
     SettingsGroup(title = stringResource(R.string.settings_color_theme_section_basic)) {
@@ -177,6 +192,17 @@ private fun ColorThemeContent(
             }
         }
     }
+}
+
+/** Says that the chat wallpaper has no colors to give, so the last basic color shows. */
+@Composable
+private fun ChatWallpaperFallbackNote() {
+    Text(
+        text = stringResource(R.string.settings_color_theme_chat_wallpaper_none),
+        modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.large),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** The chips of a group in a segment, wrapping to its width, `spacing.medium` apart, one radio group. */

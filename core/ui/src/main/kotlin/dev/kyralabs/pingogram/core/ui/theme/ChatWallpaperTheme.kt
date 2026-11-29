@@ -28,7 +28,7 @@ val AppearanceSettings.themeWallpaperSeeds: ChatWallpaperSeeds?
  * colors then.
  */
 @Composable
-internal fun rememberChatWallpaperScheme(
+fun rememberChatWallpaperScheme(
     seeds: ChatWallpaperSeeds?,
     dark: Boolean,
     contrast: Contrast,

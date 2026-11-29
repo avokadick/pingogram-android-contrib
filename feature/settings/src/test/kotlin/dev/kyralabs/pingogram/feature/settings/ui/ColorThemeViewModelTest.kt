@@ -107,6 +107,35 @@ class ColorThemeViewModelTest {
     }
 
     @Test
+    fun `picking the chat wallpaper's colors makes them the source, and a basic color or the phone's replaces them`() =
+        runTest {
+            repository.save(AppearanceSettings(colorSource = ColorSource.PhoneWallpaper, palette = ThemePalette.Pink))
+            val viewModel = viewModel()
+
+            select(viewModel, ColorThemeOption.ChatWallpaper)
+            assertEquals(ColorSource.ChatWallpaper, viewModel.settings.colorSource)
+            assertEquals(ThemePalette.Pink, viewModel.settings.palette)
+
+            select(viewModel, ColorThemeOption.Palette(ThemePalette.Teal))
+            assertEquals(
+                AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Teal),
+                viewModel.settings,
+            )
+
+            select(viewModel, ColorThemeOption.ChatWallpaper)
+            select(viewModel, ColorThemeOption.Wallpaper)
+            assertEquals(ColorSource.PhoneWallpaper, viewModel.settings.colorSource)
+        }
+
+    @Test
+    fun `the chat wallpaper's colors show as the theme in use on every version`() {
+        val settings = AppearanceSettings(colorSource = ColorSource.ChatWallpaper, palette = ThemePalette.Lime)
+
+        assertEquals(ColorThemeOption.ChatWallpaper, settings.colorTheme(wallpaperAvailable = true))
+        assertEquals(ColorThemeOption.ChatWallpaper, settings.colorTheme(wallpaperAvailable = false))
+    }
+
+    @Test
     fun `a theme that cannot be saved shows the error and changes nothing`() =
         runTest {
             repository.save(AppearanceSettings())

@@ -198,7 +198,7 @@ private fun ColorThemeCaption(
         val name = selected.name()
         val status =
             when {
-                !wallpaperAvailable -> null
+                !wallpaperAvailable || selected == ColorThemeOption.ChatWallpaper -> null
                 selected == ColorThemeOption.Wallpaper -> stringResource(R.string.settings_wallpaper_colors_on)
                 else -> stringResource(R.string.settings_wallpaper_colors_off)
             }
