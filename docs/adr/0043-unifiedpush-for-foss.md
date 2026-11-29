@@ -1,6 +1,7 @@
 # 0043 — UnifiedPush for `foss`: Telegram's Web Push as a wake-up, through the user's distributor
 
-Status: **proposed**, waiting for the owner (nothing is built before the owner accepts it) · Date: 2026-11-28 ·
+Status: **accepted** (owner, 2026-11-29: Web Push as a wake-up only; Pingogram's own client of the protocol, no
+connector library) · Date: 2026-11-28 ·
 Milestone: v2.7.0, platform (owner decision 2026-11-28, `docs/ROADMAP.md`); follows `docs/adr/0004-push-delivery.md`,
 "UnifiedPush for `foss`"
 
@@ -80,7 +81,7 @@ whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push 
   distributor picker only when more than one is installed, leave the app's own package out of the list, and fall back
   to another method (here "Keep connected") when there is none.
 
-## Decision (proposed)
+## Decision
 
 1. **Web Push (type 10) as a wake-up.** Each account registers `deviceTokenWebPush` with its own endpoint and the
    P-256 key and auth secret the phone generated; every message from the distributor means "connect", whatever its
@@ -88,8 +89,8 @@ whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push 
    must not be trusted as content). Web Push reaches every distributor above; simple push only ntfy. If a phone test
    shows Telegram's Web Push failing on a distributor that accepts `PUT`, simple push becomes that distributor's
    fallback, decided then. This replaces ADR 0004's "start with `deviceTokenSimplePush`", written before the
-   distributors' servers were read; once accepted, ADR 0004 points here. Decrypting `aesgcm` to hand TDLib the content (fewer connections) is a later, separate
-   decision.
+   distributors' servers were read. Decrypting `aesgcm` to hand TDLib the content (fewer connections) is a later,
+   separate decision.
 2. **How a push becomes a notification.** The message's receiver starts the account's TDLib client if the process was
    dead, sets the network online and waits, within the distributor's window (`goAsync`, at most 9 s), until TDLib is
    connected and has no pending notifications; what is still open then continues in an expedited WorkManager job (no
@@ -104,18 +105,20 @@ whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push 
    ntfy", with a button that opens ntfy's F-Droid page (a link the user taps). Distributor removed or `UNREGISTERED`:
    the switch turns off with a notice, and "Keep connected" is suggested. Once push is registered, "Keep connected"
    says it is not needed; both may stay on.
-5. **The protocol**: the owner chooses (questions below) between the connector library and Pingogram's own
-   implementation of the public protocol. Recommended: **Pingogram's own**, in `app/src/foss`, about 300 lines with
-   tests: the broadcasts above, the token in Pingogram's settings, the key pair from the platform's
-   `KeyPairGenerator("EC")` (secp256r1) kept in the Android Keystore, a raise service for the distributor to bind, and
-   no new dependency. The connector's 5.3 MB (before R8) bring RFC 8291 decryption Telegram's pushes cannot use, three
-   `com.google.*` libraries into the Google-free build, and `WAKE_LOCK` for every version.
+5. **The protocol: Pingogram's own client, no connector library** (owner, 2026-11-29). A small client of the public
+   Android protocol (version `AND_3`) in the `foss` source set, with tests: the registration broadcasts and their
+   answers, a random connection token per account slot kept in Pingogram's settings, and a raise service for the
+   distributor to bind. Each slot's Web Push key is a P-256 pair from Android's `KeyPairGenerator` in the Android
+   Keystore, whose private key never leaves it and is not used (nothing is decrypted); the auth secret is 16 random
+   bytes. No `WAKE_LOCK` is added (`foss` keeps it to API 30, for WorkManager). The connector's 5.3 MB (before R8)
+   would bring RFC 8291 decryption Telegram's pushes cannot use and three `com.google.*` libraries into the
+   Google-free build.
 6. **Nothing Google in `foss`**: unchanged and enforced (`check<FossVariant>GoogleFree`); `gms` keeps Firebase
    (ADR 0004) and offers no UnifiedPush.
-7. **Order of work** after acceptance, each PR under the size limit: (1) the protocol and its tests, behind the switch
-   (off); (2) registration with TDLib per account and the wake-up; (3) the settings UI, picker, no-distributor and
-   removed-distributor states; (4) the manifest's receiver and raise service, a PR for the owner (manifest), with
-   `AppManifestTest`; (5) `PRIVACY.md`, `REQUIREMENTS.md` FR-N3 and §6.2, `docs/TDLIB.md` and `CHANGELOG.md`.
+7. **Order of work**, each PR under the size limit: (1) the switch's setting and the protocol client with its tests;
+   (2) registration with TDLib per account and the wake-up; (3) the settings UI, picker, no-distributor and
+   removed-distributor states, with `PRIVACY.md`, `REQUIREMENTS.md` FR-N3 and §6.2, `docs/TDLIB.md` and `CHANGELOG.md`;
+   (4) the manifest's receiver and raise service with `AppManifestTest`, merged by the owner, which turns it on.
 
 ## Battery
 
@@ -135,16 +138,16 @@ whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push 
   the distributor app talks to its server. `PRIVACY.md` and `REQUIREMENTS.md` §6.2 say so when it is built.
 - A forged message (anyone who learns the endpoint) can only make Pingogram connect and find nothing new.
 
-## Questions for the owner
+## Left to the owner
 
-1. **The dependency**: Pingogram's own implementation of the protocol (recommended, no dependency), or the connector
-   3.3.6 (Apache-2.0, about 5.3 MB before R8 with Tink, protobuf-java and Gson, after R8 to be measured in its PR)?
-2. **The manifest** (a later PR for the owner): an exported receiver for the distributor's broadcasts and a raise
-   service; no new permission with the own implementation (the connector would add `WAKE_LOCK` for every version).
-3. **my.telegram.org**: whether Pingogram's app page there shows any push setting (types 4 and 10 need none per
-   Telegram's page; one look settles TDLib's general remark).
-4. **Phone tests** (needed before the switch ships): ntfy, NextPush and Sunup at least, each with a push in Doze, a
-   killed process and two accounts.
+- **my.telegram.org**: the owner checks Pingogram's app page there for any push setting (types 4 and 10 need none per
+  Telegram's page; one look settles TDLib's general remark).
+- **The manifest PR**, merged by the owner: an exported receiver for the distributor's broadcasts (it acts only on a
+  connection token it issued), the exported raise service, and a `<queries>` entry for
+  `org.unifiedpush.android.distributor.REGISTER` so Android 11+ shows Pingogram the installed distributors; no
+  permission.
+- **Phone tests** before the release that carries the switch: ntfy, NextPush and Sunup at least, each with a push in
+  Doze, a killed process and two accounts.
 
 ## Consequences
 

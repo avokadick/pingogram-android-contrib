@@ -123,9 +123,8 @@ distributor picker in Settings, the connector dependency and testing against sev
    - The notification settings' "Keep connected" (`foss`, `docs/adr/0003-keep-connected-foreground-service.md`) is
      not offered in `gms`, whose `BackgroundConnection` is the FCM registration.
 2. **`foss` keeps TDLib's own connection** for now (and the optional "Keep connected" service from the notification
-   settings work). **UnifiedPush is a follow-up after M3**, not part of v0.3.0: start with `deviceTokenSimplePush`
-   (a wake-up; simple and needs no payload format), behind a distributor picker, tested with ntfy and NextPush, and
-   evaluate Web Push second. It needs an ADR of its own for the connector library.
+   settings work). **UnifiedPush** came after M3: `docs/adr/0043-unifiedpush-for-foss.md` (Web Push as a wake-up,
+   Pingogram's own client of the protocol).
 
 ## Consequences
 
@@ -151,7 +150,7 @@ distributor picker in Settings, the connector dependency and testing against sev
   connectivity).
 - **Not verified here**: delivery end to end, the my.telegram.org form, behaviour under Doze with normal-priority
   pushes. The service, the registration and the build guard have unit tests; the phone test is the owner's.
-- UnifiedPush stays open for `foss` users who want pushes without Google (follow-up).
+- UnifiedPush for `foss` users who want pushes without Google: `docs/adr/0043-unifiedpush-for-foss.md`.
 
 ## Sources
 
