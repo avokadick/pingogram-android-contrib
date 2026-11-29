@@ -243,6 +243,7 @@ internal fun ComposerEmojiPanel(
             modifier = Modifier.fillMaxSize(),
             showStickers = showStickers,
             gifCaption = sends.gifCaption,
+            onCustomEmoji = { text.insertCustomEmoji(it.emoji, it.customEmojiId) },
         )
     }
 }
