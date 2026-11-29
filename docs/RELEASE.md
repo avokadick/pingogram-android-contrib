@@ -189,8 +189,8 @@ Store listings read the fastlane metadata in `fastlane/metadata/android/en-US/` 
 
   Still open, in the recipe as TODOs:
   - **Telegram API values.** F-Droid's policy puts them in clear text in the source or the public recipe, which
-    `CLAUDE.md` rule 1 forbids today: the owner's decision, before any submission
-    (`docs/adr/0030-calls-in-the-fdroid-build.md`, "F-Droid's inclusion policy").
+    `CLAUDE.md` rule 1 forbids, so F-Droid is not pursued for now (owner, 2026-11-29; revisited in January 2027,
+    `docs/adr/0030-calls-in-the-fdroid-build.md`, "Decision on the submission").
   - **Anti-features** `NonFreeNet` and `Ads` (Telegram's sponsored messages), a `VercodeOperation` for automatic
     updates, and `fdroid scanner` and `fdroid build` run locally before submitting (the same section).
   - **TDLib.** Its AAR has to be packaged in the recipe as `.github/workflows/tdlib.yml` does.

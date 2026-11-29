@@ -1,8 +1,10 @@
 # 0030 · Calls in the F-Droid build
 
-Date: 2026-10-25, spike 2026-10-27, inclusion policy checked 2026-11-28 · Status: decided by the owner on 2026-10-25 ("check Telegram or other Telegram
-clients, and do the same"): **no build without calls**. F-Droid's build keeps calls, with the call engine built from
-source, as the Telegram clients on F-Droid do. The proposal of a `-Ppingogram.calls=false` build is withdrawn.
+Date: 2026-10-25, spike 2026-10-27, inclusion policy checked 2026-11-28 · Status: decided by the owner on 2026-10-25
+("check Telegram or other Telegram clients, and do the same"): **no build without calls**. F-Droid's build keeps calls,
+with the call engine built from source, as the Telegram clients on F-Droid do. The proposal of a
+`-Ppingogram.calls=false` build is withdrawn. **F-Droid is not pursued for now** (owner, 2026-11-29; revisited in
+January 2027, see "Decision on the submission").
 
 ## Context
 
@@ -207,12 +209,17 @@ must not include the word 'Telegram'"); fastlane metadata. Reproducible builds a
 Google's developer verification (open letter, 2026-02-24) but has not changed its inclusion policy for it. The TDLib
 AAR is not in the repository (`core/tdlib/libs/` is git-ignored).
 
-**So:** the engine work can proceed on its merits, but a listing needs the owner's answer on the API values first; if
-they must stay secret, F-Droid's main repository is closed to Pingogram whatever engine is built.
+### Decision on the submission (owner, 2026-11-29)
+
+- **F-Droid's main repository is not pursued for now.** Its policy would make the Telegram API values public, which
+  `CLAUDE.md` rule 1 forbids, and it asks for three months of development history first.
+- **No engine spike**: neither route above is tried, and the call engine stays NTgCalls with its prebuilt WebRTC
+  (`docs/adr/0015-call-media-engine.md`). The draft recipe stays a draft.
+- **Revisited in January 2027**, when the three months have passed: the API values, then the engine.
 
 ## Consequences
 
 - No second build configuration: the F-Droid build is the `foss` build.
 - Building WebRTC from source adds a long native build to the release workflow, cached per commit as TDLib's is.
-- Pingogram's F-Droid listing waits for the engine work and for the owner's answer on the public API values (above);
-  TDLib's AAR packaged in the recipe is independent of both.
+- No F-Droid listing until the decision is revisited in January 2027; until then Pingogram installs from the GitHub
+  releases and the other stores (`docs/STORES.md`).
