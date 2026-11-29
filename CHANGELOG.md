@@ -10,6 +10,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 ## [Unreleased]
 
 ### Added
+- With Telegram Premium, the emoji panel lists your emoji packs after your recent emoji: tap a custom emoji to put
+  it in your message.
 - Tap a custom emoji in a message to see its pack, and add it from there. Settings → Stickers and emoji → Open emoji
   packs from messages turns this off.
 - Notes and names on this phone: on the info page of a group, channel or bot, or the profile of someone who isn't

@@ -401,7 +401,9 @@ the typing status (FR-X17) and removing tracking from links (FR-X8) (owner decis
   sheet. Settings search finds the page. A custom emoji tapped in a message (outside a link, a mention or a hidden
   spoiler) opens its pack's sheet, from which it can be added; Settings → "Stickers and emoji" → "Open emoji packs
   from messages" turns it off (on by default, as a tap on one did nothing before; backed up; settings search finds
-  it).
+  it). For a Telegram Premium subscriber, the emoji panel lists the user's emoji packs after the recent emoji, and a
+  tapped custom emoji goes into the text as one; others see no packs there, as Telegram lets only Premium subscribers
+  send custom emoji and `TdApi` marks no pack as free.
 
 ## 6. Non-functional requirements
 
