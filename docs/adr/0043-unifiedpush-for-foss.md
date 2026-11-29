@@ -30,8 +30,9 @@ receive at a URL (the endpoint) the distributor gave it.
   (APNS) or an application key (GCM) must be specified in the application settings"); nothing for types 4 and 10.
   TDLib's general `DeviceToken` comment says "valid server authentication data must be uploaded at
   https://my.telegram.org". A Telegram-FOSS user reports type 4 working through ntfy with that app's `api_id`
-  (Telegram-FOSS PR #715, "it works, but sometimes notifications are heavily delayed"). **Not verified**: whether
-  my.telegram.org shows any push setting for Pingogram's `api_id` (the owner can look while logged in).
+  (Telegram-FOSS PR #715, "it works, but sometimes notifications are heavily delayed"). Pingogram's app page at
+  my.telegram.org has push credentials only for FCM (set) and WNS, nothing for Web Push or UnifiedPush (owner,
+  2026-11-29): there is nothing to upload.
 
 ### What TDLib does with it (tdlib/td master `fb93d53`; the pinned `TdApi` has the same types, checked with `javap`)
 
@@ -115,7 +116,10 @@ whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push 
    Google-free build.
 6. **Nothing Google in `foss`**: unchanged and enforced (`check<FossVariant>GoogleFree`); `gms` keeps Firebase
    (ADR 0004) and offers no UnifiedPush.
-7. **Order of work**, each PR under the size limit: (1) the switch's setting and the protocol client with its tests;
+7. **Order of work**: first a debug-only spike (owner, 2026-11-29): the protocol client registers the first account
+   with ntfy and Telegram (`deviceTokenWebPush`), and the owner checks on a phone that a message reaches the
+   distributor while Pingogram is closed; if none arrives, the feature is not built. Then, each PR under the size
+   limit: (1) the switch's setting and the protocol client with its tests;
    (2) registration with TDLib per account and the wake-up; (3) the settings UI, picker, no-distributor and
    removed-distributor states, with `PRIVACY.md`, `REQUIREMENTS.md` FR-N3 and §6.2, `docs/TDLIB.md` and `CHANGELOG.md`;
    (4) the manifest's receiver and raise service with `AppManifestTest`, merged by the owner, which turns it on.
@@ -140,8 +144,6 @@ whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push 
 
 ## Left to the owner
 
-- **my.telegram.org**: the owner checks Pingogram's app page there for any push setting (types 4 and 10 need none per
-  Telegram's page; one look settles TDLib's general remark).
 - **The manifest PR**, merged by the owner: an exported receiver for the distributor's broadcasts (it acts only on a
   connection token it issued), the exported raise service, and a `<queries>` entry for
   `org.unifiedpush.android.distributor.REGISTER` so Android 11+ shows Pingogram the installed distributors; no
