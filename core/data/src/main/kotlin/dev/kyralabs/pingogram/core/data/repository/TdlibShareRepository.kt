@@ -178,7 +178,8 @@ class TdlibShareRepository internal constructor(
             }
 
             attachments.isNotEmpty() -> {
-                client.sendAttachments(chatId, attachments, text, options, replyTo = null).failure
+                val caption = outgoingLinks?.clean(text) ?: text
+                client.sendAttachments(chatId, attachments, caption, options, replyTo = null).failure
             }
 
             text.text.isNotBlank() -> {

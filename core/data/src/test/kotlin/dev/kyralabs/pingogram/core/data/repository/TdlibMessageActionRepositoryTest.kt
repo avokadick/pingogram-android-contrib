@@ -17,6 +17,7 @@ import dev.kyralabs.pingogram.core.domain.model.TextEntity
 import dev.kyralabs.pingogram.core.domain.model.TextEntityType
 import dev.kyralabs.pingogram.core.tdlib.TdError
 import dev.kyralabs.pingogram.core.tdlib.TdResult
+import dev.kyralabs.pingogram.core.testing.FakeCleanLinksRepository
 import dev.kyralabs.pingogram.core.testing.FakeTdlibClient
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures.message
@@ -392,6 +393,22 @@ class TdlibMessageActionRepositoryTest {
                         content.linkPreviewOptions,
                     ),
                 )
+            }
+
+        @Test
+        fun `an edited text and caption lose their links' tracking, as sent ones do`() =
+            runTest {
+                answerOk()
+                val cleaning = TdlibMessageActionRepository(client, OutgoingLinkCleaner(FakeCleanLinksRepository()))
+                val linked = FormattedText("see https://example.com/?utm_source=a", persistentListOf())
+
+                cleaning.editText(CHAT, MESSAGE, linked)
+                cleaning.editCaption(CHAT, MESSAGE, linked, showCaptionAboveMedia = false)
+
+                val edited = client.sentOf<TdApi.EditMessageText>().single().inputMessageContent
+                assertEquals("see https://example.com/", (edited as TdApi.InputMessageText).text.text)
+                val caption = client.sentOf<TdApi.EditMessageCaption>().single().caption
+                assertEquals("see https://example.com/", caption.text)
             }
 
         @Test

@@ -27,7 +27,8 @@ object LinkCleaner {
 
     /**
      * [text] with every link in it cleaned ([cleanUrl]): the links written out (TDLib's `Url` entities and those it
-     * would find, `http`, `https` or `www.`) and the targets of `TextUrl` entities. Where a link written out gets
+     * would find, `http`, `https` or `www.`), but never one in code, which is shown as written, and the targets of
+     * `TextUrl` entities. Where a link written out gets
      * shorter, the entities after it move back and those around it shrink, so the formatting stays on the same words.
      * [text] itself when nothing changes.
      */
@@ -64,8 +65,12 @@ object LinkCleaner {
             (lowercase == SHARE_ID && SHARE_ID_HOSTS.any { host == it || host.endsWith(".$it") })
     }
 
-    /** The links written out in [text]: its `Url` entities, then the links TDLib would find that none overlaps. */
+    /**
+     * The links written out in [text]: its `Url` entities, then the links TDLib would find that none overlaps; none
+     * that overlaps code (`Code`, `Pre`, `PreCode`), where a link is text, not a link.
+     */
     private fun linkSpans(text: FormattedText): List<IntRange> {
+        val code = text.entities.filter { it.type.isCode() }.map { it.offset until it.offset + it.length }
         val marked =
             text.entities
                 .filter { it.type == TextEntityType.Url }
@@ -74,9 +79,14 @@ object LinkCleaner {
             WEB_LINK
                 .findAll(text.text)
                 .map { match -> match.range.first..trimEnd(text.text, match.range) }
-                .filter { range -> marked.none { it.first <= range.last && range.first <= it.last } }
-        return (marked + found).sortedBy { it.first }
+                .filter { range -> marked.none { it.overlaps(range) } }
+        return (marked + found).filterNot { range -> code.any { it.overlaps(range) } }.sortedBy { it.first }
     }
+
+    private fun TextEntityType.isCode(): Boolean =
+        this == TextEntityType.Code || this == TextEntityType.Pre || this is TextEntityType.PreCode
+
+    private fun IntRange.overlaps(other: IntRange): Boolean = first <= other.last && other.first <= last
 
     /** The last index of [range] in [text] without the punctuation that usually follows a link in a sentence. */
     private fun trimEnd(
