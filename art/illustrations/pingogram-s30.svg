@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s30 "Privacy screen". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-secondary-container">
+  <path class="slot-secondary-container" data-paint="fill" d="M30,18H74A18,18 0 0 1 92,36V48A18,18 0 0 1 74,66H30A18,18 0 0 1 12,48V36A18,18 0 0 1 30,18Z"/>
+  <path class="slot-secondary-container" data-paint="fill" d="M24,56L16,68Q14,71 17,70L34,62Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M70.3,15.5L76.5,15.5A18,18 0 0 1 94.5,33.5L94.5,45.5A18,18 0 0 1 76.5,63.5L32.5,63.5A18,18 0 0 1 14.5,45.5L14.5,33.5A18,18 0 0 1 32.5,15.5L64.2,15.5"/>
+</g>
+<g id="anim-screen" data-pivot="68,72">
+  <path id="anim-screen/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M46,50H90A16,16 0 0 1 106,66V78A16,16 0 0 1 90,94H46A16,16 0 0 1 30,78V66A16,16 0 0 1 46,50Z"/>
+  <path id="anim-screen/lid" class="slot-primary-container" data-paint="fill" d="M50,68Q68,84 86,68Q87,66.5 85,67Q68,77 51,67Q49,66.5 50,68Z"/>
+  <path id="anim-screen/lash-1" class="slot-primary-container" data-paint="fill" d="M54.6,74.2L51.6,79.2A1.6,1.6 0 0 0 54.4,80.8L57.4,75.8A1.6,1.6 0 0 0 54.6,74.2Z"/>
+  <path id="anim-screen/lash-2" class="slot-primary-container" data-paint="fill" d="M66.4,77.5L66.4,83.5A1.6,1.6 0 0 0 69.6,83.5L69.6,77.5A1.6,1.6 0 0 0 66.4,77.5Z"/>
+  <path id="anim-screen/lash-3" class="slot-primary-container" data-paint="fill" d="M78.6,75.8L81.6,80.8A1.6,1.6 0 0 0 84.4,79.2L81.4,74.2A1.6,1.6 0 0 0 78.6,75.8Z"/>
+</g>
+<g id="anim-spark" data-pivot="104,22">
+  <path id="anim-spark/sparkle" class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M104,17L104.8,17.9L105.1,19.4L105.2,20.2L105.5,20.5L105.8,20.8L106.6,20.9L108.1,21.2L109,22L108.1,22.8L106.6,23.1L105.8,23.2L105.5,23.5L105.2,23.8L105.1,24.6L104.8,26.1L104,27L103.2,26.1L102.9,24.6L102.8,23.8L102.5,23.5L102.2,23.2L101.4,23.1L99.9,22.8L99,22L99.9,21.2L101.4,20.9L102.2,20.8L102.5,20.5L102.8,20.2L102.9,19.4L103.2,17.9Z"/>
+</g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s42 "Passcode lock". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-secondary-container">
+  <path class="slot-secondary-container" data-paint="fill" d="M16,62A44,44 0 1 1 104,62A44,44 0 1 1 16,62Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M105,48.1A44,44 0 1 1 81.1,19.6"/>
+</g>
+<g id="anim-shackle" data-pivot="60,52">
+  <path id="anim-shackle/bar" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M44,56V40A16,16 0 0 1 76,40V56H69V40A9,9 0 0 0 51,40V56Z"/>
+</g>
+<g id="anim-lock" data-pivot="60,92">
+  <path id="anim-lock/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M48,52H72A12,12 0 0 1 84,64V80A12,12 0 0 1 72,92H48A12,12 0 0 1 36,80V64A12,12 0 0 1 48,52Z"/>
+  <path id="anim-lock/keyhole" class="slot-primary-container" data-paint="fill" d="M55,68A5,5 0 1 1 65,68A5,5 0 1 1 55,68Z"/>
+  <path id="anim-lock/slot" class="slot-primary-container" data-paint="fill" d="M60,70H60A2,2 0 0 1 62,72V80A2,2 0 0 1 60,82H60A2,2 0 0 1 58,80V72A2,2 0 0 1 60,70Z"/>
+</g>
+<g id="anim-code" data-pivot="60,102">
+  <path id="anim-code/dot-1" class="slot-line" data-paint="fill" d="M42.6,102A2.4,2.4 0 1 1 47.4,102A2.4,2.4 0 1 1 42.6,102Z"/>
+  <path id="anim-code/dot-2" class="slot-line" data-paint="fill" d="M52.6,102A2.4,2.4 0 1 1 57.4,102A2.4,2.4 0 1 1 52.6,102Z"/>
+  <path id="anim-code/dot-3" class="slot-line" data-paint="fill" d="M62.6,102A2.4,2.4 0 1 1 67.4,102A2.4,2.4 0 1 1 62.6,102Z"/>
+  <path id="anim-code/dot-4" class="slot-line" data-paint="fill" d="M72.6,102A2.4,2.4 0 1 1 77.4,102A2.4,2.4 0 1 1 72.6,102Z"/>
+</g>
+</svg>

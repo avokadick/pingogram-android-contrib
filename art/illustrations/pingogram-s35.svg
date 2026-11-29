@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s35 "Listen to posts". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-secondary-container">
+  <path class="slot-secondary-container" data-paint="fill" d="M39,92H81A9,9 0 0 1 90,101V101A9,9 0 0 1 81,110H39A9,9 0 0 1 30,101V101A9,9 0 0 1 39,92Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M77.6,89.5L83.5,89.5A9,9 0 0 1 92.5,98.5L92.5,98.5A9,9 0 0 1 83.5,107.5L41.5,107.5A9,9 0 0 1 32.5,98.5L32.5,98.5A9,9 0 0 1 41.5,89.5L71.7,89.5"/>
+</g>
+<g id="anim-waves" data-pivot="60,71">
+  <path id="anim-waves/left" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M15.9,80.2A16,16 0 0 1 15.9,61.8"/>
+  <path id="anim-waves/right" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M104.1,61.8A16,16 0 0 1 104.1,80.2"/>
+</g>
+<g id="anim-phones" data-pivot="60,62">
+  <path id="anim-phones/band" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M26,62A34,34 0 0 1 94,62H87A27,27 0 0 0 33,62Z"/>
+  <path id="anim-phones/cup-1" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M30,56H32A8,8 0 0 1 40,64V78A8,8 0 0 1 32,86H30A8,8 0 0 1 22,78V64A8,8 0 0 1 30,56Z"/>
+  <path id="anim-phones/cup-2" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M88,56H90A8,8 0 0 1 98,64V78A8,8 0 0 1 90,86H88A8,8 0 0 1 80,78V64A8,8 0 0 1 88,56Z"/>
+  <path id="anim-phones/pad-1" class="slot-primary-container" data-paint="fill" d="M31,63H31A4,4 0 0 1 35,67V75A4,4 0 0 1 31,79H31A4,4 0 0 1 27,75V67A4,4 0 0 1 31,63Z"/>
+  <path id="anim-phones/pad-2" class="slot-primary-container" data-paint="fill" d="M89,63H89A4,4 0 0 1 93,67V75A4,4 0 0 1 89,79H89A4,4 0 0 1 85,75V67A4,4 0 0 1 89,63Z"/>
+</g>
+<g id="slot-accent">
+  <path class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M100,20A2,2 0 1 1 104,20A2,2 0 1 1 100,20Z"/>
+</g>
+</svg>

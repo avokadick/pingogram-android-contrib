@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s41 "Secret chats". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="anim-bubble" data-pivot="54,60">
+  <path id="anim-bubble/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M36,30H74A22,22 0 0 1 96,52V60A22,22 0 0 1 74,82H36A22,22 0 0 1 14,60V52A22,22 0 0 1 36,30Z"/>
+  <path id="anim-bubble/tail" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M30,74L20,92Q18,95 21.5,94L44,82Z"/>
+  <path id="anim-bubble/line-1" class="slot-primary-container" data-paint="fill" d="M33.5,46H72.5A3.5,3.5 0 0 1 76,49.5V49.5A3.5,3.5 0 0 1 72.5,53H33.5A3.5,3.5 0 0 1 30,49.5V49.5A3.5,3.5 0 0 1 33.5,46Z"/>
+  <path id="anim-bubble/line-2" class="slot-primary-container" data-paint="fill" d="M33.5,59H54.5A3.5,3.5 0 0 1 58,62.5V62.5A3.5,3.5 0 0 1 54.5,66H33.5A3.5,3.5 0 0 1 30,62.5V62.5A3.5,3.5 0 0 1 33.5,59Z"/>
+</g>
+<g id="anim-lock" data-pivot="90,100">
+  <path id="anim-lock/shackle" class="slot-tertiary-container" data-paint="fill" d="M81,82V73A9,9 0 0 1 99,73V82H94.5V73A4.5,4.5 0 0 0 85.5,73V82Z"/>
+  <path id="anim-lock/body" class="slot-tertiary-container" data-paint="fill" d="M84,80H96A7,7 0 0 1 103,87V95A7,7 0 0 1 96,102H84A7,7 0 0 1 77,95V87A7,7 0 0 1 84,80Z"/>
+  <path id="anim-lock/line" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M93.7,77.5L98.5,77.5A7,7 0 0 1 105.5,84.5L105.5,92.5A7,7 0 0 1 98.5,99.5L86.5,99.5A7,7 0 0 1 79.5,92.5L79.5,84.5A7,7 0 0 1 86.5,77.5L87.7,77.5"/>
+  <path id="anim-lock/keyhole" class="slot-line" data-paint="fill" d="M87.8,91A2.2,2.2 0 1 1 92.2,91A2.2,2.2 0 1 1 87.8,91Z"/>
+</g>
+<g id="anim-spark" data-pivot="104,22">
+  <path id="anim-spark/sparkle" class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M104,17L104.8,17.9L105.1,19.4L105.2,20.2L105.5,20.5L105.8,20.8L106.6,20.9L108.1,21.2L109,22L108.1,22.8L106.6,23.1L105.8,23.2L105.5,23.5L105.2,23.8L105.1,24.6L104.8,26.1L104,27L103.2,26.1L102.9,24.6L102.8,23.8L102.5,23.5L102.2,23.2L101.4,23.1L99.9,22.8L99,22L99.9,21.2L101.4,20.9L102.2,20.8L102.5,20.5L102.8,20.2L102.9,19.4L103.2,17.9Z"/>
+</g>
+</svg>

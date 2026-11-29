@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s46 "Keep connected". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-secondary-container">
+  <path class="slot-secondary-container" data-paint="fill" d="M54,80H66A8,8 0 0 1 74,88V102A8,8 0 0 1 66,110H54A8,8 0 0 1 46,102V88A8,8 0 0 1 54,80Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M66.8,77.5L68.5,77.5A8,8 0 0 1 76.5,85.5L76.5,99.5A8,8 0 0 1 68.5,107.5L56.5,107.5A8,8 0 0 1 48.5,99.5L48.5,85.5A8,8 0 0 1 56.5,77.5L65.1,77.5"/>
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M60,76L60,58"/>
+</g>
+<g id="anim-pulse" data-pivot="60,74">
+  <path id="anim-pulse/dot" class="slot-line" data-paint="fill" d="M57.4,74A2.6,2.6 0 1 1 62.6,74A2.6,2.6 0 1 1 57.4,74Z"/>
+</g>
+<g id="anim-cloud" data-pivot="64,44">
+  <path id="anim-cloud/left" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M32,42A14,14 0 1 1 60,42A14,14 0 1 1 32,42Z"/>
+  <path id="anim-cloud/top" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M48,36A18,18 0 1 1 84,36A18,18 0 1 1 48,36Z"/>
+  <path id="anim-cloud/right" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M72,44A12,12 0 1 1 96,44A12,12 0 1 1 72,44Z"/>
+  <path id="anim-cloud/base" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M40,42H88A8,8 0 0 1 96,50V50A8,8 0 0 1 88,58H40A8,8 0 0 1 32,50V50A8,8 0 0 1 40,42Z"/>
+</g>
+<g id="slot-accent">
+  <path id="spark/sparkle" class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M22,17L22.8,17.9L23.1,19.4L23.2,20.2L23.5,20.5L23.8,20.8L24.6,20.9L26.1,21.2L27,22L26.1,22.8L24.6,23.1L23.8,23.2L23.5,23.5L23.2,23.8L23.1,24.6L22.8,26.1L22,27L21.2,26.1L20.9,24.6L20.8,23.8L20.5,23.5L20.2,23.2L19.4,23.1L17.9,22.8L17,22L17.9,21.2L19.4,20.9L20.2,20.8L20.5,20.5L20.8,20.2L20.9,19.4L21.2,17.9Z"/>
+</g>
+</svg>

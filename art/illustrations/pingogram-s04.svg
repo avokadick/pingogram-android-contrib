@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180">
+<!-- Pingogram s04 "No contacts yet". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-primary-container">
+  <path class="slot-primary-container" data-paint="fill" d="M62,156V86A58,58 0 0 1 178,86V156Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M64.5,83.5V83.5A58,58 0 0 1 180.5,83.5V113.5"/>
+</g>
+<g id="slot-surface-high">
+  <path class="slot-surface-high" data-paint="fill" d="M45,148H195A5,5 0 0 1 200,153V153A5,5 0 0 1 195,158H45A5,5 0 0 1 40,153V153A5,5 0 0 1 45,148Z"/>
+</g>
+<g id="anim-person" data-pivot="96,148">
+  <path id="anim-person/shoulders" class="slot-secondary-container" data-paint="fill" d="M71,148V142A25,17 0 0 1 121,142V148Z"/>
+  <path id="anim-person/head" class="slot-surface-high" data-paint="fill" d="M81,114A15,15 0 1 1 111,114A15,15 0 1 1 81,114Z"/>
+  <path id="anim-person/hair" class="slot-tertiary-container" data-paint="fill" d="M81,113A15,15 0 0 1 111,113Q102.8,106.2 96,107.7Q88.5,106.2 81,113Z"/>
+  <path id="anim-person/head-line" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M113.3,108.9A15,15 0 1 1 103.6,97.4"/>
+  <path id="anim-person/shoulders-line" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M73.5,139.5A25,17 0 0 1 81.8,126.9M110.2,124.5A25,17 0 0 1 123.5,139.5"/>
+  <path id="anim-person/eye-1" class="slot-line" data-paint="fill" d="M88.9,117A1.6,1.6 0 1 1 92,117A1.6,1.6 0 1 1 88.9,117Z"/>
+  <path id="anim-person/eye-2" class="slot-line" data-paint="fill" d="M100,117A1.6,1.6 0 1 1 103.1,117A1.6,1.6 0 1 1 100,117Z"/>
+  <path id="anim-person/mouth" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M91.8,122.2Q96,125.2 100.2,122.2"/>
+</g>
+<g id="anim-slot" data-pivot="146,124">
+  <path id="anim-slot/head" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M158.2,99.6A13,13 0 1 1 143.7,91.2"/>
+  <path id="anim-slot/shoulders" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M125,146A21,15 0 0 1 167,146"/>
+</g>
+<g id="anim-speed" data-pivot="126,63.6">
+  <path id="anim-speed/line-1" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M122.4,66.9L114.2,74.5"/>
+  <path id="anim-speed/line-2" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M124.2,71.9L120,75.6"/>
+  <path id="anim-speed/line-3" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M118.1,64.3L114.5,67.6"/>
+</g>
+<g id="anim-dart" data-pivot="128.8,60.8">
+  <path id="anim-dart/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M144.2,46.8L113.4,58L126,63.6L131.6,76.2Z"/>
+  <path id="anim-dart/crease" class="slot-primary-container" data-paint="fill" d="M141.8,49.2L127,62.2L128.4,64.7Z"/>
+</g>
+<g id="slot-accent">
+  <path id="spark/sparkle" class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M200,34L201,35L201.3,36.9L201.4,37.8L201.8,38.2L202.2,38.6L203.1,38.7L205,39L206,40L205,41L203.1,41.3L202.2,41.4L201.8,41.8L201.4,42.2L201.3,43.1L201,45L200,46L199,45L198.7,43.1L198.6,42.2L198.2,41.8L197.8,41.4L196.9,41.3L195,41L194,40L195,39L196.9,38.7L197.8,38.6L198.2,38.2L198.6,37.8L198.7,36.9L199,35Z"/>
+  <path class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M38,74A2,2 0 1 1 42,74A2,2 0 1 1 38,74Z"/>
+</g>
+</svg>

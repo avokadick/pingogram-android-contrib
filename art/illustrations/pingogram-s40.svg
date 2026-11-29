@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s40 "Typing status". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="anim-speed" data-pivot="20,90">
+  <path id="anim-speed/line-1" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M26,88L14,98"/>
+  <path id="anim-speed/line-2" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M30,95L24,100"/>
+  <path id="anim-speed/line-3" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M20,84L14,89"/>
+</g>
+<g id="anim-bubble" data-pivot="60,58">
+  <path id="anim-bubble/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M40,36H82A22,22 0 0 1 104,58V58A22,22 0 0 1 82,80H40A22,22 0 0 1 18,58V58A22,22 0 0 1 40,36Z"/>
+  <path id="anim-bubble/tail" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M34,74L24,88Q22,91 25.5,90L46,80Z"/>
+</g>
+<g id="anim-dot-1" data-pivot="46,58">
+  <path id="anim-dot-1/body" class="slot-primary-container" data-paint="fill" d="M41,58A5,5 0 1 1 51,58A5,5 0 1 1 41,58Z"/>
+</g>
+<g id="anim-dot-2" data-pivot="61,58">
+  <path id="anim-dot-2/body" class="slot-primary-container" data-paint="fill" d="M56,58A5,5 0 1 1 66,58A5,5 0 1 1 56,58Z"/>
+</g>
+<g id="anim-dot-3" data-pivot="76,58">
+  <path id="anim-dot-3/body" class="slot-primary-container" data-paint="fill" d="M71,58A5,5 0 1 1 81,58A5,5 0 1 1 71,58Z"/>
+</g>
+<g id="slot-accent">
+  <path class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M98,20A2,2 0 1 1 102,20A2,2 0 1 1 98,20Z"/>
+</g>
+</svg>
