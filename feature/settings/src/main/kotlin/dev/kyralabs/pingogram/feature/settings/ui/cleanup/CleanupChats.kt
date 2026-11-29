@@ -1,5 +1,7 @@
 package dev.kyralabs.pingogram.feature.settings.ui.cleanup
 
+import dev.kyralabs.pingogram.core.common.Dispatcher
+import dev.kyralabs.pingogram.core.common.PingogramDispatchers.Default
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.common.time.WallClock
 import dev.kyralabs.pingogram.core.domain.model.Chat
@@ -13,28 +15,33 @@ import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.CleanupSettings
 import dev.kyralabs.pingogram.core.domain.repository.CleanupSettingsRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
 
 /**
  * The chats Cleanup suggestions offer (`REQUIREMENTS.md` FR-X24), as [CleanupRule] picks them from the main list, the
- * longest unopened first; none while they are turned off. [loaded] loads the rest of the main list, as TDLib knows
- * only the chats loaded so far.
+ * longest unopened first; none while they are turned off. They are picked on [dispatcher], off the main thread: the
+ * rule goes over the whole main list. [loaded] loads the rest of the main list, as TDLib knows only the chats loaded so
+ * far.
  */
 class CleanupChats internal constructor(
     private val sources: CleanupSources,
     settings: Flow<CleanupSettings>,
     clock: WallClock,
+    dispatcher: CoroutineDispatcher,
 ) {
     @Inject
     internal constructor(
         sources: CleanupSources,
         settings: CleanupSettingsRepository,
         clock: WallClock,
-    ) : this(sources, settings.settings, clock)
+        @Dispatcher(Default) dispatcher: CoroutineDispatcher,
+    ) : this(sources, settings.settings, clock, dispatcher)
 
     /** The suggested chats, the longest unopened first, then every change and every minute. */
     val chats: Flow<List<Chat>> =
@@ -55,7 +62,7 @@ class CleanupChats internal constructor(
                     .filter { chat -> rule.suggestsJoined(sources.joinDates.of(chat, supergroups, me)) }
                     .sortedBy { openings.lastOpenedOf(it.id) }
             }
-        }
+        }.flowOn(dispatcher)
 
     /**
      * Once collected, false while the rest of the main list loads, page by page, until it ends or a page fails;

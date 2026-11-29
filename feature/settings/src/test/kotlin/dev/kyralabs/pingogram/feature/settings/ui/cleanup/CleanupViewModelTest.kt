@@ -86,6 +86,7 @@ class CleanupViewModelTest {
                 ),
                 settings.settings,
                 clock,
+                UnconfinedTestDispatcher(testScheduler),
             )
         val actions =
             CleanupActions(

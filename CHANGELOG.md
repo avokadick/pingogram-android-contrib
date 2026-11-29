@@ -34,6 +34,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
+- Cleanup suggestions go over your chat list off the main thread, so the page stays smooth on accounts with many
+  chats.
 - New chat and a bot's "choose people" button list your contacts without first setting up a chat with each of
   them: a contact's chat is made when you open it.
 - Animated stickers kept ready to play are limited by the memory they take rather than by their number, so packs
