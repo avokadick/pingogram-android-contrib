@@ -10,6 +10,7 @@ import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
 import dev.kyralabs.pingogram.core.domain.model.ReplyTarget
 import dev.kyralabs.pingogram.core.tdlib.TdResult
 import dev.kyralabs.pingogram.core.testing.FakeTdlibClient
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.Test
  * [TdlibMiniAppRepository] on a [FakeTdlibClient]: each entry point's request with the app's colors and the platform
  * `android`, closing a launch and the launches whose page sent its message.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class TdlibMiniAppRepositoryTest {
     private val client = FakeTdlibClient()
 

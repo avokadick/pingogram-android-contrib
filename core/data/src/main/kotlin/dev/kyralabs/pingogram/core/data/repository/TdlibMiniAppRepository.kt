@@ -56,8 +56,7 @@ class TdlibMiniAppRepository
             return client.request(open).map { MiniAppLaunch(it.launchId, it.url.toMiniAppUrl()) }
         }
 
-        override suspend fun close(launchId: Long): Outcome<Unit> =
-            client.request(TdApi.CloseWebApp(launchId)).map {}
+        override suspend fun close(launchId: Long): Outcome<Unit> = client.request(TdApi.CloseWebApp(launchId)).map {}
 
         override val messageSent: Flow<Long> =
             client
