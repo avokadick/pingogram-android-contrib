@@ -138,6 +138,7 @@ class AppearanceViewModel
         private suspend fun saveColorTheme(option: ColorThemeOption): Outcome<Unit> =
             when (option) {
                 ColorThemeOption.Wallpaper -> appearanceRepository.setColorSource(ColorSource.PhoneWallpaper)
+                ColorThemeOption.ChatWallpaper -> appearanceRepository.setColorSource(ColorSource.ChatWallpaper)
                 is ColorThemeOption.Palette -> appearanceRepository.setPalette(option.palette)
             }
 

@@ -10,6 +10,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 ## [Unreleased]
 
 ### Added
+- Theme → Chat wallpaper colors: the whole app takes its colors from your chat wallpaper, in light and dark theme,
+  for the account you are using.
 - With Telegram Premium, the emoji panel lists your emoji packs after your recent emoji: tap a custom emoji to put
   it in your message.
 - Tap a custom emoji in a message to see its pack, and add it from there. Settings → Stickers and emoji → Open emoji

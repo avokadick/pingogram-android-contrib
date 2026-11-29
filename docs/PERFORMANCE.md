@@ -32,7 +32,10 @@ from the first measurement on the owner's phone (`dumpsys meminfo` with one, two
 ## 2. Startup
 
 - `SplashScreen` API; keep the splash until `TdlibClient` reaches `Ready`/`WaitPhoneNumber` and the Appearance settings
-  are read from DataStore (a few ms), **or** 300 ms, whichever is first; then render cached chats immediately. Those
+  are read from DataStore (a few ms), **or** 300 ms, whichever is first; then render cached chats immediately. With
+  "Chat wallpaper colors" chosen (`docs/adr/0045-theme-and-wallpaper-as-one-look.md`), the read also makes the kept
+  seeds' schemes, light and dark at each contrast the system may ask (a few ms each, on `Default`), so the first frame
+  has its colors; the startup budget is measured with that choice on too. Those
   settings, with Privacy and security's that the whole app follows on screen, are read once per process and kept
   (`FirstFrameSettings`, started by `PingogramApplication`): an activity created again, as in a warm start, finds them
   in memory and composes in its first frame. The main view model as it is made, and the splash screen at each frame it
