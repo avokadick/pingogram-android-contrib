@@ -986,11 +986,11 @@ class ChatViewModel internal constructor(
     private val botKeyboard =
         ChatBotKeyboard(
             chatId = chatId,
-            enabled = topic == null,
+            topic = topic,
             chat = chat.mapNotNull { (it as? ChatLookup.Found)?.chat },
             history = history,
             messages = messageRepository,
-            attachments = attachmentRepository,
+            attachments = thread.attachments(attachmentRepository),
             repository = botButtonRepository,
             users = userRepository,
             chats = chatRepository,

@@ -12,6 +12,7 @@ import dev.kyralabs.pingogram.core.domain.model.KeyboardButton
 import dev.kyralabs.pingogram.core.domain.model.KeyboardButtonType
 import dev.kyralabs.pingogram.core.domain.model.Message
 import dev.kyralabs.pingogram.core.domain.model.MessageSender
+import dev.kyralabs.pingogram.core.domain.model.MessageTopic
 import dev.kyralabs.pingogram.core.domain.model.ReplyMarkup
 import dev.kyralabs.pingogram.core.domain.model.ReplyTarget
 import dev.kyralabs.pingogram.core.domain.model.User
@@ -67,13 +68,15 @@ import kotlinx.coroutines.launch
 /**
  * The bot's keyboard in effect in chat [chatId] (td_api.tl `chat.reply_markup_message_id`, `replyMarkupShowKeyboard`),
  * for `ChatViewModel`: which one, as the composer shows it ([state]), and what tapping its buttons does. Every request
- * is one tap of the user's, and nothing is shared before they chose it and agreed (Telegram's API terms). Only the
- * whole chat's conversation has one ([enabled] false in a topic or thread, whose composer would reply across them).
+ * is one tap of the user's, and nothing is shared before they chose it and agreed (Telegram's API terms).
  *
  * - **Which**: the message the chat names ([Chat.replyMarkupMessageId]), as the history has it, so a bot's edit counts
  *   at once; fetched once ([MessageRepository.message]) when it is not loaded. A keyboard of [ReplyMarkup.ShowKeyboard]
- *   shows; [ReplyMarkup.RemoveKeyboard] and none show nothing. Whether the keyboard is on screen is the composer's (its
- *   one-time and persistent rules, the toggle), not this class's.
+ *   shows; [ReplyMarkup.RemoveKeyboard] and none show nothing. TDLib names one per chat, not per topic: in a forum
+ *   topic's or a thread's conversation ([topic]) it shows only when its message is in that topic or thread, so what
+ *   its buttons send and reply to stays there ([messages] and [attachments] send to the conversation's topic).
+ *   Whether the keyboard is on screen is the composer's (its one-time and persistent rules, the toggle), not this
+ *   class's.
  * - **Force reply** ([ReplyMarkup.ForceReply], or a keyboard that asks for one): once the user can write ([writable]),
  *   the composer replies to the message and takes the focus, once per message (kept in [savedState]), not again after
  *   the user cancelled the reply, nor while they reply to or edit another; its
@@ -101,7 +104,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class ChatBotKeyboard(
     private val chatId: Long,
-    private val enabled: Boolean,
+    private val topic: MessageTopic?,
     chat: Flow<Chat>,
     history: Flow<ChatHistory>,
     private val messages: MessageRepository,
@@ -131,9 +134,10 @@ internal class ChatBotKeyboard(
     private val markupMessage: StateFlow<Message?> =
         chat
             .onEach { isPrivateChat = it.type is ChatType.Private }
-            .map { it.replyMarkupMessageId.takeIf { enabled } ?: 0L }
+            .map { it.replyMarkupMessageId }
             .distinctUntilChanged()
             .flatMapLatest { id -> if (id == 0L) flowOf(null) else messageOf(id, history) }
+            .map { message -> message?.takeIf { topic == null || it.topic == topic } }
             .distinctUntilChanged()
             .flowOn(dispatcher)
             .stateIn(scope, SharingStarted.Lazily, null)

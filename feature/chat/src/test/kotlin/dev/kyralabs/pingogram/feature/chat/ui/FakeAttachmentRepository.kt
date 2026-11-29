@@ -42,6 +42,9 @@ class FakeAttachmentRepository : AttachmentRepository {
 
     /** The contact and reply of every [sendContact] call. */
     val sentContacts = mutableListOf<Pair<Contact, Long?>>()
+
+    /** The options of every [sendContact] call. */
+    val sentContactOptions = mutableListOf<SendOptions>()
     var onSendContact: suspend (Contact) -> Outcome<Unit> = { Outcome.Success(Unit) }
 
     /** The location, options and reply of every [sendLocation] call. */
@@ -127,6 +130,7 @@ class FakeAttachmentRepository : AttachmentRepository {
         replyTargets += replyTo
         val replyToMessageId = replyTo?.messageId
         sentContacts += contact to replyToMessageId
+        sentContactOptions += options
         return onSendContact(contact)
     }
 
