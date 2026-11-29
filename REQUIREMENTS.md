@@ -398,7 +398,9 @@ the typing status (FR-X17) and removing tracking from links (FR-X8) (owner decis
   emoji" → "Emoji packs" shows "Trending emoji" and "Archived emoji", to add sets from, then the user's custom emoji
   sets (`stickerTypeCustomEmoji`) in the account's order, which a drag changes on every device, each with "Show
   emoji", "Share link", "Archive" and "Remove" (asked first, with "Undo"); `t.me/addemoji/…` links open a set's
-  sheet. Settings search finds the page.
+  sheet. Settings search finds the page. A custom emoji tapped in a message (outside a link, a mention or a hidden
+  spoiler) opens its pack's sheet, from which it can be added; on by default, as a tap on one did nothing before, and
+  backed up.
 
 ## 6. Non-functional requirements
 
