@@ -5,6 +5,11 @@ import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.PathEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -12,6 +17,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.material3.MotionScheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.sign
@@ -113,5 +119,54 @@ private const val PREDICTIVE_BACK_MIN_SCALE = 0.9f
 
 // androidx.compose.material3.internal.PredictiveBack: the curve of Material's predictive back motion. Not a spec
 // but how far a surface scales for how far the gesture has come, which the gesture drives and no spring can express.
-@Suppress("PingogramMotionDefault")
 private val PredictiveBackEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
+
+/*
+ * Material 3's easing tokens, for the illustrations' loops and fades (`docs/adr/0046-illustrations.md`, point 5), where
+ * a spring cannot follow a keyframe's timing. Their values are Material Components for Android's generated M3 tokens
+ * (`m3_sys_motion_easing_*` in
+ * https://github.com/material-components/material-components-android/blob/master/lib/java/com/google/android/material/motion/res/values/tokens.xml,
+ * version 34.0.0), emphasized as its two-segment path. Material Web's token snapshot (v0.192) differs in three of them;
+ * Android's own tokens are taken.
+ */
+
+/** `m3_sys_motion_easing_emphasized`, a path; built on first use, as a path needs the graphics stack. */
+internal val EmphasizedEasing: Easing by lazy {
+    PathEasing(
+        PathParser()
+            .parsePathString("M 0,0 C 0.05, 0, 0.133333, 0.06, 0.166666, 0.4 C 0.208333, 0.82, 0.25, 1, 1, 1")
+            .toPath(),
+    )
+}
+
+/** `m3_sys_motion_easing_emphasized_decelerate`. */
+internal val EmphasizedDecelerateEasing: Easing = CubicBezierEasing(0.1f, 0.7f, 0.1f, 1f)
+
+/** `m3_sys_motion_easing_emphasized_accelerate`. */
+internal val EmphasizedAccelerateEasing: Easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.2f)
+
+/** `m3_sys_motion_easing_standard`. */
+internal val StandardEasing: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+/** `m3_sys_motion_easing_standard_decelerate`. */
+internal val StandardDecelerateEasing: Easing = CubicBezierEasing(0f, 0f, 0f, 1f)
+
+/** `m3_sys_motion_easing_standard_accelerate`. */
+internal val StandardAccelerateEasing: Easing = CubicBezierEasing(0.3f, 0f, 1f, 1f)
+
+/**
+ * An illustration's fade (ADR 0046): [easing], one of the tokens above, over the [durationMillis] after [delayMillis]
+ * its motion spec gives. Both follow the animator duration scale.
+ */
+internal fun illustrationTween(
+    durationMillis: Int,
+    delayMillis: Int,
+    easing: Easing,
+): FiniteAnimationSpec<Float> = tween(durationMillis, delayMillis, easing)
+
+/**
+ * An illustration loop's clock (ADR 0046): time itself over [durationMillis], linear, so each track eases its own
+ * keyframes within it; it follows the animator duration scale.
+ */
+internal fun illustrationClock(durationMillis: Int): FiniteAnimationSpec<Float> =
+    tween(durationMillis, easing = LinearEasing)
