@@ -72,6 +72,7 @@ import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.GrowingVisibility
 import dev.kyralabs.pingogram.core.ui.component.animateItem
 import dev.kyralabs.pingogram.core.ui.component.rememberItemMotion
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.errorText
 import dev.kyralabs.pingogram.core.ui.theme.pingogramColors
 import dev.kyralabs.pingogram.core.ui.theme.sizes
@@ -358,7 +359,7 @@ private fun RemoveMenu(
     }
 }
 
-/** Why GIFs could not be loaded ([message]): a `Cookie4Sided` badge on `errorContainer` with "Try again". */
+/** Why GIFs could not be loaded ([message]): the error scene (s06) with "Try again". */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun GifsFailed(
@@ -366,12 +367,9 @@ private fun GifsFailed(
     onRetry: () -> Unit,
 ) {
     EmptyState(
-        illustration = MaterialShapes.Cookie4Sided,
-        icon = UiR.drawable.ic_error,
+        scene = Illustrations.s06,
         title = stringResource(R.string.panel_gifs_error_title),
         body = message,
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        iconColor = MaterialTheme.colorScheme.onErrorContainer,
     ) {
         Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
             Text(stringResource(R.string.panel_gifs_retry), style = MaterialTheme.typography.labelLargeEmphasized)

@@ -66,6 +66,7 @@ import dev.kyralabs.pingogram.core.domain.model.EmojiCategory
 import dev.kyralabs.pingogram.core.domain.model.Sticker
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.errorText
@@ -107,12 +108,9 @@ internal fun StickerTabContent(
 
         is StickerTab.Error -> {
             EmptyState(
-                illustration = MaterialShapes.Cookie4Sided,
-                icon = UiR.drawable.ic_error,
+                scene = Illustrations.s06,
                 title = stringResource(R.string.panel_stickers_error_title),
                 body = errorText(tab.error),
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                iconColor = MaterialTheme.colorScheme.onErrorContainer,
             ) {
                 Button(onClick = { onEvent(EmojiPanelEvent.Retry) }, shapes = ButtonDefaults.shapes()) {
                     Text(

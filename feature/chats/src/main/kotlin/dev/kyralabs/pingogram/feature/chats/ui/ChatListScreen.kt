@@ -81,6 +81,7 @@ import dev.kyralabs.pingogram.core.ui.component.rememberScrollingListState
 import dev.kyralabs.pingogram.core.ui.component.rememberSelectionBack
 import dev.kyralabs.pingogram.core.ui.component.screenContentWindowInsets
 import dev.kyralabs.pingogram.core.ui.component.sidesOnly
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.preview.PingogramVariantPreviews
@@ -581,14 +582,11 @@ private fun ChatListError(
     modifier: Modifier = Modifier,
 ) {
     EmptyState(
+        scene = Illustrations.s06,
         // A soft shape: errors are no alarm (`docs/DESIGN_SYSTEM.md` §4).
-        illustration = MaterialShapes.Cookie4Sided,
-        icon = UiR.drawable.ic_error,
         title = stringResource(R.string.chat_list_error_title),
         body = errorText(content.error),
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        iconColor = MaterialTheme.colorScheme.onErrorContainer,
         action = {
             Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
                 Text(

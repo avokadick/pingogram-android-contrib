@@ -48,6 +48,7 @@ import dev.kyralabs.pingogram.core.ui.component.GrowingVisibility
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
 import dev.kyralabs.pingogram.core.ui.component.animateItem
 import dev.kyralabs.pingogram.core.ui.component.rememberItemMotion
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.errorText
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.feature.chat.R
@@ -188,30 +189,30 @@ private fun DirectBodyContent(
         }
 
         is DirectContent.Empty -> {
-            EmptyState(
-                illustration = MaterialShapes.Cookie9Sided,
-                icon = UiR.drawable.ic_mark_chat_unread,
-                title =
-                    stringResource(
-                        if (content.isFiltered) R.string.direct_empty_filtered_title else R.string.direct_empty_title,
-                    ),
-                body =
-                    stringResource(
-                        if (content.isFiltered) R.string.direct_empty_filtered_body else R.string.direct_empty_body,
-                    ),
-                modifier = modifier,
-            )
+            if (content.isFiltered) {
+                EmptyState(
+                    scene = Illustrations.s03,
+                    title = stringResource(R.string.direct_empty_filtered_title),
+                    body = stringResource(R.string.direct_empty_filtered_body),
+                    modifier = modifier,
+                )
+            } else {
+                EmptyState(
+                    illustration = MaterialShapes.Cookie9Sided,
+                    icon = UiR.drawable.ic_mark_chat_unread,
+                    title = stringResource(R.string.direct_empty_title),
+                    body = stringResource(R.string.direct_empty_body),
+                    modifier = modifier,
+                )
+            }
         }
 
         is DirectContent.Failed -> {
             EmptyState(
-                illustration = MaterialShapes.Cookie4Sided,
-                icon = UiR.drawable.ic_error,
+                scene = Illustrations.s06,
                 title = stringResource(R.string.direct_error_title),
                 body = errorText(content.error),
                 modifier = modifier,
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                iconColor = MaterialTheme.colorScheme.onErrorContainer,
                 action = {
                     Button(onClick = { onEvent(DirectMessagesEvent.Retry) }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.chat_retry), style = MaterialTheme.typography.labelLargeEmphasized)

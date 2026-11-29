@@ -17,7 +17,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SnackbarHostState
@@ -41,6 +40,7 @@ import dev.kyralabs.pingogram.core.ui.component.Avatar
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.ReservedProgressLine
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.bidiIsolated
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.errorText
@@ -282,7 +282,7 @@ internal fun PageLoading(innerPadding: PaddingValues) {
     }
 }
 
-/** Why a page cannot show: an [EmptyState] on `Cookie4Sided` in `errorContainer`, with "Try again" ([onRetry]). */
+/** Why a page cannot show: an [EmptyState] with the error scene (s06), with "Try again" ([onRetry]). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun PageError(
@@ -291,13 +291,10 @@ internal fun PageError(
 ) {
     val colors = MaterialTheme.colorScheme
     EmptyState(
-        illustration = MaterialShapes.Cookie4Sided,
-        icon = UiR.drawable.ic_error,
+        scene = Illustrations.s06,
         title = stringResource(R.string.chat_info_page_error),
         body = errorText(error),
         modifier = Modifier.padding(bottom = MaterialTheme.spacing.large),
-        containerColor = colors.errorContainer,
-        iconColor = colors.onErrorContainer,
         action = {
             Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.profile_retry), style = MaterialTheme.typography.labelLargeEmphasized)

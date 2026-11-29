@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.Dp
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.ui.component.ContentSheet
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.errorText
@@ -381,7 +382,7 @@ private fun NoNewPosts(
     )
 }
 
-/** Reading failed with nothing to show: the error on `Cookie4Sided`, with "Try again". */
+/** Reading failed with nothing to show: the error scene (s06), with "Try again". */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FeedFailed(
@@ -390,13 +391,10 @@ private fun FeedFailed(
     modifier: Modifier,
 ) {
     EmptyState(
-        illustration = MaterialShapes.Cookie4Sided,
-        icon = UiR.drawable.ic_error,
+        scene = Illustrations.s06,
         title = stringResource(R.string.feed_error_title),
         body = errorText(error),
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        iconColor = MaterialTheme.colorScheme.onErrorContainer,
         action = {
             Button(onClick = { onEvent(FeedEvent.Retry) }, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.feed_retry), style = MaterialTheme.typography.labelLargeEmphasized)

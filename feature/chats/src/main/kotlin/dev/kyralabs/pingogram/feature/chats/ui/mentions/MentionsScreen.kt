@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import dev.kyralabs.pingogram.core.ui.component.ContentSheet
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.MatchHighlight
@@ -217,7 +218,7 @@ private fun NoMentions(modifier: Modifier) {
     )
 }
 
-/** Reading them failed: the error on `MaterialShapes.Cookie4Sided`, with "Try again" ([onRetry]). */
+/** Reading them failed: the error scene (s06), with "Try again" ([onRetry]). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MentionsError(
@@ -226,13 +227,10 @@ private fun MentionsError(
     modifier: Modifier,
 ) {
     EmptyState(
-        illustration = MaterialShapes.Cookie4Sided,
-        icon = UiR.drawable.ic_error,
+        scene = Illustrations.s06,
         title = stringResource(R.string.mentions_error_title),
         body = errorText(state.error),
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        iconColor = MaterialTheme.colorScheme.onErrorContainer,
         action = {
             Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.mentions_retry), style = MaterialTheme.typography.labelLargeEmphasized)
