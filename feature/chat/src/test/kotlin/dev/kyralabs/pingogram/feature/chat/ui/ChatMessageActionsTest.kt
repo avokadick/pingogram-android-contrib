@@ -439,6 +439,7 @@ class ChatMessageActionsTest : ChatViewModelHarness() {
                 chats.setChats(chat())
                 messages.setHistory(PRIVATE_CHAT, history(*album.toTypedArray()))
                 val viewModel = viewModel()
+                assertUniqueKeys(viewModel.items)
 
                 send(viewModel, ChatEvent.ShowMessageActions(3))
 
