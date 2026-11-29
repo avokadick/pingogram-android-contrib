@@ -3,6 +3,8 @@ package dev.kyralabs.pingogram.feature.chat.ui.panel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -20,9 +22,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
+import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.sticker.LocalCustomEmoji
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
+import dev.kyralabs.pingogram.feature.chat.ui.preview.PanelPreviewData
 import kotlinx.collections.immutable.ImmutableList
 
 /**
@@ -117,5 +122,20 @@ private fun EmojiSectionRow(
     ) { index ->
         val pack = packs.getOrNull(index - recent.size)
         if (pack != null) PackIcon(pack) else PanelIcon(emojiSection(index).category.icon)
+    }
+}
+
+@PingogramPreviews
+@Composable
+private fun EmojiPacksPreview() {
+    PingogramPreview {
+        EmojiPanel(
+            PanelPreviewData.emojiPacks,
+            onEmoji = {},
+            onBackspace = {},
+            onSticker = {},
+            onEvent = {},
+            modifier = Modifier.fillMaxWidth().height(MaterialTheme.sizes.inputPanelHeight),
+        )
     }
 }
