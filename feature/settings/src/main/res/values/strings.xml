@@ -1175,7 +1175,7 @@
     </plurals>
     <string name="settings_emoji_section_yours">Your emoji sets</string>
     <string name="settings_emoji_none">You have no emoji sets. Add some from Trending emoji.</string>
-    <string name="settings_emoji_footer">Your emoji sets keep this order on all your devices. Drag a set to move it. Pingogram shows custom emoji in messages but offers none to send yet.</string>
+    <string name="settings_emoji_footer">Your emoji sets keep this order on all your devices. Drag a set to move it. With Telegram Premium, the emoji panel offers them to send.</string>
     <string name="settings_emoji_show">Show emoji</string>
     <string name="settings_emoji_remove_text">The set leaves your emoji sets on all your devices. You can add it again from its link.</string>
     <!-- %1$s: the set's title. -->

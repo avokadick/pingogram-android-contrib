@@ -111,6 +111,7 @@ class EmojiPanelScreenshotTest(
     companion object {
         private val STATES =
             mapOf(
+                "emojiPacks" to (PanelPreviewData.emojiPacks to PanelTab.Emoji),
                 "stickers" to (PanelPreviewData.content to PanelTab.Stickers),
                 "stickersError" to (PanelPreviewData.stickersError to PanelTab.Stickers),
                 "stickersEmpty" to (PanelPreviewData.stickersEmpty to PanelTab.Stickers),
