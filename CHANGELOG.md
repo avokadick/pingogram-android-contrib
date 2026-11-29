@@ -34,6 +34,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
+- Bot keyboards now also show in forum topics and threads, when the bot sent its keyboard there; what its buttons
+  send goes into that topic or thread.
 - Animated stickers kept ready to play are limited by the memory they take rather than by their number, so packs
   of large stickers take less memory.
 - New messages take less work: keyword alerts check each one without starting a task for it, and an account's

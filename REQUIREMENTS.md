@@ -152,6 +152,17 @@ for that milestone; "Should" = do if cheap; "Later" = tracked, not scheduled.
 - FR-C8 Must: Chat header → profile; typing/online status; muted state; call buttons (later).
 - FR-C9 Should: Threads / comments, topics in forums, pinned messages bar with cycling.
 - FR-C10 Should: Media viewer (fullscreen, zoom, swipe between media, share/save).
+- FR-C11 Should: **Bot keyboards** (owner decision 2026-11-29, `docs/DESIGN_SYSTEM.md` §6 "Bot keyboard"). The
+  bot's keyboard in effect in a chat (`chat.reply_markup_message_id`, `replyMarkupShowKeyboard`) shows in the system
+  keyboard's place, with a toggle in the field to switch between the two; as tall as its rows where the bot allows it
+  to be resized, put away after a tap where it is one-time, and back whenever the system keyboard goes down where the
+  bot keeps it on screen. `replyMarkupRemoveKeyboard` removes it; `replyMarkupForceReply` starts a reply to its
+  message once, with the bot's hint. A text button sends its text (in a group, replying to the keyboard's message).
+  Buttons that share something ask first and share only what the user chose: the phone number after a question, the
+  location through the attach menu's sheet and only as far as Android's permission allows, a poll through its form,
+  people or a chat through a picker of what the button allows. TDLib names one keyboard per chat: in a forum topic's
+  or a thread's conversation it shows only when its message is in that topic or thread, and what its buttons send
+  goes there. Telegram's own behavior, so no switch; not while editing or recording.
 
 ### 5.4 Contacts, profiles, groups & channels [M3–M4]
 
