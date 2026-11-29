@@ -11,6 +11,7 @@
 │   · scanner (the QR code scanner, CameraX) · calls (NTgCalls)  │
 │   · chat records round video messages with CameraX too         │
 │   · feedback (the report testers share themselves)             │
+│   · miniapp (bots' Mini Apps in a WebView, ADR 0044)           │
 │   Each: Screen composables + ViewModel + UiState + navigation  │
 ├────────────────────────────────────────────────────────────────┤
 │  :core:ui        — PingogramTheme (M3 Expressive), shared       │
@@ -938,6 +939,9 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   (a 404 is none) then `getWebAppLinkUrl` for `t.me/bot/app` links. Each request carries `MiniAppOptions`: the colors
   of the app's theme (`themeParameters`, RGB) and the mode, with the platform `android`. `core:testing` has
   `FakeMiniAppRepository`.
+  In `feature:miniapp`'s `bridge` package, `MiniAppAnswer` is an event sent to the page (a `receiveEvent` script, its
+  values escaped as JSON): `PageAnswers` for the screen's state, `RequestAnswers` for what the user decided, and
+  `MiniAppRefusals` for every request ADR point 6 refuses, each with its documented failure answer.
 - **Inline bots** (FR-C5, "@gif cats"): `core:domain`'s `InlineBotRepository` (`TdlibInlineBotRepository`, `core:data`,
   no cache: TDLib keeps the users it resolved and recent answers) finds the bot a typed username names
   (`searchPublicChat`, then `getUser`'s `userTypeBot.is_inline`, `inline_query_placeholder`, `need_location`; a username

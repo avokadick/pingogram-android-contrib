@@ -1,0 +1,86 @@
+package dev.kyralabs.pingogram.feature.miniapp.bridge
+
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/**
+ * [MiniAppAnswer], [PageAnswers] and [RequestAnswers] against the payloads of https://core.telegram.org/api/web-events
+ * (Robolectric for `org.json`).
+ */
+@RunWith(RobolectricTestRunner::class)
+class MiniAppAnswerTest {
+    private fun MiniAppAnswer.data() = JSONObject(json)
+
+    @Test
+    fun `a button press carries no data`() {
+        assertEquals("null", PageAnswers.buttonPressed(PageButton.Main).json)
+        assertEquals(
+            "window.Telegram.WebView.receiveEvent(\"back_button_pressed\", null);",
+            PageAnswers.buttonPressed(PageButton.Back).script(),
+        )
+        assertEquals("settings_button_pressed", PageAnswers.buttonPressed(PageButton.Settings).eventType)
+    }
+
+    @Test
+    fun `the script escapes what it hands the page`() {
+        val answer = RequestAnswers.customMethodInvoked("1", null, "</script>\"); alert(1); (\"")
+
+        val expected = "window.Telegram.WebView.receiveEvent(\"custom_method_invoked\", ${answer.json});"
+        assertEquals(expected, answer.script())
+        assertEquals("</script>\"); alert(1); (\"", answer.data().getString("error"))
+    }
+
+    @Test
+    fun `a popup closed by a button names it, a dismissed one is empty`() {
+        assertEquals("ok", PageAnswers.popupClosed("ok").data().getString("button_id"))
+        assertEquals("{}", PageAnswers.popupClosed(null).json)
+    }
+
+    @Test
+    fun `the viewport and safe areas are in the documented fields`() {
+        val viewport = PageAnswers.viewportChanged(height = 640, isStateStable = false).data()
+        val area = PageAnswers.safeAreaChanged(MiniAppInsets(top = 24, bottom = 16, left = 0, right = 0))
+        val content = PageAnswers.safeAreaChanged(MiniAppInsets(0, 0, 0, 0), content = true)
+
+        val fields = listOf(viewport["height"], viewport["is_state_stable"], viewport["is_expanded"])
+        assertEquals(listOf(640, false, true), fields)
+        assertEquals("safe_area_changed", area.eventType)
+        assertEquals("{\"top\":24,\"bottom\":16,\"left\":0,\"right\":0}", area.json)
+        assertEquals("content_safe_area_changed", content.eventType)
+    }
+
+    @Test
+    fun `full screen answers its state or why it failed`() {
+        assertEquals("{\"is_fullscreen\":true}", PageAnswers.fullscreenChanged(true).json)
+        assertEquals("{\"error\":\"ALREADY_FULLSCREEN\"}", PageAnswers.fullscreenFailed(alreadyFullscreen = true).json)
+        assertEquals("{\"error\":\"UNSUPPORTED\"}", PageAnswers.fullscreenFailed(alreadyFullscreen = false).json)
+    }
+
+    @Test
+    fun `a custom method's result is JSON, not a string`() {
+        val answer = RequestAnswers.customMethodInvoked("7", "{\"count\":2}", null).data()
+
+        assertEquals("7", answer.getString("req_id"))
+        assertEquals(2, answer.getJSONObject("result").getInt("count"))
+        assertFalse(answer.has("error"))
+    }
+
+    @Test
+    fun `the user's answers carry the documented status`() {
+        assertEquals("{\"status\":\"cancelled\"}", RequestAnswers.writeAccessRequested(allowed = false).json)
+        assertEquals("{\"status\":\"allowed\"}", RequestAnswers.writeAccessRequested(allowed = true).json)
+        assertEquals("{\"status\":\"sent\"}", RequestAnswers.phoneRequested(sent = true).json)
+        assertEquals("null", RequestAnswers.preparedMessageSent().json)
+        assertEquals("{\"error\":\"USER_DECLINED\"}", RequestAnswers.preparedMessageFailed("USER_DECLINED").json)
+    }
+
+    @Test
+    fun `answers are equal by event and data, and never print their data`() {
+        assertEquals(PageAnswers.popupClosed("a"), PageAnswers.popupClosed("a"))
+        assertEquals("MiniAppAnswer(phone_requested)", RequestAnswers.phoneRequested(sent = true).toString())
+    }
+}
