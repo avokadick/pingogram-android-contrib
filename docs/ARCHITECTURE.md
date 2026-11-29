@@ -943,7 +943,9 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   values escaped as JSON): `PageAnswers` for the screen's state, `RequestAnswers` for what the user decided, and
   `MiniAppRefusals` for every request ADR point 6 refuses, each with its documented failure answer.
   `MiniAppEventParser` turns what the page posts into a `MiniAppEvent` (refused requests as `Unsupported` with their
-  answer); an unknown event, malformed JSON or a missing field is ignored, never a crash.
+  answer); an unknown event, malformed JSON or a missing field is ignored, never a crash. Events that leave the page
+  or act for the user (links, data, custom methods, write access, phone, inline queries, prepared messages) never
+  print what the page gave them, and wait for the user's tap in Pingogram's own dialog.
 - **Inline bots** (FR-C5, "@gif cats"): `core:domain`'s `InlineBotRepository` (`TdlibInlineBotRepository`, `core:data`,
   no cache: TDLib keeps the users it resolved and recent answers) finds the bot a typed username names
   (`searchPublicChat`, then `getUser`'s `userTypeBot.is_inline`, `inline_query_placeholder`, `need_location`; a username

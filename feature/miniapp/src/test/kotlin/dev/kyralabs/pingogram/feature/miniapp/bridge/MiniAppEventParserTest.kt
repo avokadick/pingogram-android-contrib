@@ -100,6 +100,35 @@ class MiniAppEventParserTest {
     }
 
     @Test
+    fun `requests that act for the user parse to wait for the user's tap`() {
+        assertEquals(MiniAppEvent.SendData("{}"), parse("web_app_data_send", "{\"data\":\"{}\"}"))
+        assertEquals(
+            MiniAppEvent.SwitchInlineQuery("cats", setOf(InlineQueryChatType.Users, InlineQueryChatType.Groups)),
+            parse("web_app_switch_inline_query", """{"query":"cats","chat_types":["users","groups","planets"]}"""),
+        )
+        assertEquals(
+            MiniAppEvent.InvokeCustomMethod("1", "getScore", "{\"level\":2}"),
+            parse("web_app_invoke_custom_method", """{"req_id":"1","method":"getScore","params":{"level":2}}"""),
+        )
+        assertEquals(
+            MiniAppEvent.OpenTelegramLink("/bot?start=1"),
+            parse("web_app_open_tg_link", """{"path_full":"/bot?start=1"}"""),
+        )
+        val link = parse("web_app_open_link", """{"url":"https://example.org","try_instant_view":true}""")
+        assertEquals(MiniAppEvent.OpenLink("https://example.org"), link)
+        assertEquals(MiniAppEvent.RequestWriteAccess, parse("web_app_request_write_access"))
+        assertEquals(MiniAppEvent.SendPreparedMessage("p1"), parse("web_app_send_prepared_message", """{"id":"p1"}"""))
+    }
+
+    @Test
+    fun `what acts for the user never prints what the page gave it`() {
+        assertEquals("SendData(…)", MiniAppEvent.SendData("secret").toString())
+        assertEquals("OpenLink(…)", MiniAppEvent.OpenLink("https://example.org/?token=1").toString())
+        val method = MiniAppEvent.InvokeCustomMethod("1", "getScore", "{\"key\":\"secret\"}")
+        assertEquals("InvokeCustomMethod(1, getScore, …)", method.toString())
+    }
+
+    @Test
     fun `refused requests carry their documented answer, invoices and location wait for the screen`() {
         val clipboard = parse("web_app_read_text_from_clipboard", "{\"req_id\":\"r1\"}")
         val gyroscope = parse("web_app_start_gyroscope", "{\"refresh_rate\":100}")
@@ -120,5 +149,7 @@ class MiniAppEventParserTest {
         assertNull(parse("web_app_open_popup", "[1,2]"))
         assertNull(parse("web_app_setup_back_button", "{}"))
         assertNull(parse("web_app_read_text_from_clipboard", "{}"))
+        assertNull(parse("web_app_open_link", "{\"url\":"))
+        assertNull(parse("web_app_data_send", "{}"))
     }
 }

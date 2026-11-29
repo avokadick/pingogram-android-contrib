@@ -62,6 +62,21 @@ private val PARSERS: Map<String, Parser> =
         "web_app_trigger_haptic_feedback" to { it.haptic()?.let(MiniAppEvent::Haptic) },
         "web_app_request_fullscreen" to { _ -> MiniAppEvent.Fullscreen(isFullscreen = true) },
         "web_app_exit_fullscreen" to { _ -> MiniAppEvent.Fullscreen(isFullscreen = false) },
+        "web_app_open_link" to { MiniAppEvent.OpenLink(it.getString("url")) },
+        "web_app_open_tg_link" to { MiniAppEvent.OpenTelegramLink(it.getString("path_full")) },
+        "web_app_data_send" to { MiniAppEvent.SendData(it.getString("data")) },
+        "web_app_invoke_custom_method" to {
+            val params = it.optJSONObject("params") ?: JSONObject()
+            MiniAppEvent.InvokeCustomMethod(it.getString("req_id"), it.getString("method"), params.toString())
+        },
+        "web_app_request_write_access" to { _ -> MiniAppEvent.RequestWriteAccess },
+        "web_app_request_phone" to { _ -> MiniAppEvent.RequestPhone },
+        "web_app_switch_inline_query" to {
+            val types = it.optJSONArray("chat_types")
+            val chatTypes = List(types?.length() ?: 0) { i -> enumOrNull<InlineQueryChatType>(types?.optString(i)) }
+            MiniAppEvent.SwitchInlineQuery(it.getString("query"), chatTypes.filterNotNull().toSet())
+        },
+        "web_app_send_prepared_message" to { MiniAppEvent.SendPreparedMessage(it.getString("id")) },
         "web_app_open_invoice" to { MiniAppEvent.OpenInvoice(it.getString("slug")) },
         "web_app_check_location" to { _ -> MiniAppEvent.Location(request = false) },
         "web_app_request_location" to { _ -> MiniAppEvent.Location(request = true) },
