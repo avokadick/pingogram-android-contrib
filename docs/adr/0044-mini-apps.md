@@ -1,6 +1,7 @@
 # 0044 — Mini Apps: bots' web apps in a WebView, behind a switch
 
-Status: **proposed**, waiting for the owner (nothing is built before the owner accepts it) · Date: 2026-11-28 ·
+Status: **accepted** (owner, 2026-11-29: the scope below, androidx.webkit, the WebView statistics opt-out, Safe
+Browsing on) · Date: 2026-11-28 ·
 Milestone: v2.7.0, platform (owner decision 2026-11-28, `docs/ROADMAP.md`)
 
 ## Context
@@ -92,7 +93,7 @@ model); Unigram (TDLib, Windows) implements most events, calls `closeWebApp` whe
 sensors `UNSUPPORTED`; Telegram Desktop accepts events only from the launch origin when `require_same_origin` is set.
 Their behavior informs this record; no code is taken from them.
 
-## Decision (proposed)
+## Decision
 
 1. **A switch, off by default**: Settings → Chats → "Mini Apps" (`REQUIREMENTS.md` §5.10, a new FR-X), in settings
    search and backed up (`bots.mini_apps`). Off, every entry point keeps today's snackbar, which gains "Settings" to
@@ -142,24 +143,17 @@ Their behavior informs this record; no code is taken from them.
 7. **Accounts and storage**: one WebView profile per account (`WebViewFeature.MULTI_PROFILE`), so accounts never share
    a bot's cookies or storage; where profiles are missing, a Mini App's cookies and storage are cleared when it
    closes. Logging out deletes the account's profile.
-8. **Privacy texts**: `PRIVACY.md` and `REQUIREMENTS.md` §6.2 gain that a Mini App, when the user opens one, is the
-   bot's website: it loads from the bot's servers and whatever they load, gets the profile data Telegram passes, and
-   sees what the user types into it; Pingogram sends it nothing else and sees nothing of it. The WebView's statistics
-   opt-out goes into the manifest.
-9. **Order of work**, each PR under the size limit: (1) androidx.webkit measured and added, the switch, the repository;
-   (2) the bridge's parser and tests; (3) the screen with the buttons, theme, viewport, popups, haptics and links;
-   (4) the entry points and the first-open dialog; (5) data, custom methods, write access, the phone number, inline
-   switches and prepared messages; (6) location and the file picker. The manifest change is its own PR for the owner.
-
-## Questions for the owner
-
-1. **androidx.webkit** (Apache-2.0, no network of its own, size to be measured): approve the dependency, or no Mini
-   Apps? Without it the bridge would be `addJavascriptInterface`, which cannot check which frame calls it.
-2. **The manifest**: WebView's statistics opt-out (`MetricsOptOut`). No permission is added.
-3. **Safe Browsing**: keep WebView's default (on: Android checks page addresses with Google through Play services where
-   the phone has them, nothing where it does not), or turn it off in `foss`. Recommended: keep it on in both, and say so
-   in `PRIVACY.md`.
-4. **The scope above**: in particular the payments answer (`cancelled`) and location in the first version.
+8. **Privacy**: `PRIVACY.md` and `REQUIREMENTS.md` §6.2 gain that a Mini App, when the user opens one, is the bot's
+   website: it loads from the bot's servers and whatever they load, gets the profile data Telegram passes, and sees
+   what the user types into it; Pingogram sends it nothing else and sees nothing of it. The WebView's statistics are
+   opted out in the manifest (`android.webkit.WebView.MetricsOptOut`). **Safe Browsing stays on** (WebView's
+   default): where the phone has Play services, Android checks the addresses a Mini App loads against Google's list by
+   sending short hash prefixes of them to Google; without Play services it is inactive. `PRIVACY.md` says so.
+9. **Order of work**, after UnifiedPush (ADR 0043), each PR under the size limit: (1) androidx.webkit in the version
+   catalog, its size measured (merged by the owner); (2) the switch, the repository and the bridge's parser with its
+   tests; (3) the screen with the buttons, theme, viewport, popups, haptics and links; (4) the entry points and the
+   first-open dialog; (5) data, custom methods, write access, the phone number, inline switches and prepared messages;
+   (6) location and the file picker. The manifest's statistics opt-out is its own PR, merged by the owner.
 
 ## Consequences
 
