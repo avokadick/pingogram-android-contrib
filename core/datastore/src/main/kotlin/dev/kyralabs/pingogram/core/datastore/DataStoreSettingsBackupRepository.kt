@@ -101,6 +101,7 @@ internal val BackedUpSettings: Set<String> =
         "appearance.chat.wallpaper_dimming",
         "appearance.chat.wallpaper_seed.",
         "auto_download.",
+        "bots.mini_apps",
         "calls.data_saving",
         "chat.listen",
         "chat.double_tap.incoming",

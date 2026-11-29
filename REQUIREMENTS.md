@@ -414,6 +414,13 @@ the typing status (FR-X17) and removing tracking from links (FR-X8) (owner decis
   it). For a Telegram Premium subscriber, the emoji panel lists the user's emoji packs after the recent emoji, and a
   tapped custom emoji goes into the text as one; others see no packs there, as Telegram lets only Premium subscribers
   send custom emoji and `TdApi` marks no pack as free.
+- FR-X30 Should: **Mini Apps** (owner decision 2026-11-29, `docs/adr/0044-mini-apps.md`). Settings → Chats → "Mini
+  Apps", off by default, backed up and found by settings search. Off, a Mini App's button, the bot's menu button,
+  "Open app" on its profile and `t.me/bot/app` or `?startapp` links say in a snackbar that Mini Apps are off, with
+  "Settings" to turn them on. On, they open the bot's website on its own screen, never in secret chats, after a dialog
+  the first time for each bot on each account saying whose site it is, what Telegram gives it and where its privacy
+  policy is. Payments, clipboard reads, biometry, device storage, sensors and shortcuts are refused, and nothing is
+  sent for the user without a tap in Pingogram's own dialog.
 
 ## 6. Non-functional requirements
 
