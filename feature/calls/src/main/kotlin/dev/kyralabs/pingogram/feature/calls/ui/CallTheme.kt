@@ -11,6 +11,7 @@ import androidx.compose.runtime.compositionLocalOf
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
 import dev.kyralabs.pingogram.core.ui.theme.isDark
+import dev.kyralabs.pingogram.core.ui.theme.themeWallpaperSeeds
 
 /**
  * The theme of the call screens ([CallActivity], [GroupCallActivity]), activities of their own: the user's Appearance
@@ -36,6 +37,8 @@ internal fun ComponentActivity.CallTheme(
         palette = settings.palette,
         contrast = settings.contrast,
         amoled = settings.amoled,
+        // The call screen follows the app, chat wallpaper colors included (ADR 0045).
+        chatWallpaperSeeds = settings.themeWallpaperSeeds,
     ) {
         CompositionLocalProvider(LocalStillCallAnimations provides stillAnimations, content = content)
     }

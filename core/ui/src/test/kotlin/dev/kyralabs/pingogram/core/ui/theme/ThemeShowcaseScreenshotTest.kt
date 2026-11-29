@@ -7,6 +7,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.captureRoboImage
+import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ChatWallpaperSeeds
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
 import org.junit.After
@@ -54,6 +57,22 @@ class ThemeShowcaseScreenshotTest {
     fun colorRolesMonochromeLight() =
         capture(ThemeMode.Light, palette = ThemePalette.Monochrome) { ColorRolesShowcase() }
 
+    // The app in its chat wallpaper's colors (docs/adr/0045-theme-and-wallpaper-as-one-look.md): a warm photo's seed.
+    @Test
+    fun colorRolesChatWallpaperLight() = capture(ThemeMode.Light, seeds = WARM) { ColorRolesShowcase() }
+
+    @Test
+    fun colorRolesChatWallpaperDark() = capture(ThemeMode.Dark, seeds = WARM) { ColorRolesShowcase() }
+
+    @Test
+    fun colorRolesChatWallpaperAmoled() = capture(ThemeMode.Dark, amoled = true, seeds = WARM) { ColorRolesShowcase() }
+
+    @Test
+    fun colorRolesChatWallpaperHighContrast() {
+        setSystemContrast(1f)
+        capture(ThemeMode.Light, seeds = WARM) { ColorRolesShowcase() }
+    }
+
     @Test
     fun typeScaleLight() = capture(ThemeMode.Light) { TypeScaleShowcase() }
 
@@ -75,10 +94,30 @@ class ThemeShowcaseScreenshotTest {
         themeMode: ThemeMode,
         amoled: Boolean = false,
         palette: ThemePalette = ThemePalette.Pingogram,
+        seeds: ChatWallpaperSeeds? = null,
         content: @Composable () -> Unit,
-    ) = captureRoboImage {
-        PingogramTheme(themeMode = themeMode, dynamicColor = false, palette = palette, amoled = amoled) {
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, content = content)
+    ) {
+        // As the app does before its first frame, so the capture never waits for the chat wallpaper's scheme.
+        seeds?.let {
+            prepareChatWallpaperSchemes(
+                AppearanceSettings(colorSource = ColorSource.ChatWallpaper, amoled = amoled, chatWallpaperSeeds = it),
+            )
         }
+        captureRoboImage {
+            PingogramTheme(
+                themeMode = themeMode,
+                dynamicColor = false,
+                palette = palette,
+                amoled = amoled,
+                chatWallpaperSeeds = seeds,
+            ) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, content = content)
+            }
+        }
+    }
+
+    private companion object {
+        /** A warm photo's seed for both themes. */
+        val WARM = ChatWallpaperSeeds(light = 0xFFB5651D.toInt(), dark = 0xFFB5651D.toInt())
     }
 }
