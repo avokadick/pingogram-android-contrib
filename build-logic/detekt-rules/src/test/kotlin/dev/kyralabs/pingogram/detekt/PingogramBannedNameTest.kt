@@ -63,6 +63,31 @@ class PingogramBannedNameTest {
     }
 
     @Test
+    fun `reports an import that renames a banned name, whose uses no longer say it`() {
+        val code =
+            """
+            import kotlinx.coroutines.runBlocking as block
+            import kotlinx.coroutines.GlobalScope as AppScope
+
+            fun read() = block { 1 }
+            fun start() = AppScope.launch { }
+            """
+
+        assertThat(lint(PingogramRunBlocking(), code)).singleElement()
+        assertThat(lint(PingogramGlobalScope(), code)).singleElement()
+    }
+
+    @Test
+    fun `tells a source set by its own folder, wherever the project sits`() {
+        val code = "fun read() = runBlocking { 1 }"
+        val inTests = "work/src/app/core/data/src/test/kotlin/dev/kyralabs/pingogram/RepositoryTest.kt"
+        val inProduction = "src/testing/app/core/data/src/main/kotlin/dev/kyralabs/pingogram/Repository.kt"
+
+        assertThat(lint(PingogramRunBlocking(), code, path = inTests)).isEmpty()
+        assertThat(lint(PingogramRunBlocking(), code, path = inProduction)).singleElement()
+    }
+
+    @Test
     fun `reports a qualified call`() {
         val findings = lint(PingogramRunBlocking(), "fun read() = kotlinx.coroutines.runBlocking { 1 }")
 
