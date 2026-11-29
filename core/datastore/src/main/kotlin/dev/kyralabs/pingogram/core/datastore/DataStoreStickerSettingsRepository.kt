@@ -40,6 +40,7 @@ class DataStoreStickerSettingsRepository
                             StickerSuggestions.entries.firstOrNull { it.name == preferences[SUGGESTIONS] }
                                 ?: defaults.suggestions,
                         loop = preferences[LOOP] ?: defaults.loop,
+                        opensEmojiPacks = preferences[OPENS_EMOJI_PACKS] ?: defaults.opensEmojiPacks,
                     )
                 }.distinctUntilChanged()
 
@@ -47,6 +48,8 @@ class DataStoreStickerSettingsRepository
             save { it[SUGGESTIONS] = suggestions.name }
 
         override suspend fun setLoop(loop: Boolean): Outcome<Unit> = save { it[LOOP] = loop }
+
+        override suspend fun setOpensEmojiPacks(opens: Boolean): Outcome<Unit> = save { it[OPENS_EMOJI_PACKS] = opens }
 
         private suspend fun save(change: (MutablePreferences) -> Unit): Outcome<Unit> =
             try {
@@ -60,3 +63,4 @@ class DataStoreStickerSettingsRepository
 // The keys in the settings file; renaming one loses what users saved under it.
 private val SUGGESTIONS = stringPreferencesKey("stickers.suggestions")
 private val LOOP = booleanPreferencesKey("stickers.loop")
+private val OPENS_EMOJI_PACKS = booleanPreferencesKey("stickers.opens_emoji_packs")

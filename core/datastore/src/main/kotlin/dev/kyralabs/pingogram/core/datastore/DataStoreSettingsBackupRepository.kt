@@ -167,6 +167,7 @@ internal val BackedUpSettings: Set<String> =
         "share.chats_shown_first",
         "stickers.suggestions",
         "stickers.loop",
+        "stickers.opens_emoji_packs",
         "transcription.automatic",
         "unanswered.button",
         "unanswered.after_days",

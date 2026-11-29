@@ -12,6 +12,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.TextEntity
 import dev.kyralabs.pingogram.core.domain.model.TextEntityType
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -217,6 +218,61 @@ class FormattedTextAnnotationsTest {
         assertEquals("😀 at 4111 x", annotated.text)
         assertTrue(annotated.spanStyles.isEmpty())
         assertTrue(annotated.links().isEmpty())
+    }
+
+    @Test
+    fun `with a listener, each custom emoji is a link that names it, without a style of its own`() {
+        val listener = LinkInteractionListener {}
+        val text = "😀 and 🎉"
+        val annotated =
+            FormattedText(
+                text,
+                listOf(
+                    entity(text, "😀", TextEntityType.CustomEmoji(customEmojiId = 11)),
+                    entity(text, "🎉", TextEntityType.CustomEmoji(customEmojiId = 12)),
+                ).toImmutableList(),
+            ).toAnnotatedString(styles, onCustomEmojiClick = listener)
+
+        val links = annotated.links()
+        assertEquals(listOf("😀", "🎉"), links.map { it.first })
+        assertEquals(listOf<Long?>(11, 12), links.map { customEmojiIdOf(it.second) })
+        assertTrue(links.all { (it.second as LinkAnnotation.Clickable).linkInteractionListener === listener })
+        assertTrue(links.all { it.second.styles == null })
+    }
+
+    @Test
+    fun `a custom emoji in a link, a mention or a hidden spoiler opens only what holds it`() {
+        val listener = LinkInteractionListener {}
+        val text = "😀 here, 🎉 there, 🤫 hidden"
+        val annotated =
+            FormattedText(
+                text,
+                listOf(
+                    entity(text, "😀 here", TextEntityType.TextUrl("https://example.org")),
+                    entity(text, "😀", TextEntityType.CustomEmoji(customEmojiId = 1)),
+                    entity(text, "🎉 there", TextEntityType.MentionName(userId = 7)),
+                    entity(text, "🎉", TextEntityType.CustomEmoji(customEmojiId = 2)),
+                    entity(text, "🤫 hidden", TextEntityType.Spoiler),
+                    entity(text, "🤫", TextEntityType.CustomEmoji(customEmojiId = 3)),
+                ).toImmutableList(),
+            ).toAnnotatedString(styles, onCustomEmojiClick = listener)
+
+        assertTrue(annotated.links().none { customEmojiIdOf(it.second) != null })
+    }
+
+    @Test
+    fun `an emoji-only text links its custom emoji only with a listener`() {
+        val text = FormattedText("😀", persistentListOf(TextEntity(0, 2, TextEntityType.CustomEmoji(5))))
+
+        assertTrue(text.customEmojiText().links().isEmpty())
+        val links = text.customEmojiText(LinkInteractionListener {}).links()
+        assertEquals(listOf<Long?>(5), links.map { customEmojiIdOf(it.second) })
+    }
+
+    @Test
+    fun `other links name no custom emoji`() {
+        assertEquals(null, customEmojiIdOf(LinkAnnotation.Url("https://example.org")))
+        assertEquals(null, customEmojiIdOf(LinkAnnotation.Clickable(SPOILER_TAG) {}))
     }
 
     @Test

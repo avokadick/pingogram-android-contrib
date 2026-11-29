@@ -26,4 +26,10 @@ class FakeStickerSettingsRepository(
         settings.value = settings.value.copy(loop = loop)
         return Outcome.Success(Unit)
     }
+
+    override suspend fun setOpensEmojiPacks(opens: Boolean): Outcome<Unit> {
+        failure?.let { return Outcome.Failure(it) }
+        settings.value = settings.value.copy(opensEmojiPacks = opens)
+        return Outcome.Success(Unit)
+    }
 }

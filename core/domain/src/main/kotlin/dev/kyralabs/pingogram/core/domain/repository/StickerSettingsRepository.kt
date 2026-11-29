@@ -16,16 +16,21 @@ interface StickerSettingsRepository {
 
     /** Saves whether animated stickers loop; fails as [setSuggestions] does. */
     suspend fun setLoop(loop: Boolean): Outcome<Unit>
+
+    /** Saves whether a tapped custom emoji opens its pack; fails as [setSuggestions] does. */
+    suspend fun setOpensEmojiPacks(opens: Boolean): Outcome<Unit>
 }
 
 /**
  * Sticker settings: the stickers suggested above the composer while it holds one emoji alone ([suggestions], the
- * user's own sets by default), and whether animated stickers and custom emoji play in a loop ([loop], on by default;
- * off, each plays once where it shows, then rests on its first frame).
+ * user's own sets by default), whether animated stickers and custom emoji play in a loop ([loop], on by default;
+ * off, each plays once where it shows, then rests on its first frame), and whether tapping a custom emoji in a message
+ * opens its pack's sheet ([opensEmojiPacks], on by default: tapping one did nothing before).
  */
 data class StickerSettings(
     val suggestions: StickerSuggestions = StickerSuggestions.MySets,
     val loop: Boolean = true,
+    val opensEmojiPacks: Boolean = true,
 )
 
 /**
