@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -30,6 +31,13 @@ import dev.kyralabs.pingogram.core.ui.transition.isReducedMotion
 import kotlin.math.roundToInt
 
 /**
+ * Whether every [Illustration] below shows its still frame at once. Screenshot tests that capture without a test
+ * clock set it: such a capture draws whatever frame the entrance has reached, which varies from run to run, and goldens
+ * record the still frame (`docs/adr/0046-illustrations.md`).
+ */
+val LocalIllustrationStill = staticCompositionLocalOf { false }
+
+/**
  * Draws [scene] (`docs/adr/0046-illustrations.md`): its paths in the theme's color roles, decorative, so screen readers
  * skip it. When it first appears it enters on the motion scheme's spatial spring, plays its loop twice and rests on its
  * still frame; with reduced motion, in previews and after a rotation or a process restore, the still frame shows at
@@ -43,7 +51,7 @@ fun Illustration(
     scene: IllustrationScene,
     modifier: Modifier = Modifier,
 ) {
-    val reducedMotion = isReducedMotion() || LocalInspectionMode.current
+    val reducedMotion = isReducedMotion() || LocalInspectionMode.current || LocalIllustrationStill.current
     var played by rememberSaveable(scene.id) { mutableStateOf(false) }
     // Decided once, as the scene appears: a later change of the setting or of [played] does not restart it.
     val steps = remember(scene) { IllustrationTimeline.steps(scene, reducedMotion, played) }
