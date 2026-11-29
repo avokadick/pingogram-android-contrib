@@ -36,8 +36,10 @@ interface SearchRepository {
     suspend fun searchContacts(query: String): Outcome<ImmutableList<Chat>>
 
     /**
-     * Every contact of the user as its private chat, as [searchContacts] finds them, sorted by name: the people the
-     * New chat screen offers to write to (`REQUIREMENTS.md` FR-L7). A contact whose chat cannot be read is left out.
+     * Every contact of the user as its private chat, sorted by name: the people the New chat screen offers to write
+     * to (`REQUIREMENTS.md` FR-L7). A chat TDLib does not have yet is not made here: it comes as it will be, from the
+     * user (`toPrivateChat`), and opening it makes it ([ChatRepository.privateChat]). A contact TDLib never announced
+     * is left out.
      */
     suspend fun contacts(): Outcome<ImmutableList<Chat>>
 

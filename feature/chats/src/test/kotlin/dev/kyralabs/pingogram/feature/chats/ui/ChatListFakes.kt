@@ -107,9 +107,15 @@ class FakeChatRepository : ChatRepository {
                     .firstOrNull { it.id == id }
             }.distinctUntilChanged()
 
-    /** A chat of any list, as the repository keeps them in memory; [DomainError.NotFound] otherwise. */
-    override suspend fun privateChat(userId: Long): Outcome<Chat> = unused()
+    /** The users whose private chat was made ([privateChat]), in order. */
+    val privateChats = mutableListOf<Long>()
 
+    override suspend fun privateChat(userId: Long): Outcome<Chat> {
+        privateChats += userId
+        return Outcome.Success(ChatListFixtures.chat(userId))
+    }
+
+    /** A chat of any list, as the repository keeps them in memory; [DomainError.NotFound] otherwise. */
     override suspend fun getChat(id: Long): Outcome<Chat> =
         chats.value.values
             .flatten()

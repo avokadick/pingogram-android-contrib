@@ -8,6 +8,7 @@ import dev.kyralabs.pingogram.core.common.PingogramDispatchers.Default
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.common.time.WallClock
 import dev.kyralabs.pingogram.core.domain.model.Chat
+import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.GroupRepository
 import dev.kyralabs.pingogram.core.domain.repository.SearchRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
@@ -15,6 +16,7 @@ import dev.kyralabs.pingogram.core.ui.time.TimePatterns
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.util.Locale
 import javax.inject.Inject
@@ -41,7 +44,8 @@ import javax.inject.Inject
  *   while the screen collects, and 5 s after, so a rotation does not read them again.
  * - **Rows** are mapped on [dispatcher] as search maps its own ([toSearchItem]), with the users, groups, current user
  *   and minute they show, so names and online dots follow TDLib's updates.
- * - **Actions**: a contact opens its private chat ([NewChatEffect.OpenChat]); new group and new channel open their
+ * - **Actions**: a contact opens its private chat ([NewChatEffect.OpenChat]), made on the device first, as the list
+ *   does not make one per contact ([SearchRepository.contacts]); new group and new channel open their
  *   flows ([NewChatEffect.NewGroup], [NewChatEffect.NewChannel]); new contact opens Add contact
  *   ([NewChatEffect.AddContact]).
  *
@@ -53,6 +57,7 @@ import javax.inject.Inject
 @HiltViewModel
 class NewChatViewModel internal constructor(
     private val searchRepository: SearchRepository,
+    private val chatRepository: ChatRepository,
     userRepository: UserRepository,
     groupRepository: GroupRepository,
     private val clock: WallClock,
@@ -63,17 +68,30 @@ class NewChatViewModel internal constructor(
     @Inject
     constructor(
         searchRepository: SearchRepository,
+        chatRepository: ChatRepository,
         userRepository: UserRepository,
         groupRepository: GroupRepository,
         clock: WallClock,
         timePatterns: TimePatterns,
         @Dispatcher(Default) dispatcher: CoroutineDispatcher,
-    ) : this(searchRepository, userRepository, groupRepository, clock, timePatterns, dispatcher, Locale::getDefault)
+    ) : this(
+        searchRepository,
+        chatRepository,
+        userRepository,
+        groupRepository,
+        clock,
+        timePatterns,
+        dispatcher,
+        Locale::getDefault,
+    )
 
     /** Changes on every retry, which reads the contacts again. */
     private val attempt = MutableStateFlow(0)
 
     private var timeFormatter: ChatListTimeFormatter? = null
+
+    /** Opening a contact's chat; one at a time, so a double tap opens it once. */
+    private var opening: Job? = null
 
     private val effectChannel = Channel<NewChatEffect>(Channel.BUFFERED)
 
@@ -118,13 +136,24 @@ class NewChatViewModel internal constructor(
             }
 
             is NewChatEvent.OpenChat -> {
-                effectChannel.trySend(NewChatEffect.OpenChat(event.chatId))
+                open(event.chatId)
             }
 
             NewChatEvent.Retry -> {
                 if (uiState.value is NewChatUiState.Error) attempt.update { it + 1 }
             }
         }
+    }
+
+    /** The contact's private chat [chatId] (its user's id), made on the device if TDLib has not got it, then opened. */
+    private fun open(chatId: Long) {
+        if (opening?.isActive == true) return
+        opening =
+            viewModelScope.launch {
+                // Made on the device, without the network: it fails only for a user TDLib does not know.
+                val chat = chatRepository.privateChat(chatId) as? Outcome.Success ?: return@launch
+                effectChannel.send(NewChatEffect.OpenChat(chat.value.id))
+            }
     }
 
     /** Runs on the dispatcher: maps [contacts] to rows with [sources]. */
