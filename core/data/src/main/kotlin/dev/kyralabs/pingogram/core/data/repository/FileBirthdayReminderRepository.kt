@@ -44,6 +44,8 @@ import javax.inject.Inject
  *   most [MAX_REMINDERS] are kept.
  * - **Logging out** deletes them all: it is a [TdlibUpdateCache], made before TDLib starts, so it sees
  *   `AuthorizationStateLoggingOut`. User ids outlive TDLib closing, so closing keeps them.
+ * - **A changed birthday** moves its reminder: TDLib's `updateUserFullInfo` with another day or month. A birthday the
+ *   person hides keeps the reminder as it was.
  */
 @AccountScoped
 class FileBirthdayReminderRepository internal constructor(
@@ -75,9 +77,18 @@ class FileBirthdayReminderRepository internal constructor(
 
     init {
         // Subscribed before the constructor returns, as for every TdlibUpdateCache.
-        client.updateRouter(scope).onUpdates(setOf(TdApi.UpdateAuthorizationState::class)) { update ->
+        val router = client.updateRouter(scope)
+        router.onUpdates(setOf(TdApi.UpdateAuthorizationState::class)) { update ->
             val state = (update as TdApi.UpdateAuthorizationState).authorizationState
             if (state is TdApi.AuthorizationStateLoggingOut) scope.launch { clear() }
+        }
+        router.onUpdates(setOf(TdApi.UpdateUserFullInfo::class)) { update ->
+            val info = update as TdApi.UpdateUserFullInfo
+            val birthdate = info.userFullInfo.birthdate ?: return@onUpdates
+            val moved = BirthdayReminder(info.userId, birthdate.day, birthdate.month)
+            // Most updates are of someone without a reminder, or with the same birthday: nothing to write.
+            val known = all.value
+            if (known == null || known.any { it.userId == moved.userId && it != moved }) scope.launch { follow(moved) }
         }
     }
 
@@ -91,6 +102,12 @@ class FileBirthdayReminderRepository internal constructor(
         change { list -> list.filterNot { it.userId == reminder.userId } + reminder }
 
     override suspend fun delete(userId: Long): Outcome<Unit> = change { list -> list.filterNot { it.userId == userId } }
+
+    /** Moves the reminder of [moved]'s user to its day and month, if it has one elsewhere. */
+    private suspend fun follow(moved: BirthdayReminder) {
+        val current = mutex.withLock { loadLocked() }.firstOrNull { it.userId == moved.userId }
+        if (current != null && current != moved) set(moved)
+    }
 
     /** Applies [edit] to the reminders, sorts and trims them, and writes them. */
     private suspend fun change(edit: (List<BirthdayReminder>) -> List<BirthdayReminder>): Outcome<Unit> =

@@ -59,6 +59,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- A birthday reminder moves with its contact's birthday when they change it.
+- An account that logged out but whose connection never finished closing no longer stays on the phone: after 30
+  seconds its data is deleted anyway, and its place is free for another account.
 - "Remove tracking from links" now also cleans captions, shared files' captions and edited messages, and leaves
   links in code exactly as you wrote them.
 - Calls: starting, answering or adding people to a call carries on when you leave the call screen; leaving a group call
