@@ -12,6 +12,7 @@ import dev.kyralabs.pingogram.core.data.repository.TdlibTransferRepository
 import dev.kyralabs.pingogram.core.data.repository.TdlibUserRepository
 import dev.kyralabs.pingogram.core.domain.keyword.MutedWords
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.MutedWordSettings
 import dev.kyralabs.pingogram.core.domain.model.User
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
@@ -109,7 +110,7 @@ class RecentChatsWidgetUpdaterTest {
                 AvatarIcons(
                     context,
                     files,
-                    FakeAppearanceRepository(AppearanceSettings(dynamicColor = false)),
+                    FakeAppearanceRepository(AppearanceSettings(colorSource = ColorSource.Basic)),
                     dispatcher,
                 ),
             messages =

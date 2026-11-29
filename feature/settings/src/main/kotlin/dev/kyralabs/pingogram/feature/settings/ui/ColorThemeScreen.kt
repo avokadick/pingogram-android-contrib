@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
@@ -203,7 +204,10 @@ private fun ChipGrid(
 private fun ColorThemeScreenPreview() {
     PingogramPreview {
         ColorThemeScreen(
-            state = ColorThemeUiState.Content(AppearanceSettings(dynamicColor = false, palette = ThemePalette.Teal)),
+            state =
+                ColorThemeUiState.Content(
+                    AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Teal),
+                ),
             onSelect = {},
             onBack = {},
         )
@@ -217,7 +221,11 @@ private fun ColorThemeScreenDarkPreview() {
         ColorThemeScreen(
             state =
                 ColorThemeUiState.Content(
-                    AppearanceSettings(themeMode = ThemeMode.Dark, dynamicColor = false, palette = ThemePalette.Pink),
+                    AppearanceSettings(
+                        themeMode = ThemeMode.Dark,
+                        colorSource = ColorSource.Basic,
+                        palette = ThemePalette.Pink,
+                    ),
                 ),
             onSelect = {},
             onBack = {},

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
@@ -91,7 +92,7 @@ class ColorThemeScreenTest {
 
     @Test
     fun `every theme is a named radio button, the one in use selected`() {
-        setScreen(AppearanceSettings(dynamicColor = false, palette = ThemePalette.Teal))
+        setScreen(AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Teal))
 
         chip(R.string.settings_color_theme_teal).assertIsSelected()
         chip(R.string.settings_color_theme_wallpaper).assertIsNotSelected()
@@ -101,7 +102,7 @@ class ColorThemeScreenTest {
 
     @Test
     fun `picking a theme sends it with a tick`() {
-        setScreen(AppearanceSettings(dynamicColor = true))
+        setScreen(AppearanceSettings(colorSource = ColorSource.PhoneWallpaper))
 
         chip(R.string.settings_color_theme_monochrome).performScrollTo().performClick()
 
@@ -111,7 +112,7 @@ class ColorThemeScreenTest {
 
     @Test
     fun `with dynamic color on, the wallpaper's colors are selected and can be picked again`() {
-        setScreen(AppearanceSettings(dynamicColor = true, palette = ThemePalette.Red))
+        setScreen(AppearanceSettings(colorSource = ColorSource.PhoneWallpaper, palette = ThemePalette.Red))
 
         chip(R.string.settings_color_theme_wallpaper).assertIsSelected().performClick()
 
@@ -121,7 +122,7 @@ class ColorThemeScreenTest {
 
     @Test
     fun `before Android 12 there are no wallpaper colors and the generated theme is selected`() {
-        setScreen(AppearanceSettings(dynamicColor = true), wallpaperSchemes = null)
+        setScreen(AppearanceSettings(colorSource = ColorSource.PhoneWallpaper), wallpaperSchemes = null)
 
         composeRule
             .onAllNodesWithContentDescription(string(R.string.settings_color_theme_wallpaper))

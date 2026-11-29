@@ -26,6 +26,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.ChatAppearance
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
@@ -176,7 +177,10 @@ private fun AppearanceScreenContrastFollowsSystemPreview() {
 private fun AppearanceScreenWithoutDynamicColorPreview() {
     PingogramPreview {
         AppearanceScreen(
-            state = AppearanceUiState.Content(AppearanceSettings(dynamicColor = false, contrast = Contrast.High)),
+            state =
+                AppearanceUiState.Content(
+                    AppearanceSettings(colorSource = ColorSource.Basic, contrast = Contrast.High),
+                ),
             onEvent = {},
             onBack = {},
         )

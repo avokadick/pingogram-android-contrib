@@ -4,6 +4,7 @@ import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.BubbleCorners
 import dev.kyralabs.pingogram.core.domain.model.ChatWallpaper
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.GroupBubbles
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
@@ -24,12 +25,12 @@ interface AppearanceRepository {
     /** Saves [themeMode]; fails with `DomainError.Unknown` if it cannot be written (a full disk). */
     suspend fun setThemeMode(themeMode: ThemeMode): Outcome<Unit>
 
-    /** Saves whether dynamic color is on; fails as [setThemeMode] does. */
-    suspend fun setDynamicColor(enabled: Boolean): Outcome<Unit>
+    /** Saves where the colors come from ([ColorSource]); fails as [setThemeMode] does. */
+    suspend fun setColorSource(source: ColorSource): Outcome<Unit>
 
     /**
-     * Saves [palette] as the color theme and turns dynamic color off, in one write, so the theme never shows the one
-     * without the other; fails as [setThemeMode] does.
+     * Saves [palette] as the color theme and makes it the color source ([ColorSource.Basic]), in one write, so the
+     * theme never shows the one without the other; fails as [setThemeMode] does.
      */
     suspend fun setPalette(palette: ThemePalette): Outcome<Unit>
 

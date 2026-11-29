@@ -394,7 +394,17 @@ the typing status (FR-X17) and removing tracking from links (FR-X8) (owner decis
   its sheet. "Test all" pings every proxy and sorts them by speed. "Switch to a working proxy", off by default: after
   about 15 seconds of connecting through the proxy in use, Pingogram pings the others and uses the quickest that
   answers, on every account, and says which; it never turns the proxy off by itself. The setting goes into backups.
-- FR-X29 Should: **Emoji packs** (owner decisions 2026-11-29; FR-X28 is ADR 0045's). Settings → "Stickers and
+- FR-X28 Should: **Theme and wallpaper as one look** (owner decisions 2026-11-29,
+  `docs/adr/0045-theme-and-wallpaper-as-one-look.md`). Settings → Appearance → Theme offers "Chat wallpaper colors"
+  beside "Phone wallpaper colors" (Android 12+) and the basic colors; the three exclude each other, and chat wallpaper
+  colors are off until picked. With them, the whole app takes ADR 0041's colors from the active account's chat
+  wallpaper for the current mode (light or dark), at every contrast level, AMOLED on top; a chat's own wallpaper still
+  colors that chat alone. Without a seed (a pattern, no wallpaper, a photo whose seed is not known yet) the last basic
+  color shows. The seeds are kept with the appearance settings, so the first frame has the colors, and follow the
+  account in use. The choice and the seeds go into backups; an older backup restores the phone's wallpaper colors or
+  the basic ones as it had them. The splash screen, the home-screen widgets and notifications' placeholder avatars keep
+  the basic color.
+- FR-X29 Should: **Emoji packs** (owner decisions 2026-11-29). Settings → "Stickers and
   emoji" → "Emoji packs" shows "Trending emoji" and "Archived emoji", to add sets from, then the user's custom emoji
   sets (`stickerTypeCustomEmoji`) in the account's order, which a drag changes on every device, each with "Show
   emoji", "Share link", "Archive" and "Remove" (asked first, with "Undo"); `t.me/addemoji/…` links open a set's

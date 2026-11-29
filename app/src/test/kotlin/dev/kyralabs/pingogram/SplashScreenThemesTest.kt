@@ -1,6 +1,7 @@
 package dev.kyralabs.pingogram
 
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
@@ -26,7 +27,7 @@ class SplashScreenThemesTest {
     fun `brand colors in the system's theme mode`() {
         assertEquals(
             R.style.Theme_Pingogram_Starting_SystemBrand,
-            splashScreenThemeOf(AppearanceSettings(dynamicColor = false)),
+            splashScreenThemeOf(AppearanceSettings(colorSource = ColorSource.Basic)),
         )
     }
 
@@ -38,7 +39,7 @@ class SplashScreenThemesTest {
         )
         assertEquals(
             R.style.Theme_Pingogram_Starting_SystemBrandAmoled,
-            splashScreenThemeOf(AppearanceSettings(dynamicColor = false, amoled = true)),
+            splashScreenThemeOf(AppearanceSettings(colorSource = ColorSource.Basic, amoled = true)),
         )
     }
 
@@ -50,7 +51,7 @@ class SplashScreenThemesTest {
         )
         assertEquals(
             R.style.Theme_Pingogram_Starting_Dark_Brand,
-            splashScreenThemeOf(AppearanceSettings(themeMode = ThemeMode.Dark, dynamicColor = false)),
+            splashScreenThemeOf(AppearanceSettings(themeMode = ThemeMode.Dark, colorSource = ColorSource.Basic)),
         )
     }
 
@@ -60,13 +61,15 @@ class SplashScreenThemesTest {
         assertEquals(black, splashScreenThemeOf(AppearanceSettings(themeMode = ThemeMode.Dark, amoled = true)))
         assertEquals(
             black,
-            splashScreenThemeOf(AppearanceSettings(themeMode = ThemeMode.Dark, dynamicColor = false, amoled = true)),
+            splashScreenThemeOf(
+                AppearanceSettings(themeMode = ThemeMode.Dark, colorSource = ColorSource.Basic, amoled = true),
+            ),
         )
     }
 
     @Test
     fun `a color theme has splash screens of its own background`() {
-        val teal = AppearanceSettings(dynamicColor = false, palette = ThemePalette.Teal)
+        val teal = AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Teal)
 
         assertEquals(R.style.Theme_Pingogram_Starting_SystemTeal, splashScreenThemeOf(teal))
         assertEquals(R.style.Theme_Pingogram_Starting_SystemTealAmoled, splashScreenThemeOf(teal.copy(amoled = true)))
@@ -87,7 +90,7 @@ class SplashScreenThemesTest {
             splashScreenThemeOf(
                 AppearanceSettings(
                     themeMode = ThemeMode.Dark,
-                    dynamicColor = false,
+                    colorSource = ColorSource.Basic,
                     palette = ThemePalette.Pink,
                     amoled = true,
                 ),
@@ -99,11 +102,13 @@ class SplashScreenThemesTest {
     fun `the Pingogram theme keeps the brand's splash screens, and wallpaper colors ignore the saved theme`() {
         assertEquals(
             R.style.Theme_Pingogram_Starting_SystemBrand,
-            splashScreenThemeOf(AppearanceSettings(dynamicColor = false, palette = ThemePalette.Pingogram)),
+            splashScreenThemeOf(AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Pingogram)),
         )
         assertEquals(
             MANIFEST_SPLASH_SCREEN_THEME,
-            splashScreenThemeOf(AppearanceSettings(dynamicColor = true, palette = ThemePalette.Lime)),
+            splashScreenThemeOf(
+                AppearanceSettings(colorSource = ColorSource.PhoneWallpaper, palette = ThemePalette.Lime),
+            ),
         )
     }
 

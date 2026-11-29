@@ -16,6 +16,8 @@ import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.BubbleCorners
 import dev.kyralabs.pingogram.core.domain.model.ChatAppearance
 import dev.kyralabs.pingogram.core.domain.model.ChatWallpaper
+import dev.kyralabs.pingogram.core.domain.model.ChatWallpaperSeeds
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.GroupBubbles
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
@@ -48,11 +50,17 @@ class DataStoreAppearanceRepository
 
         override suspend fun setThemeMode(themeMode: ThemeMode) = dataStore.save { it[THEME_MODE] = themeMode.name }
 
-        override suspend fun setDynamicColor(enabled: Boolean) = dataStore.save { it[DYNAMIC_COLOR] = enabled }
+        override suspend fun setColorSource(source: ColorSource) =
+            dataStore.save {
+                it[COLOR_SOURCE] = source.name
+                // Kept beside it, so a version from before color sources reads the same choice where it can.
+                it[DYNAMIC_COLOR] = source == ColorSource.PhoneWallpaper
+            }
 
         override suspend fun setPalette(palette: ThemePalette) =
             dataStore.save {
                 it[PALETTE] = palette.name
+                it[COLOR_SOURCE] = ColorSource.Basic.name
                 it[DYNAMIC_COLOR] = false
             }
 
@@ -98,7 +106,11 @@ private fun Preferences.toAppearanceSettings(): AppearanceSettings {
     val defaults = AppearanceSettings()
     return AppearanceSettings(
         themeMode = enumOrNull<ThemeMode>(this[THEME_MODE]) ?: defaults.themeMode,
-        dynamicColor = this[DYNAMIC_COLOR] ?: defaults.dynamicColor,
+        // Before color sources, the dynamic color switch alone said it: on for the phone's wallpaper, off for basic.
+        colorSource =
+            enumOrNull<ColorSource>(this[COLOR_SOURCE])
+                ?: this[DYNAMIC_COLOR]?.let { if (it) ColorSource.PhoneWallpaper else ColorSource.Basic }
+                ?: defaults.colorSource,
         palette = enumOrNull<ThemePalette>(this[PALETTE]) ?: defaults.palette,
         contrast = enumOrNull<Contrast>(this[CONTRAST]) ?: defaults.contrast,
         amoled = this[AMOLED] ?: defaults.amoled,
@@ -113,6 +125,7 @@ private fun Preferences.toAppearanceSettings(): AppearanceSettings {
                         ?: defaults.chat.wallpaperDimming,
                 groupBubbles = enumOrNull<GroupBubbles>(this[GROUP_BUBBLES]) ?: defaults.chat.groupBubbles,
             ),
+        chatWallpaperSeeds = ChatWallpaperSeeds(light = this[LIGHT_SEED], dark = this[DARK_SEED]),
     )
 }
 
@@ -121,6 +134,9 @@ private inline fun <reified E : Enum<E>> enumOrNull(name: String?): E? = enumVal
 // Keys of the settings file; renaming one loses what users saved under it.
 private val THEME_MODE = stringPreferencesKey("appearance.theme_mode")
 private val DYNAMIC_COLOR = booleanPreferencesKey("appearance.dynamic_color")
+private val COLOR_SOURCE = stringPreferencesKey("appearance.color_source")
+internal val LIGHT_SEED = intPreferencesKey("appearance.chat_wallpaper_seeds.light")
+internal val DARK_SEED = intPreferencesKey("appearance.chat_wallpaper_seeds.dark")
 private val PALETTE = stringPreferencesKey("appearance.palette")
 private val CONTRAST = stringPreferencesKey("appearance.contrast")
 private val AMOLED = booleanPreferencesKey("appearance.amoled")

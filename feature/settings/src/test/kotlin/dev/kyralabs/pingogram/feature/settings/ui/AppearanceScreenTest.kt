@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performScrollTo
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.ChatAppearance
 import dev.kyralabs.pingogram.core.domain.model.ChatWallpaper
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.GroupBubbles
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
@@ -162,7 +163,7 @@ class AppearanceScreenTest {
 
     @Test
     fun `a color theme's chip picks it, and All themes opens the Theme page`() {
-        setScreen(AppearanceSettings(dynamicColor = false, palette = ThemePalette.Teal))
+        setScreen(AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Teal))
 
         chip(R.string.settings_color_theme_teal).assertIsSelected()
         chip(R.string.settings_color_theme_purple).performScrollTo().performClick()
@@ -177,7 +178,7 @@ class AppearanceScreenTest {
 
     @Test
     fun `with dynamic color the wallpaper's colors are the chosen chip`() {
-        setScreen(AppearanceSettings(dynamicColor = true, palette = ThemePalette.Teal))
+        setScreen(AppearanceSettings(colorSource = ColorSource.PhoneWallpaper, palette = ThemePalette.Teal))
 
         chip(R.string.settings_color_theme_wallpaper).assertIsSelected()
         chip(R.string.settings_color_theme_teal).assertIsNotSelected()
@@ -185,7 +186,7 @@ class AppearanceScreenTest {
 
     @Test
     fun `below Android 12 the generated theme is chosen and no wallpaper chip shows`() {
-        setScreen(AppearanceSettings(dynamicColor = true), wallpaperSchemes = null)
+        setScreen(AppearanceSettings(colorSource = ColorSource.PhoneWallpaper), wallpaperSchemes = null)
 
         chip(R.string.settings_color_theme_pingogram).assertIsSelected()
         chip(R.string.settings_color_theme_wallpaper).assertDoesNotExist()
@@ -242,7 +243,13 @@ class AppearanceScreenTest {
 
     @Test
     fun `medium contrast with dynamic color names the theme it uses instead`() {
-        setScreen(AppearanceSettings(dynamicColor = true, palette = ThemePalette.Teal, contrast = Contrast.Medium))
+        setScreen(
+            AppearanceSettings(
+                colorSource = ColorSource.PhoneWallpaper,
+                palette = ThemePalette.Teal,
+                contrast = Contrast.Medium,
+            ),
+        )
 
         composeRule.onNodeWithText(fallbackNote(R.string.settings_color_theme_teal)).assertExists()
     }

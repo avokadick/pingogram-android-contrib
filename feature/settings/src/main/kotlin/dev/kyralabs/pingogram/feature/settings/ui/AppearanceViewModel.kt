@@ -8,6 +8,7 @@ import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.common.result.onFailure
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.GroupBubbles
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
@@ -136,7 +137,7 @@ class AppearanceViewModel
 
         private suspend fun saveColorTheme(option: ColorThemeOption): Outcome<Unit> =
             when (option) {
-                ColorThemeOption.Wallpaper -> appearanceRepository.setDynamicColor(true)
+                ColorThemeOption.Wallpaper -> appearanceRepository.setColorSource(ColorSource.PhoneWallpaper)
                 is ColorThemeOption.Palette -> appearanceRepository.setPalette(option.palette)
             }
 
@@ -173,9 +174,9 @@ class AppearanceViewModel
                     { appearanceRepository.setThemeMode(target.themeMode) },
                     { appearanceRepository.setAmoled(target.amoled) },
                     { appearanceRepository.setContrast(target.contrast) },
-                    // A palette turns dynamic color off; the dynamic color after it says whether it stays off.
+                    // A palette makes basic colors the source; the source after it says whether it stays so.
                     { appearanceRepository.setPalette(target.palette) },
-                    { appearanceRepository.setDynamicColor(target.dynamicColor) },
+                    { appearanceRepository.setColorSource(target.colorSource) },
                     { appearanceRepository.setChatTextScale(target.chat.textScale) },
                     { appearanceRepository.setBubbleCorners(target.chat.bubbleCorners) },
                     { appearanceRepository.setChatWallpaper(target.chat.wallpaper) },

@@ -20,6 +20,7 @@ import dev.kyralabs.pingogram.core.datastore.DataStoreAppearanceRepository
 import dev.kyralabs.pingogram.core.datastore.DataStoreAutoDownloadRepository
 import dev.kyralabs.pingogram.core.datastore.DataStoreBackupSettingsRepository
 import dev.kyralabs.pingogram.core.datastore.DataStoreCallSettingsRepository
+import dev.kyralabs.pingogram.core.datastore.DataStoreChatWallpaperSeedsRepository
 import dev.kyralabs.pingogram.core.datastore.DataStoreContactSyncSettingsRepository
 import dev.kyralabs.pingogram.core.datastore.DataStoreKeepConnectedRepository
 import dev.kyralabs.pingogram.core.datastore.DataStoreKeywordAlertsRepository
@@ -37,6 +38,7 @@ import dev.kyralabs.pingogram.core.domain.repository.AppearanceRepository
 import dev.kyralabs.pingogram.core.domain.repository.AutoDownloadRepository
 import dev.kyralabs.pingogram.core.domain.repository.BackupSettingsRepository
 import dev.kyralabs.pingogram.core.domain.repository.CallSettingsRepository
+import dev.kyralabs.pingogram.core.domain.repository.ChatWallpaperSeedsRepository
 import dev.kyralabs.pingogram.core.domain.repository.ContactSyncSettingsRepository
 import dev.kyralabs.pingogram.core.domain.repository.KeepConnectedRepository
 import dev.kyralabs.pingogram.core.domain.repository.KeywordAlertsRepository
@@ -67,6 +69,9 @@ interface DataStoreModule {
 
     @Binds
     fun wallpaperSeedRepository(repository: DataStoreWallpaperSeedRepository): WallpaperSeedRepository
+
+    @Binds
+    fun chatWallpaperSeedsRepository(repository: DataStoreChatWallpaperSeedsRepository): ChatWallpaperSeedsRepository
 
     @Binds
     fun notificationPromptRepository(repository: DataStoreNotificationPromptRepository): NotificationPromptRepository

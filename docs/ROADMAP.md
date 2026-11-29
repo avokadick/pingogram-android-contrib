@@ -298,7 +298,7 @@ Features (owner decisions 2026-11-28 and 2026-11-29), in this order:
   owner 2026-11-29): "Chat wallpaper colors" beside the phone's wallpaper colors and the basic colors, from the active
   account's wallpaper for light and dark, in ADR 0041's scheme; built in three steps (domain and data, the theme root,
   the Theme page)
-- [ ] Emoji packs: Settings → "Stickers and emoji" → "Emoji packs" (the sets' management is already there), a pack's
+- [x] Emoji packs: Settings → "Stickers and emoji" → "Emoji packs" (the sets' management is already there), a pack's
   sheet from a tapped custom emoji, then the user's custom emoji in the emoji panel for Telegram Premium subscribers
 - [ ] Illustrations (ADR 0046): the 49 scenes of `art/illustrations/` in the empty states,
   Welcome, three sign-in steps and the feature pages' explainers, drawn by one renderer in `core:ui`, in small pull
