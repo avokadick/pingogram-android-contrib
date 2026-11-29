@@ -96,6 +96,7 @@ class TdlibMiniAppRepository
         ): Outcome<FoundMiniApp?> =
             when (val found = client.request(TdApi.SearchWebApp(botUserId, shortName))) {
                 is Outcome.Success -> Outcome.Success(found.value.toFoundMiniApp())
+
                 // "Returns a 404 error if the Web App is not found" (td_api.tl).
                 is Outcome.Failure -> if (found.error == DomainError.NotFound) Outcome.Success(null) else found
             }
@@ -109,7 +110,14 @@ class TdlibMiniAppRepository
             allowWriteAccess: Boolean,
         ): Outcome<MiniAppUrl> {
             val link =
-                TdApi.GetWebAppLinkUrl(chatId, botUserId, shortName, startParameter, allowWriteAccess, options.toTdApi())
+                TdApi.GetWebAppLinkUrl(
+                    chatId,
+                    botUserId,
+                    shortName,
+                    startParameter,
+                    allowWriteAccess,
+                    options.toTdApi(),
+                )
             return client.request(link).map { it.toMiniAppUrl() }
         }
     }
