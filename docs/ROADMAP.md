@@ -291,16 +291,18 @@ Platform, each an ADR for the owner first (owner decision 2026-11-28):
 - [x] F-Droid's inclusion policy checked (`docs/adr/0030-calls-in-the-fdroid-build.md`): not pursued for now, as it
   would make the Telegram API values public, and no engine spike (owner, 2026-11-29); revisited in January 2027
 
-Features (owner decision 2026-11-28):
-- [ ] One look for the theme and the wallpaper (an ADR first): the wallpaper's colors for the whole app as a choice
-  beside the color themes (ADR 0016, ADR 0041)
-- [ ] Custom emoji pack management: the user's custom emoji sets listed, reordered, archived and removed, and a pack's
-  page from a tapped custom emoji
+Features (owner decisions 2026-11-28 and 2026-11-29), in this order:
+- [x] Bot reply keyboards (`REQUIREMENTS.md` FR-C11): already shipped; their requirement written down, and the
+  keyboard in forum topics and threads when its message is there (#1087)
+- [ ] One look for the theme and the wallpaper (`docs/adr/0045-theme-and-wallpaper-as-one-look.md`, accepted by the
+  owner 2026-11-29): "Chat wallpaper colors" beside the phone's wallpaper colors and the basic colors, from the active
+  account's wallpaper for light and dark, in ADR 0041's scheme; built in three steps (domain and data, the theme root,
+  the Theme page)
+- [ ] Emoji packs: Settings → "Stickers and emoji" → "Emoji packs" (the sets' management is already there), a pack's
+  sheet from a tapped custom emoji, then the user's custom emoji in the emoji panel for Telegram Premium subscribers
 - [ ] Illustrations (ADR 0046): the 49 scenes of `art/illustrations/` in the empty states,
   Welcome, three sign-in steps and the feature pages' explainers, drawn by one renderer in `core:ui`, in small pull
   requests (renderer first, then Set 1, Set 2, sign-in, explainers, the old empty state removed)
-- [ ] Bot reply keyboards: a bot's custom keyboard in place of the system one, resized and one-time as the bot asks;
-  phone, location and poll buttons ask the user first
 
 From the second review of 2026-11-26, what is not fixed before v2.6.0 (owner decision 2026-11-26):
 
