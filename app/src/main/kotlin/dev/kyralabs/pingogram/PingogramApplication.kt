@@ -13,6 +13,7 @@ import dev.kyralabs.pingogram.core.common.ApplicationScope
 import dev.kyralabs.pingogram.core.data.backup.SignInRestoreOffer
 import dev.kyralabs.pingogram.core.data.di.Accounts
 import dev.kyralabs.pingogram.core.data.diagnostics.CrashRecorder
+import dev.kyralabs.pingogram.core.data.repository.ChatWallpaperThemeSeeds
 import dev.kyralabs.pingogram.core.data.repository.ProxyAutoSwitch
 import dev.kyralabs.pingogram.core.data.repository.ProxyMirror
 import dev.kyralabs.pingogram.core.domain.repository.MessageRepository
@@ -102,6 +103,10 @@ class PingogramApplication :
     /** Switches to a working proxy when the one in use fails, while the user asks it to (REQUIREMENTS.md FR-X27). */
     @Inject
     lateinit var proxyAutoSwitch: dagger.Lazy<ProxyAutoSwitch>
+
+    /** Keeps the active account's chat wallpaper seeds for the app's colors (docs/adr/0045). */
+    @Inject
+    lateinit var chatWallpaperThemeSeeds: dagger.Lazy<ChatWallpaperThemeSeeds>
 
     /** Has the chat list offer to restore a backup after each sign-in (docs/adr/0039-local-backup-and-restore.md). */
     @Inject
@@ -230,6 +235,8 @@ class PingogramApplication :
                 proxyMirror.get().start()
                 // Tries the user's other proxies once the one in use has been connecting for a while, if asked to.
                 proxyAutoSwitch.get().start()
+                // Keeps the active account's chat wallpaper seeds, for the app's colors when they come from it.
+                chatWallpaperThemeSeeds.get().start()
             }
         }
     }
