@@ -11,6 +11,7 @@
 │   · scanner (the QR code scanner, CameraX) · calls (NTgCalls)  │
 │   · chat records round video messages with CameraX too         │
 │   · feedback (the report testers share themselves)             │
+│   · miniapp (bots' Mini Apps in a WebView, ADR 0044)           │
 │   Each: Screen composables + ViewModel + UiState + navigation  │
 ├────────────────────────────────────────────────────────────────┤
 │  :core:ui        — PingogramTheme (M3 Expressive), shared       │

@@ -3,7 +3,7 @@
   "shards": [
     {"name": "chat", "projects": [":feature:chat"]},
     {"name": "settings", "projects": [":feature:settings", ":feature:auth", ":feature:feedback"]},
-    {"name": "chats-profile", "projects": [":feature:chats", ":feature:profile", ":feature:contacts", ":feature:scanner"]},
+    {"name": "chats-profile", "projects": [":feature:chats", ":feature:profile", ":feature:contacts", ":feature:scanner", ":feature:miniapp"]},
     {"name": "calls-media-app", "projects": [":feature:calls", ":feature:media", ":app", ":benchmark"]},
     {"name": "core", "projects": [":", ":core:common", ":core:data", ":core:datastore", ":core:demo", ":core:domain", ":core:navigation", ":core:notifications", ":core:tdlib", ":core:testing", ":core:ui"]}
   ]
