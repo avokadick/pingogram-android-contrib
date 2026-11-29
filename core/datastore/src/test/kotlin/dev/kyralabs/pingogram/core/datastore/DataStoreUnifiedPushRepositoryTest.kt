@@ -1,0 +1,139 @@
+package dev.kyralabs.pingogram.core.datastore
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import dev.kyralabs.pingogram.core.common.result.DomainError
+import dev.kyralabs.pingogram.core.common.result.Outcome
+import dev.kyralabs.pingogram.core.domain.model.UnifiedPushRegistration
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
+import java.io.IOException
+
+/** [DataStoreUnifiedPushRepository] on a real Preferences DataStore in a temporary file. */
+class DataStoreUnifiedPushRepositoryTest {
+    @TempDir
+    lateinit var directory: File
+
+    private val file get() = File(directory, "settings.preferences_pb")
+
+    private fun TestScope.dataStore(scope: CoroutineScope = backgroundScope): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(scope = scope, produceFile = { file })
+
+    @Test
+    fun `is off, with no distributor and no registrations, until set`() =
+        runTest {
+            val repository = DataStoreUnifiedPushRepository(dataStore())
+
+            assertEquals(false, repository.enabled.first())
+            assertNull(repository.distributor.first())
+            assertEquals(emptyMap<Int, UnifiedPushRegistration>(), repository.registrations.first())
+        }
+
+    @Test
+    fun `keeps the switch and the distributor, and forgets the distributor when cleared`() =
+        runTest {
+            val repository = DataStoreUnifiedPushRepository(dataStore())
+
+            assertEquals(Outcome.Success(Unit), repository.setEnabled(true))
+            repository.setDistributor("io.heckel.ntfy")
+            assertEquals(true, repository.enabled.first())
+            assertEquals("io.heckel.ntfy", repository.distributor.first())
+
+            repository.setDistributor(null)
+            assertNull(repository.distributor.first())
+        }
+
+    @Test
+    fun `keeps each slot's registration apart, and removes one without touching the others`() =
+        runTest {
+            val repository = DataStoreUnifiedPushRepository(dataStore())
+
+            repository.setRegistration(0, UnifiedPushRegistration("token-0", "auth-token-0"))
+            repository.setRegistration(
+                2,
+                UnifiedPushRegistration("token-2", "auth-token-2", "https://push.example/abc"),
+            )
+            assertEquals(
+                mapOf(
+                    0 to UnifiedPushRegistration("token-0", "auth-token-0"),
+                    2 to UnifiedPushRegistration("token-2", "auth-token-2", "https://push.example/abc"),
+                ),
+                repository.registrations.first(),
+            )
+
+            repository.setRegistration(
+                0,
+                UnifiedPushRegistration("token-0", "auth-token-0", "https://push.example/def"),
+            )
+            repository.setRegistration(2, null)
+            assertEquals(
+                mapOf(0 to UnifiedPushRegistration("token-0", "auth-token-0", "https://push.example/def")),
+                repository.registrations.first(),
+            )
+        }
+
+    @Test
+    fun `a new token without an endpoint drops the endpoint of the token before`() =
+        runTest {
+            val repository = DataStoreUnifiedPushRepository(dataStore())
+
+            repository.setRegistration(1, UnifiedPushRegistration("old", "auth-old", "https://push.example/old"))
+            repository.setRegistration(1, UnifiedPushRegistration("new", "auth-new"))
+
+            assertEquals(mapOf(1 to UnifiedPushRegistration("new", "auth-new")), repository.registrations.first())
+        }
+
+    @Test
+    fun `everything survives the app process`() =
+        runTest {
+            val firstProcess = CoroutineScope(Job() + StandardTestDispatcher(testScheduler))
+            DataStoreUnifiedPushRepository(dataStore(firstProcess)).apply {
+                setEnabled(true)
+                setDistributor("org.example.distributor")
+                setRegistration(0, UnifiedPushRegistration("token", "auth-token", "https://push.example/abc"))
+            }
+            firstProcess.coroutineContext[Job]?.cancelAndJoin()
+
+            val repository = DataStoreUnifiedPushRepository(dataStore())
+            assertEquals(true, repository.enabled.first())
+            assertEquals("org.example.distributor", repository.distributor.first())
+            assertEquals(
+                mapOf(0 to UnifiedPushRegistration("token", "auth-token", "https://push.example/abc")),
+                repository.registrations.first(),
+            )
+        }
+
+    @Test
+    fun `a settings file that cannot be read reads as off, and saving fails`() =
+        runTest {
+            val repository = DataStoreUnifiedPushRepository(FailingDataStore())
+
+            assertEquals(false, repository.enabled.first())
+            assertEquals(emptyMap<Int, UnifiedPushRegistration>(), repository.registrations.first())
+            assertTrue((repository.setEnabled(true) as Outcome.Failure).error is DomainError.Unknown)
+            assertTrue((repository.setRegistration(0, null) as Outcome.Failure).error is DomainError.Unknown)
+        }
+
+    /** A settings file that can be neither read nor written, as on a failing disk. */
+    private class FailingDataStore : DataStore<Preferences> {
+        override val data: Flow<Preferences> = flow { throw IOException("Disk unavailable") }
+
+        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+            throw IOException("Disk full: ${transform(emptyPreferences()).asMap().size} keys not written")
+    }
+}
