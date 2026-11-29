@@ -69,6 +69,8 @@ class TdlibAttachmentRepository internal constructor(
     private val scope: CoroutineScope,
     // Null where options go as given; the app always has one.
     private val sendDefaults: SendDefaults? = null,
+    // Null where captions go as written; the app always has one.
+    private val outgoingLinks: OutgoingLinkCleaner? = null,
 ) : AttachmentRepository {
     @Inject
     constructor(
@@ -77,7 +79,7 @@ class TdlibAttachmentRepository internal constructor(
         @ApplicationContext context: Context,
         @Dispatcher(IO) io: CoroutineDispatcher,
         @ApplicationScope scope: CoroutineScope,
-        sendDefaults: SendDefaults,
+        outgoing: OutgoingRules,
     ) : this(
         client,
         files,
@@ -85,8 +87,12 @@ class TdlibAttachmentRepository internal constructor(
         AndroidMediaProcessor(),
         io,
         scope,
-        sendDefaults,
+        outgoing.sendDefaults,
+        outgoing.links,
     )
+
+    /** This caption as it is sent: without its links' tracking while the setting says so ([OutgoingLinkCleaner]). */
+    private suspend fun FormattedText.cleaned(): FormattedText = outgoingLinks?.clean(this) ?: this
 
     /** These options with their sound decided ([SendDefaults]). */
     private suspend fun SendOptions.resolved(): SendOptions = sendDefaults?.resolve(this) ?: this
@@ -156,7 +162,7 @@ class TdlibAttachmentRepository internal constructor(
         options: SendOptions,
         replyTo: ReplyTarget?,
     ): Outcome<Unit> {
-        val result = client.sendAttachments(chatId, attachments, caption, options.resolved(), replyTo)
+        val result = client.sendAttachments(chatId, attachments, caption.cleaned(), options.resolved(), replyTo)
         result.failure?.let { failure ->
             discard(attachments.drop(result.sent))
             return failure
@@ -248,7 +254,7 @@ class TdlibAttachmentRepository internal constructor(
         caption: FormattedText,
         showCaptionAboveMedia: Boolean,
     ): Outcome<Unit> {
-        val tdCaption = caption.takeIf { it.text.isNotBlank() }?.toTdFormattedText()
+        val tdCaption = caption.takeIf { it.text.isNotBlank() }?.cleaned()?.toTdFormattedText()
         val content = attachment.toInputMessageContent(tdCaption, showCaptionAboveMedia)
         val edit =
             scope.async {
