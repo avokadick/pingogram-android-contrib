@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds of foss only: the UnifiedPush spike (docs/adr/0043-unifiedpush-for-foss.md), which proves Telegram's Web
+  Push reaches a distributor before the feature is built. Never merged into release builds.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Android 11+ shows an app only the packages it declares it looks for: the distributors' REGISTER receivers. -->
+    <queries>
+        <intent>
+            <action android:name="org.unifiedpush.android.distributor.REGISTER" />
+        </intent>
+    </queries>
+
+    <application>
+        <!-- A second launcher entry, "Push test", that registers the first account and shows each step. -->
+        <activity
+            android:name=".pushtest.PushTestActivity"
+            android:exported="true"
+            android:label="Push test"
+            android:taskAffinity="dev.kyralabs.pingogram.pushtest">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- The distributor's broadcasts. Exported without a permission because the protocol defines none: any
+             distributor app must reach it. It acts only on connection tokens Pingogram issued, so a forged broadcast
+             does nothing (UnifiedPushClient). -->
+        <receiver
+            android:name=".pushtest.UnifiedPushReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.NEW_ENDPOINT" />
+                <action android:name="org.unifiedpush.android.connector.MESSAGE" />
+                <action android:name="org.unifiedpush.android.connector.UNREGISTERED" />
+                <action android:name="org.unifiedpush.android.connector.REGISTRATION_FAILED" />
+                <action android:name="org.unifiedpush.android.connector.TEMP_UNAVAILABLE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The protocol's raise service: a distributor binds it for 5 s with each message. Exported without a
+             permission for the same reason; binding it only keeps Pingogram in the foreground for a moment. -->
+        <service
+            android:name=".pushtest.RaiseToForegroundService"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.RAISE_TO_FOREGROUND" />
+            </intent-filter>
+        </service>
+    </application>
+
+</manifest>
