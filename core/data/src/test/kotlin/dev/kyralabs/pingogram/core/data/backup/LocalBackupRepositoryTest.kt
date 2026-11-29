@@ -251,6 +251,50 @@ class LocalBackupRepositoryTest {
             assertEquals(mapOf("appearance.theme_mode" to "Dark"), settings.restored)
         }
 
+    /**
+     * `backup/2.5.0.pgbackup` was written by release 2.5.0's own code (its `LocalBackupRepository`, with
+     * [PASSWORD]): the account [USER] with the data of [withData] as it was then, before chat notes, and a dark theme.
+     */
+    @Test
+    fun `a backup written by release 2_5_0 opens with its password and restores`() =
+        runTest {
+            val file = checkNotNull(javaClass.getResourceAsStream("/backup/2.5.0.pgbackup")).use { it.readBytes() }
+            val phone = Account(USER)
+            val repository = repository(phone)
+
+            val opened = repository.open(file.inputStream(), PASSWORD) as BackupOpening.Opened
+            val restored = repository.restore(opened.backup)
+
+            val header = BackupHeader(1, "2.5.0", Instant.ofEpochSecond(NOW), BOTH.toImmutableSet())
+            assertEquals(header, opened.backup.header)
+            assertEquals(
+                Outcome.Success(BackupRestored(true, persistentListOf(USER), otherAccounts = persistentListOf())),
+                restored,
+            )
+            assertEquals(
+                listOf("Work"),
+                phone.bookmarks.savedTags.value
+                    .map { it.name },
+            )
+            assertEquals(
+                listOf(CHAT to "read later"),
+                phone.bookmarks.saved.value
+                    .map { it.chatId to it.note },
+            )
+            assertEquals(
+                listOf(MessageReminder(CHAT, 10, Instant.ofEpochSecond(PAST), isDone = true)),
+                phone.reminders.saved.value,
+            )
+            assertEquals(listOf(KeywordHit(CHAT, 13, "launch", date = 900)), phone.hits.hits.value)
+            assertEquals(
+                listOf("addr" to "1 Main St"),
+                phone.snippets.saved.value
+                    .map { it.name to it.text },
+            )
+            assertEquals(listOf(BirthdayReminder(CHAT, 25, 11)), phone.birthdays.all.value)
+            assertEquals(mapOf("appearance.theme_mode" to "Dark"), settings.restored)
+        }
+
     @Test
     fun `a contact's birthday reminder on the phone stays as it is`() =
         runTest {
