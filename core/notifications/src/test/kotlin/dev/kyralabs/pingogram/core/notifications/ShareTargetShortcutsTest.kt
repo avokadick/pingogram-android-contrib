@@ -5,6 +5,7 @@ import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.tdlib.AuthState
 import dev.kyralabs.pingogram.core.testing.FakeAppearanceRepository
 import dev.kyralabs.pingogram.core.testing.FakeChatLockRepository
@@ -48,7 +49,7 @@ class ShareTargetShortcutsTest {
             AvatarIcons(
                 harness.context,
                 harness.files,
-                FakeAppearanceRepository(AppearanceSettings(dynamicColor = false)),
+                FakeAppearanceRepository(AppearanceSettings(colorSource = ColorSource.Basic)),
                 dispatcher,
             )
         harness.client.authState.value = authState

@@ -2,6 +2,7 @@ package dev.kyralabs.pingogram.feature.settings.ui
 
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
 import dev.kyralabs.pingogram.core.testing.FakeAppearanceRepository
@@ -70,7 +71,11 @@ class ColorThemeViewModelTest {
             select(viewModel, ColorThemeOption.Palette(ThemePalette.Teal))
 
             assertEquals(
-                AppearanceSettings(themeMode = ThemeMode.Dark, dynamicColor = false, palette = ThemePalette.Teal),
+                AppearanceSettings(
+                    themeMode = ThemeMode.Dark,
+                    colorSource = ColorSource.Basic,
+                    palette = ThemePalette.Teal,
+                ),
                 viewModel.settings,
             )
         }
@@ -78,23 +83,26 @@ class ColorThemeViewModelTest {
     @Test
     fun `picking the wallpaper's colors turns them on and keeps the last theme for where they have none`() =
         runTest {
-            repository.save(AppearanceSettings(dynamicColor = false, palette = ThemePalette.Pink))
+            repository.save(AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Pink))
             val viewModel = viewModel()
 
             select(viewModel, ColorThemeOption.Wallpaper)
 
-            assertEquals(AppearanceSettings(dynamicColor = true, palette = ThemePalette.Pink), viewModel.settings)
+            assertEquals(
+                AppearanceSettings(colorSource = ColorSource.PhoneWallpaper, palette = ThemePalette.Pink),
+                viewModel.settings,
+            )
         }
 
     @Test
     fun `the theme in use is the wallpaper's only where the device has wallpaper colors`() {
-        val settings = AppearanceSettings(dynamicColor = true, palette = ThemePalette.Lime)
+        val settings = AppearanceSettings(colorSource = ColorSource.PhoneWallpaper, palette = ThemePalette.Lime)
 
         assertEquals(ColorThemeOption.Wallpaper, settings.colorTheme(wallpaperAvailable = true))
         assertEquals(ColorThemeOption.Palette(ThemePalette.Lime), settings.colorTheme(wallpaperAvailable = false))
         assertEquals(
             ColorThemeOption.Palette(ThemePalette.Lime),
-            settings.copy(dynamicColor = false).colorTheme(wallpaperAvailable = true),
+            settings.copy(colorSource = ColorSource.Basic).colorTheme(wallpaperAvailable = true),
         )
     }
 

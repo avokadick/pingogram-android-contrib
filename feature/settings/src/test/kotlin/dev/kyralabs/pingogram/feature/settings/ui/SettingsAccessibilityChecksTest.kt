@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.ChatAppearance
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.ContactSyncStatus
 import dev.kyralabs.pingogram.core.domain.model.FileRef
 import dev.kyralabs.pingogram.core.domain.model.PrivacyExceptionSide
@@ -186,7 +187,13 @@ class SettingsAccessibilityChecksTest {
 
     @Test
     fun colorTheme() =
-        check { ColorThemeScreen(ColorThemeUiState.Content(AppearanceSettings(dynamicColor = false)), {}, {}) }
+        check {
+            ColorThemeScreen(
+                ColorThemeUiState.Content(AppearanceSettings(colorSource = ColorSource.Basic)),
+                {},
+                {},
+            )
+        }
 
     @Test
     fun privacySecurity() =

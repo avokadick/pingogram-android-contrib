@@ -19,6 +19,7 @@ import dev.kyralabs.pingogram.core.domain.focus.FocusGate
 import dev.kyralabs.pingogram.core.domain.model.ActiveFocus
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.Chat
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.testing.FakeAppearanceRepository
 import dev.kyralabs.pingogram.core.testing.FakeChatLockRepository
 import dev.kyralabs.pingogram.core.testing.FakeChatNoteRepository
@@ -81,7 +82,7 @@ internal class NotificationsHarness(
         AccountNotificationParts(
             builder = builder,
             shortcuts = ConversationShortcutsFactory(context, dispatcher, directShare),
-            appearance = FakeAppearanceRepository(AppearanceSettings(dynamicColor = false)),
+            appearance = FakeAppearanceRepository(AppearanceSettings(colorSource = ColorSource.Basic)),
             ioDispatcher = dispatcher,
             focus = focus,
             firstFrame = firstFrame,

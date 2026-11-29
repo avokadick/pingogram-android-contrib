@@ -11,6 +11,7 @@ import dev.kyralabs.pingogram.core.data.repository.TdlibMessageRepository
 import dev.kyralabs.pingogram.core.data.repository.TdlibTransferRepository
 import dev.kyralabs.pingogram.core.data.repository.TdlibUserRepository
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.notifications.AvatarIcons
 import dev.kyralabs.pingogram.core.tdlib.AuthState
 import dev.kyralabs.pingogram.core.tdlib.TdError
@@ -91,7 +92,7 @@ class ConversationWidgetUpdaterTest {
                 AvatarIcons(
                     context,
                     files,
-                    FakeAppearanceRepository(AppearanceSettings(dynamicColor = false)),
+                    FakeAppearanceRepository(AppearanceSettings(colorSource = ColorSource.Basic)),
                     dispatcher,
                 ),
             messages =

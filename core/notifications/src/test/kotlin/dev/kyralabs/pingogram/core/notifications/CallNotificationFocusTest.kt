@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Intent
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.tdlib.AuthState
 import dev.kyralabs.pingogram.core.testing.FakeAccountGraphs
 import dev.kyralabs.pingogram.core.testing.FakeAppearanceRepository
@@ -31,7 +32,7 @@ import org.robolectric.RobolectricTestRunner
 class CallNotificationFocusTest {
     private fun TestScope.builder(harness: NotificationsHarness): CallNotificationBuilder {
         val dispatcher = StandardTestDispatcher(testScheduler)
-        val appearance = FakeAppearanceRepository(AppearanceSettings(dynamicColor = false))
+        val appearance = FakeAppearanceRepository(AppearanceSettings(colorSource = ColorSource.Basic))
         return CallNotificationBuilder(
             context = harness.context,
             userRepository = harness.users,

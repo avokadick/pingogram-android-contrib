@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.ChatAppearance
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.GroupBubbles
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
@@ -235,7 +236,7 @@ private fun Appearance(settings: AppearanceSettings = AppearanceSettings()) {
         state =
             AppearanceUiState.Content(
                 settings.copy(
-                    dynamicColor = false,
+                    colorSource = ColorSource.Basic,
                     palette = ThemePalette.Teal,
                     chat = ChatAppearance(groupBubbles = GroupBubbles.Vivid),
                 ),

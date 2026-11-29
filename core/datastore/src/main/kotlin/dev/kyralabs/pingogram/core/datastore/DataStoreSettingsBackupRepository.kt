@@ -89,6 +89,8 @@ internal val BackedUpSettings: Set<String> =
     setOf(
         "appearance.theme_mode",
         "appearance.dynamic_color",
+        "appearance.color_source",
+        "appearance.chat_wallpaper_seeds.",
         "appearance.palette",
         "appearance.contrast",
         "appearance.amoled",

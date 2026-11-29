@@ -6,6 +6,7 @@ import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.BubbleCorners
 import dev.kyralabs.pingogram.core.domain.model.ChatAppearance
 import dev.kyralabs.pingogram.core.domain.model.ChatWallpaper
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.GroupBubbles
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
@@ -44,9 +45,10 @@ class FakeAppearanceRepository(
 
     override suspend fun setThemeMode(themeMode: ThemeMode) = change { it.copy(themeMode = themeMode) }
 
-    override suspend fun setDynamicColor(enabled: Boolean) = change { it.copy(dynamicColor = enabled) }
+    override suspend fun setColorSource(source: ColorSource) = change { it.copy(colorSource = source) }
 
-    override suspend fun setPalette(palette: ThemePalette) = change { it.copy(palette = palette, dynamicColor = false) }
+    override suspend fun setPalette(palette: ThemePalette) =
+        change { it.copy(palette = palette, colorSource = ColorSource.Basic) }
 
     override suspend fun setContrast(contrast: Contrast) = change { it.copy(contrast = contrast) }
 

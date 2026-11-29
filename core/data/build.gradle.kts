@@ -20,6 +20,8 @@ dependencies {
     testImplementation(projects.core.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    // AppearanceBackupTest restores a backup's settings into a real settings file (core:datastore's).
+    testImplementation(libs.androidx.datastore.preferences)
     // AndroidMediaProcessorTest decodes, turns and writes real images on Robolectric's native graphics (JUnit 4).
     testImplementation(libs.robolectric)
     testImplementation(libs.junit4)

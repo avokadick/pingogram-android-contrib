@@ -3,6 +3,7 @@ package dev.kyralabs.pingogram.feature.settings.ui
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.model.ChatAppearance
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.GroupBubbles
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
@@ -99,7 +100,7 @@ class AppearanceViewModelTest {
     @Test
     fun `picking the wallpaper's colors turns dynamic color back on, keeping the theme`() =
         runTest {
-            repository.save(AppearanceSettings(dynamicColor = false, palette = ThemePalette.Pink))
+            repository.save(AppearanceSettings(colorSource = ColorSource.Basic, palette = ThemePalette.Pink))
             val viewModel = viewModel()
 
             send(viewModel, AppearanceEvent.SetColorTheme(ColorThemeOption.Wallpaper))
@@ -115,7 +116,7 @@ class AppearanceViewModelTest {
             val custom =
                 AppearanceSettings(
                     themeMode = ThemeMode.Dark,
-                    dynamicColor = false,
+                    colorSource = ColorSource.Basic,
                     palette = ThemePalette.Teal,
                     contrast = Contrast.High,
                     amoled = true,

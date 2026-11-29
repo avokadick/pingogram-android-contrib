@@ -3,6 +3,7 @@ package dev.kyralabs.pingogram.feature.settings.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
@@ -50,7 +51,10 @@ class ColorThemeScreenScreenshotTest {
     fun wallpaperChosenDark() =
         composeRule.captureScreen(javaClass, "wallpaperChosenDark", ThemeMode.Dark) {
             ColorThemeScreen(
-                state = ColorThemeUiState.Content(AppearanceSettings(themeMode = ThemeMode.Dark, dynamicColor = true)),
+                state =
+                    ColorThemeUiState.Content(
+                        AppearanceSettings(themeMode = ThemeMode.Dark, colorSource = ColorSource.PhoneWallpaper),
+                    ),
                 onSelect = {},
                 onBack = {},
                 wallpaperSchemes = StandInWallpaper,
@@ -103,7 +107,7 @@ class ColorThemeScreenScreenshotTest {
     private fun settings(
         themeMode: ThemeMode,
         palette: ThemePalette,
-    ) = AppearanceSettings(themeMode = themeMode, dynamicColor = false, palette = palette)
+    ) = AppearanceSettings(themeMode = themeMode, colorSource = ColorSource.Basic, palette = palette)
 
     private companion object {
         /** A wallpaper's colors, the same in every run: those of the Blue theme. */

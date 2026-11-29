@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.onFailure
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
+import dev.kyralabs.pingogram.core.domain.model.ColorSource
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
 import dev.kyralabs.pingogram.core.domain.repository.AppearanceRepository
 import kotlinx.coroutines.channels.Channel
@@ -82,7 +83,7 @@ class ColorThemeViewModel
             viewModelScope.launch {
                 val saved =
                     when (option) {
-                        ColorThemeOption.Wallpaper -> appearanceRepository.setDynamicColor(true)
+                        ColorThemeOption.Wallpaper -> appearanceRepository.setColorSource(ColorSource.PhoneWallpaper)
                         is ColorThemeOption.Palette -> appearanceRepository.setPalette(option.palette)
                     }
                 saved.onFailure { effectChannel.trySend(ColorThemeEffect.ShowError(it)) }
