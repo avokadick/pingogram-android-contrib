@@ -1,6 +1,9 @@
 package dev.kyralabs.pingogram.core.data.repository
 
+import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
+import dev.kyralabs.pingogram.core.domain.model.FoundMiniApp
+import dev.kyralabs.pingogram.core.domain.model.MainMiniApp
 import dev.kyralabs.pingogram.core.domain.model.MessageTopic
 import dev.kyralabs.pingogram.core.domain.model.MiniAppLaunch
 import dev.kyralabs.pingogram.core.domain.model.MiniAppMode
@@ -8,6 +11,7 @@ import dev.kyralabs.pingogram.core.domain.model.MiniAppOptions
 import dev.kyralabs.pingogram.core.domain.model.MiniAppTheme
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
 import dev.kyralabs.pingogram.core.domain.model.ReplyTarget
+import dev.kyralabs.pingogram.core.tdlib.TdError
 import dev.kyralabs.pingogram.core.tdlib.TdResult
 import dev.kyralabs.pingogram.core.testing.FakeTdlibClient
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,7 +28,7 @@ import org.junit.jupiter.api.Test
 
 /**
  * [TdlibMiniAppRepository] on a [FakeTdlibClient]: each entry point's request with the app's colors and the platform
- * `android`, closing a launch and the launches whose page sent its message.
+ * `android`, closing a launch, the launches whose page sent its message, and a link to a Mini App that does not exist.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TdlibMiniAppRepositoryTest {
@@ -91,6 +95,49 @@ class TdlibMiniAppRepositoryTest {
             assertEquals(Outcome.Success(Unit), data)
             val answer = client.sentOf<TdApi.SendWebAppData>().single()
             assertEquals(listOf(BOT, "Order", "{\"size\":2}"), listOf(answer.botUserId, answer.buttonText, answer.data))
+        }
+
+    @Test
+    fun `a bot's main Mini App opens in the mode the bot asks for`() =
+        runTest {
+            client.on(
+                TdApi.GetMainWebApp::class,
+                TdResult.Success(TdApi.MainWebApp(webAppUrl, TdApi.WebAppOpenModeFullScreen())),
+            )
+
+            val main = repository().mainApp(CHAT, BOT, OPTIONS, startParameter = "ref")
+
+            assertEquals(Outcome.Success(MainMiniApp(MiniAppUrl(URL, true), MiniAppMode.FullScreen)), main)
+            assertEquals("ref", client.sentOf<TdApi.GetMainWebApp>().single().startParameter)
+        }
+
+    @Test
+    fun `a link's Mini App is found, then opened with the write access the user allowed`() =
+        runTest {
+            val app = TdApi.WebApp("game", "Game", "Play it", null, null)
+            client.on(TdApi.SearchWebApp::class, TdResult.Success(TdApi.FoundWebApp(app, true, false)))
+            client.on(TdApi.GetWebAppLinkUrl::class, TdResult.Success(webAppUrl))
+            val repository = repository()
+
+            val found = repository.search(BOT, "game")
+            val url = repository.linkUrl(CHAT, BOT, "game", OPTIONS, startParameter = "level2", allowWriteAccess = true)
+
+            val expected = FoundMiniApp("game", "Game", "Play it", requestsWriteAccess = true, skipConfirmation = false)
+            assertEquals(Outcome.Success(expected), found)
+            assertEquals(Outcome.Success(MiniAppUrl(URL, true)), url)
+            val request = client.sentOf<TdApi.GetWebAppLinkUrl>().single()
+            assertEquals(listOf("game", "level2"), listOf(request.webAppShortName, request.startParameter))
+            assertEquals(true, request.allowWriteAccess)
+        }
+
+    @Test
+    fun `a link to a Mini App that does not exist finds none, other failures stay failures`() =
+        runTest {
+            client.on(TdApi.SearchWebApp::class, TdResult.Failure(TdError(404, "Not Found")))
+            assertEquals(Outcome.Success(null), repository().search(BOT, "gone"))
+
+            client.on(TdApi.SearchWebApp::class, TdResult.Failure(TdError(429, "Too Many Requests: retry after 5")))
+            assertEquals(Outcome.Failure(DomainError.FloodWait(5)), repository().search(BOT, "game"))
         }
 
     @Test

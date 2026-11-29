@@ -933,9 +933,11 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   `MiniAppRepository` (`TdlibMiniAppRepository`, `core:data`, no cache: each address is Telegram's for one open, with
   the user's data in its fragment, so `MiniAppUrl` is never logged) gives each entry point its address: `openWebApp`
   for inline keyboard and menu buttons (a launch TDLib keeps alive until `closeWebApp`, which every close calls;
-  `updateWebAppMessageSent` as `messageSent`), and `getWebAppUrl` for reply keyboard and inline results' buttons (with
-  `sendWebAppData` for a keyboard button's one answer). Each request carries `MiniAppOptions`: the colors of the app's
-  theme (`themeParameters`, RGB) and the mode, with the platform `android`.
+  `updateWebAppMessageSent` as `messageSent`), `getWebAppUrl` for reply keyboard and inline results' buttons (with
+  `sendWebAppData` for a keyboard button's one answer), `getMainWebApp` for a bot's main Mini App, and `searchWebApp`
+  (a 404 is none) then `getWebAppLinkUrl` for `t.me/bot/app` links. Each request carries `MiniAppOptions`: the colors
+  of the app's theme (`themeParameters`, RGB) and the mode, with the platform `android`. `core:testing` has
+  `FakeMiniAppRepository`.
 - **Inline bots** (FR-C5, "@gif cats"): `core:domain`'s `InlineBotRepository` (`TdlibInlineBotRepository`, `core:data`,
   no cache: TDLib keeps the users it resolved and recent answers) finds the bot a typed username names
   (`searchPublicChat`, then `getUser`'s `userTypeBot.is_inline`, `inline_query_placeholder`, `need_location`; a username

@@ -47,3 +47,22 @@ data class MiniAppLaunch(
     val launchId: Long,
     val url: MiniAppUrl,
 )
+
+/** A bot's main Mini App (td_api.tl `mainWebApp`): its [url] and the [mode] the bot asks for. */
+data class MainMiniApp(
+    val url: MiniAppUrl,
+    val mode: MiniAppMode,
+)
+
+/**
+ * The Mini App a `t.me/bot/app` link names (td_api.tl `foundWebApp`): its [shortName], [title] and [description];
+ * whether the bot asks to send the user messages ([requestsWriteAccess]); and whether it may open without asking
+ * ([skipConfirmation]).
+ */
+data class FoundMiniApp(
+    val shortName: String,
+    val title: String,
+    val description: String,
+    val requestsWriteAccess: Boolean,
+    val skipConfirmation: Boolean,
+)
