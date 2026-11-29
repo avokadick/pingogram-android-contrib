@@ -842,6 +842,16 @@ Material parts (`app/.../ui/PingogramNavigationBar.kt`):
 - App shortcuts (the launcher icon's long press): adaptive icons, a Material Symbol (edit, search, bookmark) at 30 dp
   on the 108 dp layer in the brand's light `onPrimaryContainer` on `primaryContainer`, with a monochrome layer for
   themed icons. Launchers draw them outside the app, so they cannot follow its theme.
+- Illustrations (`docs/adr/0046-illustrations.md`): the owner's 49 flat scenes in `art/illustrations/` (one SVG per
+  scene, its still frame; `motion-spec.json` for the motion; `README.txt` for the export rules) are the source. Their
+  code is generated into `core:ui` (`Illustrations.kt`, by `tools/illustrations/generate.py`), never edited by hand,
+  and drawn by `Illustration` in the draw phase. Colors come from seven slots, each a color role, so dynamic color,
+  dark, AMOLED and high contrast follow: `slot-primary` `primary` (the focal object, never a person),
+  `slot-primary-container` `primaryContainer` (the soft shape behind the scene), `slot-secondary-container`
+  `secondaryContainer`, `slot-tertiary-container` `tertiaryContainer`, `slot-surface-high` `surfaceContainerHigh`,
+  `slot-line` `onSurface` (the 2 dp line) and `slot-accent` `tertiary` (sparkles, dots). No text in the art: titles
+  stay in the app, translated. Mirrored in right-to-left layouts, except 16 (a clock) and 37 (a restore arrow), whose
+  time keeps its direction.
 - Avatars: circles, photos and placeholders alike, but for forums' rounded squares (§4, `AvatarShape.ofChat`);
   `MaterialShapes` only for states (the selection check, calls).
 - Images: inside bubbles they take the bubble's shape (§4); `extraLarge` in media viewer thumbnails.

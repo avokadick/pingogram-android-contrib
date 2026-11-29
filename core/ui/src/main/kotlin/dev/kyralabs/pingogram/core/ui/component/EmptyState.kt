@@ -41,6 +41,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import dev.kyralabs.pingogram.core.ui.R
+import dev.kyralabs.pingogram.core.ui.illustration.Illustration
+import dev.kyralabs.pingogram.core.ui.illustration.IllustrationScene
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.theme.spacing
@@ -75,6 +78,51 @@ fun EmptyState(
     iconColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     action: (@Composable () -> Unit)? = null,
 ) {
+    EmptyStateLayout(title, body, modifier, action) {
+        val turn = rememberTurn()
+        Box(modifier = Modifier.size(IllustrationSize), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .graphicsLayer { rotationZ = turn() }
+                    .background(containerColor, illustration.toShape()),
+            )
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(IllustrationIconSize),
+                tint = iconColor,
+            )
+        }
+    }
+}
+
+/**
+ * The empty state with an illustration (`docs/adr/0046-illustrations.md`): [scene] above the title, body and
+ * optional [action], laid out and scrolling as the form above. The scene enters, plays its loop twice and rests
+ * ([Illustration]).
+ */
+@Composable
+fun EmptyState(
+    scene: IllustrationScene,
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+) {
+    EmptyStateLayout(title, body, modifier, action) { Illustration(scene) }
+}
+
+/** The empty state's column, [image] above the title, body and action, centered, scrolling when it does not fit. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun EmptyStateLayout(
+    title: String,
+    body: String,
+    modifier: Modifier,
+    action: (@Composable () -> Unit)?,
+    image: @Composable () -> Unit,
+) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         // At least as tall as the viewport, so short content is centered and long content scrolls.
         val minHeight = if (constraints.hasBoundedHeight) maxHeight else Dp.Unspecified
@@ -91,21 +139,7 @@ fun EmptyState(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val turn = rememberTurn()
-            Box(modifier = Modifier.size(IllustrationSize), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .graphicsLayer { rotationZ = turn() }
-                        .background(containerColor, illustration.toShape()),
-                )
-                Icon(
-                    painter = painterResource(icon),
-                    contentDescription = null,
-                    modifier = Modifier.size(IllustrationIconSize),
-                    tint = iconColor,
-                )
-            }
+            image()
             Spacer(Modifier.height(MaterialTheme.spacing.extraLarge))
             Text(
                 text = title,
@@ -179,6 +213,24 @@ private fun EmptyStatePreview() {
             action = {
                 Button(onClick = {}, shapes = ButtonDefaults.shapes()) {
                     Text("Refresh", style = MaterialTheme.typography.labelLargeEmphasized)
+                }
+            },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@PingogramPreviews
+@Composable
+private fun EmptyStateIllustrationPreview() {
+    PingogramPreview {
+        EmptyState(
+            scene = Illustrations.s06,
+            title = "Something went wrong",
+            body = "Check your connection and try again.",
+            action = {
+                Button(onClick = {}, shapes = ButtonDefaults.shapes()) {
+                    Text("Try again", style = MaterialTheme.typography.labelLargeEmphasized)
                 }
             },
         )
