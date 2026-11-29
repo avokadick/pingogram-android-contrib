@@ -1,5 +1,9 @@
 package dev.kyralabs.pingogram.feature.miniapp.bridge
 
+import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback.Impact
+import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback.ImpactStyle
+import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback.Notification
+import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback.NotificationType
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -13,17 +17,18 @@ object MiniAppEventParser {
         eventType: String,
         eventData: String?,
     ): MiniAppEvent? {
-        val parser = PARSERS[eventType]
+        val parser = PARSERS[eventType] ?: refusal(eventType) ?: return null
         return try {
-            when {
-                parser != null -> parser(payload(eventData))
-                eventType in MiniAppRefusals ->
-                    MiniAppEvent.Unsupported(MiniAppRefusals.answer(eventType, payload(eventData)))
-                else -> null
-            }
+            parser(payload(eventData))
         } catch (_: JSONException) {
             null
         }
+    }
+
+    /** A request in [MiniAppRefusals], answered with its documented failure. */
+    private fun refusal(eventType: String): Parser? {
+        if (eventType !in MiniAppRefusals) return null
+        return { data -> MiniAppEvent.Unsupported(MiniAppRefusals.answer(eventType, data)) }
     }
 
     /** The payload as an object; `null` or nothing is an empty one. */
@@ -120,10 +125,8 @@ private const val LONG_HEX = 6
 
 private fun JSONObject.haptic(): HapticFeedback? =
     when (getString("type")) {
-        "impact" -> enumOrNull<HapticFeedback.ImpactStyle>(optString("impact_style"))?.let(HapticFeedback::Impact)
-        "notification" ->
-            enumOrNull<HapticFeedback.NotificationType>(optString("notification_type"))
-                ?.let(HapticFeedback::Notification)
+        "impact" -> enumOrNull<ImpactStyle>(optString("impact_style"))?.let(::Impact)
+        "notification" -> enumOrNull<NotificationType>(optString("notification_type"))?.let(::Notification)
         "selection_change" -> HapticFeedback.SelectionChange
         else -> null
     }

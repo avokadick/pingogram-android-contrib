@@ -50,14 +50,15 @@ class MiniAppEventParserTest {
             """{"title":"Delete?","message":"For good","buttons":[{"id":"d","type":"destructive","text":"Delete"},""" +
                 """{"id":"c","type":"cancel"}]}"""
 
-        val popup = MiniAppPopup(
-            "Delete?",
-            "For good",
-            listOf(
-                PopupButton("d", PopupButtonType.Destructive, "Delete"),
-                PopupButton("c", PopupButtonType.Cancel, null),
-            ),
-        )
+        val popup =
+            MiniAppPopup(
+                "Delete?",
+                "For good",
+                listOf(
+                    PopupButton("d", PopupButtonType.Destructive, "Delete"),
+                    PopupButton("c", PopupButtonType.Cancel, null),
+                ),
+            )
         assertEquals(MiniAppEvent.OpenPopup(popup), parse("web_app_open_popup", data))
     }
 
