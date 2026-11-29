@@ -44,6 +44,36 @@ class ComposerTextPanelTest {
     }
 
     @Test
+    fun `a custom emoji goes in as its emoji with an entity naming it, before formatting that moves along`() {
+        val text = ComposerText(formatted("Hi there", TextEntity(3, 5, TextEntityType.Bold)))
+        text.state.edit { selection = TextRange(3) }
+
+        text.insertCustomEmoji("🐱", customEmojiId = 5_000)
+
+        assertEquals(
+            formatted(
+                "Hi 🐱there",
+                TextEntity(3, 2, TextEntityType.CustomEmoji(5_000)),
+                TextEntity(5, 5, TextEntityType.Bold),
+            ),
+            text.content,
+        )
+        assertEquals(TextRange(5), text.state.selection)
+    }
+
+    @Test
+    fun `a custom emoji replaces the selection, and backspace deletes it with its entity`() {
+        val text = ComposerText(formatted("I like cats"))
+        text.state.edit { selection = TextRange(7, 11) }
+
+        text.insertCustomEmoji("🐱", customEmojiId = 7)
+        assertEquals(formatted("I like 🐱", TextEntity(7, 2, TextEntityType.CustomEmoji(7))), text.content)
+
+        text.deleteBackward()
+        assertEquals(formatted("I like "), text.content)
+    }
+
+    @Test
     fun `backspace deletes a whole emoji sequence before the cursor`() {
         val family = "👩‍👩‍👧"
         val text = ComposerText(formatted("Hi $family"))
