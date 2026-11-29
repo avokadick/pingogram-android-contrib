@@ -288,11 +288,8 @@ Platform, each an ADR for the owner first (owner decision 2026-11-28):
 - [ ] Mini Apps (bots' web apps): an ADR on TDLib's web app functions, a WebView with Telegram's bridge, what it must
   not allow (no payments, §1.2), third-party web content under `PRIVACY.md`, and Telegram's terms; a switch, off by
   default
-- [ ] F-Droid's build: the call engine and WebRTC built from source (`docs/adr/0030-calls-in-the-fdroid-build.md`).
-  F-Droid's inclusion policy checked first; a spike picks the engine (NTgCalls on a WebRTC tree compiled with the NDK
-  alone, or tgcalls as Telegram X builds it, keeping 1:1 video, voice chats, live streams, screen sharing and
-  conference calls) and ends in an ADR; then every APK, GitHub's included, is built from those sources, and the
-  F-Droid submission follows (owner, 2026-11-25)
+- [x] F-Droid's inclusion policy checked (`docs/adr/0030-calls-in-the-fdroid-build.md`): not pursued for now, as it
+  would make the Telegram API values public, and no engine spike (owner, 2026-11-29); revisited in January 2027
 
 Features (owner decision 2026-11-28):
 - [ ] One look for the theme and the wallpaper (an ADR first): the wallpaper's colors for the whole app as a choice
