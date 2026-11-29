@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.core.ui.theme
 
+import dev.kyralabs.pingogram.core.domain.repository.FillSeeds
 import dev.kyralabs.pingogram.core.ui.theme.mcu.QuantizerCelebi
 import dev.kyralabs.pingogram.core.ui.theme.mcu.Score
 
@@ -31,6 +32,13 @@ fun wallpaperSeed(pixels: IntArray): Int {
  */
 fun fillSeed(colors: List<Int>): Int =
     if (colors.isEmpty()) DEFAULT_SEED else Score.rank(colors.associateWith { 1 }, desired = 1, filter = false).first()
+
+/** [FillSeeds] for the data layer: [fillSeed] of a fill's 24-bit RGB colors, made opaque. */
+object WallpaperFillSeeds : FillSeeds {
+    override fun seedOf(colors: List<Int>): Int = fillSeed(colors.map { it or OPAQUE })
+}
+
+private const val OPAQUE = 0xFF shl 24
 
 /** Score's own fallback, Google Blue, for a wallpaper without a pixel. */
 private const val DEFAULT_SEED = 0xFF4285F4.toInt()

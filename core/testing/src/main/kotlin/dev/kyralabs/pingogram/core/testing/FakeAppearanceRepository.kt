@@ -26,7 +26,10 @@ class FakeAppearanceRepository(
 ) : AppearanceRepository {
     // The latest settings win, as in the settings file: several writes in a row never wait for a collector.
     private val saved = MutableSharedFlow<AppearanceSettings>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-    private var current = initial ?: AppearanceSettings()
+
+    /** The settings now, saved or not yet emitted. */
+    var current = initial ?: AppearanceSettings()
+        private set
 
     /** What the setters fail with; null saves. */
     var failure: DomainError? = null

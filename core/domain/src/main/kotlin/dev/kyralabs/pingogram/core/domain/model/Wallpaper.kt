@@ -74,9 +74,16 @@ data class ChatWallpaperOverride(
 data class AccountWallpapers(
     val light: Wallpaper? = null,
     val dark: Wallpaper? = null,
+    /** Whether TDLib has said which the light theme's is (none included), as it does for each theme at start. */
+    val isLightKnown: Boolean = false,
+    /** Whether TDLib has said which the dark theme's is. */
+    val isDarkKnown: Boolean = false,
 ) {
     /** The one for [dark] theme. */
     fun forTheme(dark: Boolean): Wallpaper? = if (dark) this.dark else light
+
+    /** Whether TDLib has said which [dark] theme's is: until then, none may only mean "not yet". */
+    fun isKnown(dark: Boolean): Boolean = if (dark) isDarkKnown else isLightKnown
 }
 
 /** A wallpaper to set: one already on Telegram ([Existing]) or a photo from this device ([NewPhoto]). */

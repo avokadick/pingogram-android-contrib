@@ -105,7 +105,7 @@ private fun WallpaperChoice.timeout(): Duration =
 private fun AccountWallpapers.with(
     dark: Boolean,
     wallpaper: Wallpaper?,
-) = if (dark) copy(dark = wallpaper) else copy(light = wallpaper)
+) = if (dark) copy(dark = wallpaper, isDarkKnown = true) else copy(light = wallpaper, isLightKnown = true)
 
 private fun reduceDefaults(
     state: AccountWallpapers,

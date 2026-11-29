@@ -43,6 +43,14 @@ class FakeWallpaperRepository(
 
     override val defaults: StateFlow<AccountWallpapers> = mutableDefaults.asStateFlow()
 
+    /** The account's wallpapers as TDLib announces them, both themes known; null leaves a theme's none. */
+    fun announce(
+        light: Wallpaper?,
+        dark: Wallpaper?,
+    ) {
+        mutableDefaults.value = AccountWallpapers(light, dark, isLightKnown = true, isDarkKnown = true)
+    }
+
     override fun chatWallpaper(chatId: Long): Flow<ChatWallpaperOverride?> =
         chats.map { it[chatId] }.distinctUntilChanged()
 
