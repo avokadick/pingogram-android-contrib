@@ -19,11 +19,8 @@ import dev.kyralabs.pingogram.push.UnifiedPushProtocol.EXTRA_MESSAGE
 import dev.kyralabs.pingogram.push.UnifiedPushProtocol.EXTRA_REASON
 import dev.kyralabs.pingogram.push.UnifiedPushProtocol.EXTRA_TOKEN
 import dev.kyralabs.pingogram.push.UnifiedPushProtocol.EXTRA_USE_DISTRIBUTOR
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -33,24 +30,19 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /** [UnifiedPushClient] against a recording [DistributorChannel], with broadcasts as the distributor sends them. */
-@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class UnifiedPushClientTest {
     private val repository = FakeUnifiedPushRepository()
     private val channel = RecordingChannel()
-    private val client = UnifiedPushClient(repository, channel)
-
-    private fun TestScope.events(): List<UnifiedPushEvent> =
-        mutableListOf<UnifiedPushEvent>().also { events ->
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { client.events.collect(events::add) }
-        }
+    private val keys = WebPushKeys(PlainCipher)
+    private val client = UnifiedPushClient(repository, channel, keys)
 
     private fun registered(
         slot: Int = 0,
         endpoint: String? = null,
     ): UnifiedPushRegistration {
         repository.distributor.value = NTFY
-        val registration = UnifiedPushRegistration("token-$slot", "secret-$slot", endpoint)
+        val registration = UnifiedPushRegistration(NTFY, "token-$slot", "public", "private", "secret", endpoint)
         repository.registrations.value += slot to registration
         return registration
     }
@@ -73,97 +65,165 @@ class UnifiedPushClientTest {
         }
 
     @Test
-    fun `registering keeps a new token and secret, identifies Pingogram, and reuses them after`() =
+    fun `settings that cannot be read make no token`() =
+        runTest {
+            repository.distributor.value = NTFY
+            repository.failure = DomainError.Unknown(code = 0, message = "unreadable")
+
+            assertTrue(client.register(0) is Outcome.Failure)
+
+            assertTrue(channel.sent.isEmpty())
+            assertTrue(repository.registrations.value.isEmpty())
+        }
+
+    @Test
+    fun `registering keeps the distributor, a token and a key, identifies Pingogram, and happens once per process`() =
         runTest {
             repository.distributor.value = NTFY
 
             assertEquals(Outcome.Success(Unit), client.register(1))
-            val registration = repository.registrations.value.getValue(1)
-            assertNull(registration.endpoint)
-            val extras = mapOf(EXTRA_TOKEN to registration.token, EXTRA_MESSAGE to "Pingogram, account 2")
-            assertEquals(
-                Sent(NTFY, ACTION_REGISTER, registration.token, identify = true, extras),
-                channel.sent.single(),
-            )
-
             client.register(1)
-            assertEquals(registration, repository.registrations.value.getValue(1))
-            assertEquals(registration.token, channel.sent.last().token)
+            client.register(1)
+
+            val registration = repository.registrations.value.getValue(1)
+            assertEquals(NTFY, registration.distributor)
+            assertEquals(87, registration.publicKey.length)
+            assertEquals(22, registration.authSecret.length)
+            val extras = mapOf(EXTRA_TOKEN to registration.token, EXTRA_MESSAGE to "Pingogram, account 2")
+            assertEquals(listOf(Sent(NTFY, ACTION_REGISTER, extras, identify = true)), channel.sent)
         }
 
     @Test
-    fun `a new endpoint is kept and acknowledged`() =
+    fun `the next process registers again under the same token`() =
+        runTest {
+            val registration = registered(slot = 0, endpoint = ENDPOINT)
+
+            UnifiedPushClient(repository, channel, keys).register(0)
+
+            assertEquals(registration, repository.registrations.value.getValue(0))
+            assertEquals(registration.token, channel.sent.single().extras[EXTRA_TOKEN])
+        }
+
+    @Test
+    fun `another distributor first unregisters the token the old one has`() =
+        runTest {
+            val old = registered(slot = 0, endpoint = ENDPOINT)
+            channel.distributors += SUNUP
+            repository.distributor.value = SUNUP
+
+            client.register(0)
+
+            assertEquals(
+                Sent(NTFY, ACTION_UNREGISTER, mapOf(EXTRA_TOKEN to old.token), identify = true),
+                channel.sent[0],
+            )
+            val new = repository.registrations.value.getValue(0)
+            assertEquals(SUNUP, new.distributor)
+            assertNotEquals(old.token, new.token)
+            assertEquals(
+                Sent(
+                    SUNUP,
+                    ACTION_REGISTER,
+                    mapOf(
+                        EXTRA_TOKEN to new.token,
+                        EXTRA_MESSAGE to "Pingogram, account 1",
+                    ),
+                    true,
+                ),
+                channel.sent[1],
+            )
+        }
+
+    @Test
+    fun `a new endpoint is kept, acknowledged and given back to send to Telegram`() =
         runTest {
             registered(slot = 2)
 
-            client.handle(broadcast(ACTION_NEW_ENDPOINT, "token-2", EXTRA_ENDPOINT to ENDPOINT, EXTRA_ID to "id-1"))
+            val event =
+                client.handle(
+                    broadcast(
+                        ACTION_NEW_ENDPOINT,
+                        "token-2",
+                        EXTRA_ENDPOINT to ENDPOINT,
+                        EXTRA_ID to "id-1",
+                    ),
+                )
 
+            val updated = repository.registrations.value.getValue(2)
+            assertEquals(ENDPOINT, updated.endpoint)
+            assertEquals(UnifiedPushEvent.Endpoint(2, updated), event)
             assertEquals(
-                ENDPOINT,
-                repository.registrations.value
-                    .getValue(2)
-                    .endpoint,
+                Sent(NTFY, ACTION_MESSAGE_ACK, mapOf(EXTRA_TOKEN to "token-2", EXTRA_ID to "id-1"), false),
+                channel.sent.single(),
             )
-            val ack = channel.sent.single()
-            assertEquals(ACTION_MESSAGE_ACK, ack.action)
-            assertEquals(mapOf(EXTRA_TOKEN to "token-2", EXTRA_ID to "id-1"), ack.extras)
-            assertEquals(false, ack.identify)
         }
 
     @Test
-    fun `a broadcast with a token Pingogram did not issue, or breaking the protocol, is ignored`() =
+    fun `a broadcast with a token Pingogram did not issue, or breaking the protocol, means nothing`() =
         runTest {
-            val events = events()
             val registration = registered()
 
-            client.handle(broadcast(ACTION_NEW_ENDPOINT, "forged", EXTRA_ENDPOINT to ENDPOINT))
-            client.handle(Intent(ACTION_MESSAGE).putExtra(EXTRA_TOKEN, "forged").putExtra(EXTRA_BYTES_MESSAGE, BYTES))
-            client.handle(broadcast(ACTION_MESSAGE, "token-0"))
-            client.handle(broadcast(ACTION_NEW_ENDPOINT, "token-0", EXTRA_ENDPOINT to "x".repeat(1001)))
+            val forged = client.handle(broadcast(ACTION_NEW_ENDPOINT, "forged", EXTRA_ENDPOINT to ENDPOINT))
+            val empty = client.handle(broadcast(ACTION_MESSAGE, "token-0"))
+            val oversized = client.handle(broadcast(ACTION_NEW_ENDPOINT, "token-0", EXTRA_ENDPOINT to "x".repeat(1001)))
 
+            assertNull(forged)
+            assertNull(empty)
+            assertNull(oversized)
             assertEquals(registration, repository.registrations.value.getValue(0))
             assertTrue(channel.sent.isEmpty())
-            assertTrue(events.isEmpty())
         }
 
     @Test
-    fun `a push wakes its account and is acknowledged`() =
+    fun `a push gives its account and its encrypted body, and is acknowledged`() =
         runTest {
-            val events = events()
             registered(slot = 1)
 
-            client.handle(broadcast(ACTION_MESSAGE, "token-1", EXTRA_ID to "id-7").putExtra(EXTRA_BYTES_MESSAGE, BYTES))
+            val event =
+                client.handle(
+                    broadcast(ACTION_MESSAGE, "token-1", EXTRA_ID to "id-7").putExtra(EXTRA_BYTES_MESSAGE, BYTES),
+                )
 
-            assertEquals(listOf(UnifiedPushEvent.Push(1)), events)
+            val push = event as UnifiedPushEvent.Push
+            assertEquals(1, push.slot)
+            assertArrayEquals(BYTES, push.body)
             assertEquals(mapOf(EXTRA_TOKEN to "token-1", EXTRA_ID to "id-7"), channel.sent.single().extras)
         }
 
     @Test
     fun `an ended registration moves to the distributor named, or is lost`() =
         runTest {
-            val events = events()
             registered(slot = 0)
             channel.distributors += SUNUP
 
-            client.handle(broadcast(ACTION_UNREGISTERED, "token-0", EXTRA_USE_DISTRIBUTOR to SUNUP))
-            assertEquals(SUNUP, repository.distributor.value)
-            val moved = repository.registrations.value.getValue(0)
-            assertNotEquals("token-0", moved.token)
-            val sent = channel.sent.last()
-            assertEquals(SUNUP to ACTION_REGISTER, sent.distributor to sent.action)
-            assertEquals(moved.token, sent.token)
+            val moved = client.handle(broadcast(ACTION_UNREGISTERED, "token-0", EXTRA_USE_DISTRIBUTOR to SUNUP))
+            val next = repository.registrations.value.getValue(0)
+            val lost = client.handle(broadcast(ACTION_UNREGISTERED, next.token))
 
-            client.handle(broadcast(ACTION_UNREGISTERED, moved.token))
+            assertNull(moved)
+            assertEquals(SUNUP, next.distributor)
+            assertNotEquals("token-0", next.token)
+            assertEquals(
+                Sent(
+                    SUNUP,
+                    ACTION_REGISTER,
+                    mapOf(
+                        EXTRA_TOKEN to next.token,
+                        EXTRA_MESSAGE to "Pingogram, account 1",
+                    ),
+                    true,
+                ),
+                channel.sent.last(),
+            )
+            assertEquals(UnifiedPushEvent.Lost(0, reason = null), lost)
             assertTrue(repository.registrations.value.isEmpty())
-            assertEquals(listOf(UnifiedPushEvent.Lost(0, reason = null)), events)
         }
 
     @Test
     fun `a refusal drops the token, an internal error is retried once, and an answer already given stands`() =
         runTest {
-            val events = events()
             registered(slot = 0, endpoint = ENDPOINT)
-            client.handle(broadcast(ACTION_REGISTRATION_FAILED, "token-0", EXTRA_REASON to "NETWORK"))
+            assertNull(client.handle(broadcast(ACTION_REGISTRATION_FAILED, "token-0", EXTRA_REASON to "NETWORK")))
             assertEquals(
                 ENDPOINT,
                 repository.registrations.value
@@ -172,32 +232,39 @@ class UnifiedPushClientTest {
             )
 
             registered(slot = 1)
-            client.handle(broadcast(ACTION_REGISTRATION_FAILED, "token-1", EXTRA_REASON to "INTERNAL_ERROR"))
+            assertNull(
+                client.handle(broadcast(ACTION_REGISTRATION_FAILED, "token-1", EXTRA_REASON to "INTERNAL_ERROR")),
+            )
             val retry = repository.registrations.value.getValue(1)
             assertNotEquals("token-1", retry.token)
-            client.handle(broadcast(ACTION_REGISTRATION_FAILED, retry.token, EXTRA_REASON to "INTERNAL_ERROR"))
+            val lost =
+                client.handle(
+                    broadcast(ACTION_REGISTRATION_FAILED, retry.token, EXTRA_REASON to "INTERNAL_ERROR"),
+                )
 
             assertNull(repository.registrations.value[1])
-            assertEquals(listOf(UnifiedPushEvent.Lost(1, "INTERNAL_ERROR")), events)
+            assertEquals(UnifiedPushEvent.Lost(1, "INTERNAL_ERROR"), lost)
         }
 
     @Test
-    fun `unregistering tells the distributor and forgets the token`() =
+    fun `unregistering tells its distributor and forgets the registration`() =
         runTest {
             registered(slot = 3)
 
             client.unregister(3)
 
-            assertEquals(Sent(NTFY, ACTION_UNREGISTER, "token-3", identify = true), channel.sent.single())
+            assertEquals(
+                Sent(NTFY, ACTION_UNREGISTER, mapOf(EXTRA_TOKEN to "token-3"), identify = true),
+                channel.sent.single(),
+            )
             assertNull(repository.registrations.value[3])
         }
 
     private data class Sent(
         val distributor: String,
         val action: String,
-        val token: String?,
+        val extras: Map<String, String>,
         val identify: Boolean,
-        val extras: Map<String, String> = mapOf(EXTRA_TOKEN to token.orEmpty()),
     )
 
     private class RecordingChannel : DistributorChannel {
@@ -212,8 +279,15 @@ class UnifiedPushClientTest {
             extras: Map<String, String>,
             identify: Boolean,
         ) {
-            sent += Sent(distributor, action, extras[EXTRA_TOKEN], identify, extras)
+            sent += Sent(distributor, action, extras, identify)
         }
+    }
+
+    /** No Keystore under Robolectric: the key is kept as it is. */
+    private object PlainCipher : PrivateKeyCipher {
+        override fun wrap(key: ByteArray): ByteArray = key
+
+        override fun unwrap(wrapped: ByteArray): ByteArray = wrapped
     }
 
     private companion object {

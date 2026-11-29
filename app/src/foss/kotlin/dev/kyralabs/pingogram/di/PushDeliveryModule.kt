@@ -10,6 +10,8 @@ import dev.kyralabs.pingogram.background.KeepConnectedController
 import dev.kyralabs.pingogram.core.domain.model.PushDelivery
 import dev.kyralabs.pingogram.push.AndroidDistributorChannel
 import dev.kyralabs.pingogram.push.DistributorChannel
+import dev.kyralabs.pingogram.push.KeystorePrivateKeyCipher
+import dev.kyralabs.pingogram.push.PrivateKeyCipher
 
 /**
  * How new messages reach the `foss` flavor in the background: TDLib's own connection, which "Keep connected"
@@ -24,6 +26,10 @@ interface PushDeliveryModule {
     /** How the UnifiedPush client reaches the distributor apps (`docs/adr/0043-unifiedpush-for-foss.md`). */
     @Binds
     fun distributorChannel(channel: AndroidDistributorChannel): DistributorChannel
+
+    /** Wraps each account's Web Push private key with a Keystore key. */
+    @Binds
+    fun privateKeyCipher(cipher: KeystorePrivateKeyCipher): PrivateKeyCipher
 
     companion object {
         @Provides

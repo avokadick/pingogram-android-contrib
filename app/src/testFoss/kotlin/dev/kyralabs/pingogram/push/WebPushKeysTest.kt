@@ -4,10 +4,17 @@ import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.math.BigInteger
+import java.security.KeyFactory
 import java.security.KeyPairGenerator
+import java.security.PrivateKey
+import java.security.PublicKey
+import java.security.interfaces.ECPrivateKey
 import java.security.interfaces.ECPublicKey
 import java.security.spec.ECGenParameterSpec
+import java.security.spec.ECPoint
+import java.security.spec.ECPublicKeySpec
 import java.util.Base64
+import javax.crypto.KeyAgreement
 
 /** How [WebPushKeys] encodes a P-256 public key for Telegram's `p256dh` (the Keystore itself needs a device). */
 class WebPushKeysTest {
@@ -44,6 +51,49 @@ class WebPushKeysTest {
         assertEquals(BigInteger.ONE, BigInteger(1, small))
         assertEquals(32, highBit.size)
         assertEquals(BigInteger.ONE.shiftLeft(255), BigInteger(1, highBit))
+    }
+
+    @Test
+    fun `a generated pair's private key comes back unwrapped and belongs to its public key`() {
+        val keys = WebPushKeys(XorCipher)
+        val pair = keys.generate()
+        val other =
+            KeyPairGenerator
+                .getInstance(
+                    "EC",
+                ).apply { initialize(ECGenParameterSpec("secp256r1")) }
+                .generateKeyPair()
+
+        val privateKey = keys.privateKey(pair.privateKey)
+        val point = WebPushKeys.decodeBase64Url(pair.publicKey)
+        val publicKey =
+            KeyFactory.getInstance("EC").generatePublic(
+                ECPublicKeySpec(
+                    ECPoint(BigInteger(1, point.copyOfRange(1, 33)), BigInteger(1, point.copyOfRange(33, 65))),
+                    (privateKey as ECPrivateKey).params,
+                ),
+            )
+
+        // ECDH agrees from both sides only if the unwrapped private key is the published public key's.
+        assertArrayEquals(agree(privateKey, other.public), agree(other.private, publicKey))
+    }
+
+    private fun agree(
+        privateKey: PrivateKey,
+        publicKey: PublicKey,
+    ): ByteArray =
+        KeyAgreement
+            .getInstance("ECDH")
+            .apply {
+                init(privateKey)
+                doPhase(publicKey, true)
+            }.generateSecret()
+
+    /** A stand-in for the Keystore: reversible, and not the identity, so an unwrapped key is really unwrapped. */
+    private object XorCipher : PrivateKeyCipher {
+        override fun wrap(key: ByteArray): ByteArray = key.map { (it.toInt() xor 0x5A).toByte() }.toByteArray()
+
+        override fun unwrap(wrapped: ByteArray): ByteArray = wrap(wrapped)
     }
 
     private companion object {

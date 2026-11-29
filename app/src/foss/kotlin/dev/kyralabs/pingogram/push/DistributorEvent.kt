@@ -32,10 +32,11 @@ internal sealed interface DistributorEvent {
         val id: String?,
     ) : DistributorEvent
 
-    /** A push arrived. Its bytes are not read: for Pingogram every push only means "connect" (ADR 0043). */
-    data class Message(
+    /** A push arrived: its encrypted [body]. */
+    class Message(
         override val token: String,
         val id: String?,
+        val body: ByteArray,
     ) : DistributorEvent
 
     /** The registration ended; the distributor may name another to register with instead. */
@@ -78,7 +79,7 @@ internal sealed interface DistributorEvent {
                     intent
                         .getByteArrayExtra(EXTRA_BYTES_MESSAGE)
                         ?.takeIf { it.size in 1..MAX_MESSAGE_BYTES }
-                        ?.let { Message(token, id) }
+                        ?.let { Message(token, id, it) }
                 }
 
                 ACTION_UNREGISTERED -> {

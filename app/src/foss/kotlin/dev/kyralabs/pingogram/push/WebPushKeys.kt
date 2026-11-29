@@ -1,73 +1,88 @@
 package dev.kyralabs.pingogram.push
 
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
+import dev.kyralabs.pingogram.core.domain.model.UnifiedPushRegistration
 import java.math.BigInteger
+import java.security.KeyFactory
 import java.security.KeyPairGenerator
-import java.security.KeyStore
+import java.security.PrivateKey
+import java.security.SecureRandom
 import java.security.interfaces.ECPublicKey
 import java.security.spec.ECGenParameterSpec
+import java.security.spec.PKCS8EncodedKeySpec
 import java.util.Base64
+import java.util.UUID
 import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
- * Each account slot's Web Push key (`docs/adr/0043-unifiedpush-for-foss.md`): a P-256 pair from Android's
- * `KeyPairGenerator` in the Android Keystore, whose public half Telegram gets as `p256dh`. The private half never
- * leaves the Keystore and is not used: Pingogram decrypts no push, each only wakes it.
+ * An account's Web Push key (`docs/adr/0043-unifiedpush-for-foss.md`): a P-256 pair from Android's `KeyPairGenerator`,
+ * whose public half Telegram gets as `p256dh` and whose private half decrypts each push ([WebPushDecryption]). The
+ * private half is stored wrapped by [cipher], a Keystore key.
  */
-@Singleton
 class WebPushKeys
     @Inject
-    internal constructor() {
-        private val keyStore: KeyStore by lazy { KeyStore.getInstance(KEYSTORE).apply { load(null) } }
+    internal constructor(
+        private val cipher: PrivateKeyCipher,
+    ) {
+        private val random = SecureRandom()
 
-        /** [slot]'s public key, uncompressed and base64url without padding, made on first use. */
-        @Synchronized
-        fun publicKey(slot: Int): String {
-            val alias = aliasOf(slot)
-            val key = keyStore.getCertificate(alias)?.publicKey ?: generate(alias)
-            return base64Url(uncompressed(key as ECPublicKey))
+        /** A new pair: the public key uncompressed, the private key wrapped, both base64url without padding. */
+        fun generate(): KeyPair {
+            val pair =
+                KeyPairGenerator
+                    .getInstance(
+                        ALGORITHM,
+                    ).apply { initialize(ECGenParameterSpec(CURVE)) }
+                    .generateKeyPair()
+            return KeyPair(
+                publicKey = base64Url(uncompressed(pair.public as ECPublicKey)),
+                privateKey = base64Url(cipher.wrap(pair.private.encoded)),
+            )
         }
 
-        /** Deletes [slot]'s key, when its registration ends; the next one gets a new key. */
-        @Synchronized
-        fun delete(slot: Int) {
-            keyStore.deleteEntry(aliasOf(slot))
+        /** A new registration with [distributor]: a random connection token, a new key pair and auth secret. */
+        fun newRegistration(distributor: String): UnifiedPushRegistration {
+            val pair = generate()
+            return UnifiedPushRegistration(
+                distributor = distributor,
+                token = UUID.randomUUID().toString(),
+                publicKey = pair.publicKey,
+                privateKey = pair.privateKey,
+                authSecret = base64Url(ByteArray(AUTH_SECRET_BYTES).also(random::nextBytes)),
+            )
         }
 
-        private fun generate(alias: String) =
-            KeyPairGenerator
-                .getInstance(KeyProperties.KEY_ALGORITHM_EC, KEYSTORE)
-                .apply {
-                    initialize(
-                        KeyGenParameterSpec
-                            .Builder(alias, KeyProperties.PURPOSE_SIGN)
-                            .setAlgorithmParameterSpec(ECGenParameterSpec(CURVE))
-                            .setDigests(KeyProperties.DIGEST_SHA256)
-                            .build(),
-                    )
-                }.generateKeyPair()
-                .public
+        /** The private key [wrapped] by [generate], ready for ECDH. */
+        fun privateKey(wrapped: String): PrivateKey =
+            KeyFactory
+                .getInstance(
+                    ALGORITHM,
+                ).generatePrivate(PKCS8EncodedKeySpec(cipher.unwrap(decodeBase64Url(wrapped))))
+
+        /** A key pair as a registration keeps it. */
+        data class KeyPair(
+            val publicKey: String,
+            val privateKey: String,
+        )
 
         internal companion object {
-            private const val KEYSTORE = "AndroidKeyStore"
+            private const val ALGORITHM = "EC"
+            private const val AUTH_SECRET_BYTES = 16
             private const val CURVE = "secp256r1"
             private const val COORDINATE_BYTES = 32
             private const val UNCOMPRESSED: Byte = 0x04
 
-            private fun aliasOf(slot: Int) = "unified_push_web_push_$slot"
-
             /** The SEC 1 uncompressed point: 0x04, then x and y, 32 bytes each (65 bytes). */
             fun uncompressed(key: ECPublicKey): ByteArray =
                 byteArrayOf(UNCOMPRESSED) + coordinate(key.w.affineX) + coordinate(key.w.affineY)
-
-            fun base64Url(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
 
             /** The coordinate as exactly 32 unsigned bytes: `toByteArray` adds a sign byte or drops leading zeros. */
             fun coordinate(value: BigInteger): ByteArray =
                 value.toByteArray().takeLast(COORDINATE_BYTES).toByteArray().let {
                     ByteArray(COORDINATE_BYTES - it.size) + it
                 }
+
+            fun base64Url(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+
+            fun decodeBase64Url(text: String): ByteArray = Base64.getUrlDecoder().decode(text)
         }
     }

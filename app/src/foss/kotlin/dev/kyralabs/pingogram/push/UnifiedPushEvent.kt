@@ -1,12 +1,21 @@
 package dev.kyralabs.pingogram.push
 
-/** What the distributor's broadcasts mean for an account slot ([UnifiedPushClient.events]). */
+import dev.kyralabs.pingogram.core.domain.model.UnifiedPushRegistration
+
+/** What a distributor's broadcast means for an account slot ([UnifiedPushClient.handle]). */
 sealed interface UnifiedPushEvent {
     val slot: Int
 
-    /** A push arrived for the account: it should connect and fetch what is new (ADR 0043). */
-    data class Push(
+    /** The distributor gave the account its [registration]'s endpoint: Telegram should get it with the key. */
+    data class Endpoint(
         override val slot: Int,
+        val registration: UnifiedPushRegistration,
+    ) : UnifiedPushEvent
+
+    /** A push arrived for the account: its encrypted [body], as Telegram sent it (ADR 0043). */
+    class Push(
+        override val slot: Int,
+        val body: ByteArray,
     ) : UnifiedPushEvent
 
     /**
