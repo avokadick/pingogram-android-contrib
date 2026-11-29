@@ -74,8 +74,9 @@ import kotlinx.coroutines.launch
  *   at once; fetched once ([MessageRepository.message]) when it is not loaded. A keyboard of [ReplyMarkup.ShowKeyboard]
  *   shows; [ReplyMarkup.RemoveKeyboard] and none show nothing. TDLib names one per chat, not per topic: in a forum
  *   topic's or a thread's conversation ([topic]) it shows only when its message is in that topic or thread, so what
- *   its buttons send and reply to stays there ([messages] and [attachments] send to the conversation's topic). Whether the keyboard is on screen is the composer's (its
- *   one-time and persistent rules, the toggle), not this class's.
+ *   its buttons send and reply to stays there ([messages] and [attachments] send to the conversation's topic).
+ *   Whether the keyboard is on screen is the composer's (its one-time and persistent rules, the toggle), not this
+ *   class's.
  * - **Force reply** ([ReplyMarkup.ForceReply], or a keyboard that asks for one): once the user can write ([writable]),
  *   the composer replies to the message and takes the focus, once per message (kept in [savedState]), not again after
  *   the user cancelled the reply, nor while they reply to or edit another; its
