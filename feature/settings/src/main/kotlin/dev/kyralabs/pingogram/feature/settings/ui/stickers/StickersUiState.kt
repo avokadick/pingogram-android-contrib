@@ -140,6 +140,11 @@ sealed interface StickersEvent {
         val loop: Boolean,
     ) : StickersEvent
 
+    /** "Open emoji packs from messages" turned on or off. */
+    data class SetOpensEmojiPacks(
+        val opens: Boolean,
+    ) : StickersEvent
+
     /** Search Telegram's sets again after the search failed. */
     data object RetrySearch : StickersEvent
 

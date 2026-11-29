@@ -643,8 +643,7 @@ private fun BubbleText(
 ) {
     val onSpoilerClick =
         remember(bubble.id, onEvent) { LinkInteractionListener { onEvent(ChatEvent.RevealSpoilers(bubble.id)) } }
-    val formatted =
-        resources.texts.get(bubble, style.text, onSpoilerClick, resources.onLinkClick, resources.onMentionClick)
+    val formatted = resources.textOf(bubble, style.text, onSpoilerClick)
     val text = shownText(bubble, formatted)
     val customEmoji = LocalCustomEmoji.current?.takeIf { text.hasCustomEmoji() }
     val hasBlocks = text.hasTextBlocks()

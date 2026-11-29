@@ -235,6 +235,7 @@ class ChatItemsTest : ChatViewModelHarness() {
                 ),
                 viewModel.items.filterIsInstance<ChatItem.DateSeparator>().map { it.date },
             )
+            assertUniqueKeys(viewModel.items)
         }
 
     @Test
@@ -302,7 +303,7 @@ class ChatItemsTest : ChatViewModelHarness() {
             chats.setChats(chat(unreadCount = 0, lastReadInboxMessageId = 3))
             messages.setHistory(PRIVATE_CHAT, history(message(1), message(2), message(3)))
 
-            val viewModel = viewModel(handle = SavedStateHandle(mapOf(ChatViewModel.KEY_UNREAD_AFTER to 1L)))
+            val viewModel = viewModel(handle = SavedStateHandle(mapOf(ChatWindow.KEY_UNREAD_AFTER to 1L)))
 
             assertEquals(listOf("m3", "m2", "unread", "m1", "date:2026-10-18"), viewModel.outline())
         }

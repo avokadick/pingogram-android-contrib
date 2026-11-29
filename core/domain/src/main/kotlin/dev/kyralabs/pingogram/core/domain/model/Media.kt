@@ -72,6 +72,8 @@ data class Sticker(
     val format: StickerFormat,
     val thumbnail: Thumbnail?,
     val file: FileRef,
+    /** The custom emoji it is (`stickerFullTypeCustomEmoji`), which a text's entity names; 0 for other stickers. */
+    val customEmojiId: Long = 0,
 )
 
 enum class StickerFormat {

@@ -77,6 +77,7 @@ internal fun TdApi.Sticker.toSticker(): Sticker? {
         format = stickerFormat,
         thumbnail = thumbnail?.toThumbnail(),
         file = sticker.toFileRef(),
+        customEmojiId = (fullType as? TdApi.StickerFullTypeCustomEmoji)?.customEmojiId ?: 0,
     )
 }
 

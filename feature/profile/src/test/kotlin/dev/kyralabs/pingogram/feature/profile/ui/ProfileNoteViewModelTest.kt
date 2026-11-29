@@ -124,7 +124,7 @@ class ProfileNoteViewModelTest {
                 blockListRepository = TdlibBlockListRepository(client),
                 messageActionRepository = TdlibMessageActionRepository(client),
                 sharedMediaRepository = TdlibSharedMediaRepository(client),
-                searchRepository = TdlibSearchRepository(client, chats),
+                searchRepository = TdlibSearchRepository(client, chats, users),
                 idVisibility = FakeIdVisibilityRepository(),
                 clock = clock,
                 timePatterns = patterns,

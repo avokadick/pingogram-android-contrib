@@ -288,20 +288,21 @@ Platform, each an ADR for the owner first (owner decision 2026-11-28):
 - [ ] Mini Apps (bots' web apps): an ADR on TDLib's web app functions, a WebView with Telegram's bridge, what it must
   not allow (no payments, §1.2), third-party web content under `PRIVACY.md`, and Telegram's terms; a switch, off by
   default
-- [ ] F-Droid's build: the call engine and WebRTC built from source (`docs/adr/0030-calls-in-the-fdroid-build.md`).
-  F-Droid's inclusion policy checked first; a spike picks the engine (NTgCalls on a WebRTC tree compiled with the NDK
-  alone, or tgcalls as Telegram X builds it, keeping 1:1 video, voice chats, live streams, screen sharing and
-  conference calls) and ends in an ADR; then every APK, GitHub's included, is built from those sources, and the
-  F-Droid submission follows (owner, 2026-11-25)
+- [x] F-Droid's inclusion policy checked (`docs/adr/0030-calls-in-the-fdroid-build.md`): not pursued for now, as it
+  would make the Telegram API values public, and no engine spike (owner, 2026-11-29); revisited in January 2027
 
 Features (owner decisions 2026-11-28 and 2026-11-29), in this order:
-- [ ] Bot reply keyboards (`REQUIREMENTS.md` FR-C11): already shipped; their requirement written down, and the
-  keyboard in forum topics and threads when its message is there
-- [ ] One look for the theme and the wallpaper (`docs/adr/0045-theme-and-wallpaper-as-one-look.md`, for the owner
-  first): "Chat wallpaper colors" beside the phone's wallpaper colors and the basic colors, from the active account's
-  wallpaper for light and dark, in ADR 0041's scheme; built after the ADR is accepted
+- [x] Bot reply keyboards (`REQUIREMENTS.md` FR-C11): already shipped; their requirement written down, and the
+  keyboard in forum topics and threads when its message is there (#1087)
+- [ ] One look for the theme and the wallpaper (`docs/adr/0045-theme-and-wallpaper-as-one-look.md`, accepted by the
+  owner 2026-11-29): "Chat wallpaper colors" beside the phone's wallpaper colors and the basic colors, from the active
+  account's wallpaper for light and dark, in ADR 0041's scheme; built in three steps (domain and data, the theme root,
+  the Theme page)
 - [ ] Emoji packs: Settings → "Stickers and emoji" → "Emoji packs" (the sets' management is already there), a pack's
   sheet from a tapped custom emoji, then the user's custom emoji in the emoji panel for Telegram Premium subscribers
+- [ ] Illustrations (ADR 0046): the 49 scenes of `art/illustrations/` in the empty states,
+  Welcome, three sign-in steps and the feature pages' explainers, drawn by one renderer in `core:ui`, in small pull
+  requests (renderer first, then Set 1, Set 2, sign-in, explainers, the old empty state removed)
 
 From the second review of 2026-11-26, what is not fixed before v2.6.0 (owner decision 2026-11-26):
 

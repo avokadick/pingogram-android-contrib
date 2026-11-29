@@ -413,8 +413,10 @@ sealed interface ChatItem {
         /** Where a forwarded message comes from, which tapping "Forwarded from …" opens; null if not forwarded. */
         val forwardSource: ForwardSource? = null,
         val isMuted: Boolean = false,
+        /** Its unit's key ([ItemUnit.key]), unique in the list; null for the message's id, or its album's. */
+        val itemKey: Any? = null,
     ) : ChatItem {
-        override val key: Any = album?.let { albumKey(it.id) } ?: id
+        override val key: Any = itemKey ?: album?.let { albumKey(it.id) } ?: id
 
         /** The message whose reactions the bubble shows, and which its reaction chips change: an album's newest. */
         val reactionsMessageId: Long get() = album?.messageIds?.lastOrNull() ?: id
@@ -469,8 +471,10 @@ sealed interface ChatItem {
     data class DateSeparator(
         val epochDay: Long,
         override val date: UiText,
+        /** The key of the item it heads where its day comes again, out of order ([ChatItemMapper]); null otherwise. */
+        val heads: Any? = null,
     ) : ChatItem {
-        override val key: Any = "date:$epochDay"
+        override val key: Any = heads?.let { "${dateKey(epochDay)}:$it" } ?: dateKey(epochDay)
     }
 
     /**

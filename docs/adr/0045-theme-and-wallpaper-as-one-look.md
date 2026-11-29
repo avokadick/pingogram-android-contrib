@@ -1,6 +1,6 @@
 # 0045. Theme and wallpaper as one look
 
-- Status: proposed (owner decisions 2026-11-29, `REQUIREMENTS.md` FR-X28)
+- Status: accepted (owner, 2026-11-29)
 - Builds on `docs/adr/0016-color-themes.md` (the color themes) and `docs/adr/0041-chat-colors-from-the-wallpaper.md`
   (a conversation's colors from its wallpaper).
 

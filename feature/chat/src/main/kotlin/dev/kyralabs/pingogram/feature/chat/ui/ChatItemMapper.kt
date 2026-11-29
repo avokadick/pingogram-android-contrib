@@ -102,6 +102,12 @@ internal const val GROUP_GAP_SECONDS = 5 * 60L
  * album, so it stays one item as older pages bring in more of it ([itemUnits]); for grouping, dates and the divider
  * the album counts as one message from its oldest to its newest item.
  *
+ * Every key is unique by construction, as the list requires, though history goes by message id and dates need not
+ * follow it (imported history keeps its own dates; a failed or offline-sent message keeps its old one): a day's
+ * separator wherever the day changes, keyed by the day the first time and with the item it heads after that; an album
+ * id that comes again in another run (a reposted album keeps its id, or another message cuts one in two) stays two
+ * bubbles, the first keyed by the album and the next by the album and its newest message.
+ *
  * A message is mapped again only when something it shows changed (`docs/PERFORMANCE.md` §4): the previous item is
  * reused when its inputs ([ItemInputs]) are equal, compared mostly by identity, as the repositories keep unchanged
  * objects. User statuses change many times a minute, and each change emits the whole history again.
@@ -125,6 +131,7 @@ internal class ChatItemMapper {
         val firstUnreadId = sources.firstUnreadId()?.let { id -> units.firstOrNull { it.contains(id) }?.oldest?.id }
         val mapped = HashMap<Any, MappedItem>(units.size * 2)
         val items = ArrayList<ChatItem>(units.size + units.size / 2)
+        val separatedDays = HashSet<Long>()
         for (index in units.indices) {
             val unit = units[index]
             val day = days[index]
@@ -145,7 +152,9 @@ internal class ChatItemMapper {
                 val count = (0..index).sumOf { units[it].messages.size }
                 items += ChatItem.UnreadDivider(date, count, isChannel = sources.chat.isChannel)
             }
-            if (older == null || days[index + 1] != day) items += ChatItem.DateSeparator(day.toEpochDay(), date)
+            if (older == null || days[index + 1] != day) {
+                items += dateSeparator(day.toEpochDay(), date, unit, separatedDays)
+            }
         }
         previous = mapped
         return items.toImmutableList()
@@ -158,16 +167,33 @@ internal class ChatItemMapper {
 }
 
 /**
+ * The separator of [epochDay] above [unit]: keyed by the day the first time in an emission ([separated] holds those
+ * seen), which keeps it as older pages load; by the day and [unit] when the day comes again, out of order.
+ */
+private fun dateSeparator(
+    epochDay: Long,
+    date: UiText,
+    unit: ItemUnit,
+    separated: MutableSet<Long>,
+): ChatItem.DateSeparator {
+    val isFirst = separated.add(epochDay)
+    return ChatItem.DateSeparator(epochDay, date, heads = if (isFirst) null else unit.key)
+}
+
+/** The list key of the first separator of [epochDay] ([ChatItem.DateSeparator.key]). */
+internal fun dateKey(epochDay: Long): String = "date:$epochDay"
+
+/**
  * The messages of one item, newest first: one message, or the loaded photos and videos of an album. [key] is the
- * message's id, or the album's for an album, also while only one of its items is loaded.
+ * list's key of its item ([itemUnits] makes it unique).
  */
 internal class ItemUnit(
     val messages: List<Message>,
+    val key: Any,
 ) {
     val newest: Message get() = messages.first()
     val oldest: Message get() = messages.last()
     val isAlbum: Boolean get() = newest.isAlbumItem
-    val key: Any = if (isAlbum) albumKey(newest.mediaAlbumId) else newest.id
 
     fun contains(messageId: Long): Boolean = messages.any { it.id == messageId }
 }
@@ -177,19 +203,28 @@ internal fun albumKey(mediaAlbumId: Long): String = "album:$mediaAlbumId"
 
 /**
  * [messages] (newest first) in items: consecutive photos and videos of one album together, every other message on
- * its own. Telegram also groups documents and songs in albums; those stay separate bubbles.
+ * its own. Telegram also groups documents and songs in albums; those stay separate bubbles. A message is keyed by its
+ * id and an album by the album ([albumKey]), so it stays one item as more of it loads; an album id that comes again in
+ * another run keys that run by the album and its newest message.
  */
 internal fun itemUnits(messages: List<Message>): List<ItemUnit> {
     val units = ArrayList<ItemUnit>(messages.size)
+    val albums = HashSet<Long>()
     var album = ArrayList<Message>()
+
+    fun closeAlbum() {
+        val albumId = album.first().mediaAlbumId
+        val key = albumKey(albumId)
+        units += ItemUnit(album, if (albums.add(albumId)) key else "$key:${album.first().id}")
+        album = ArrayList()
+    }
     for (message in messages) {
         if (album.isNotEmpty() && (!message.isAlbumItem || message.mediaAlbumId != album.first().mediaAlbumId)) {
-            units += ItemUnit(album)
-            album = ArrayList()
+            closeAlbum()
         }
-        if (message.isAlbumItem) album += message else units += ItemUnit(listOf(message))
+        if (message.isAlbumItem) album += message else units += ItemUnit(listOf(message), message.id)
     }
-    if (album.isNotEmpty()) units += ItemUnit(album)
+    if (album.isNotEmpty()) closeAlbum()
     return units
 }
 

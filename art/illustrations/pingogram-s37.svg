@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s37 "Backup and restore". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="anim-arrow" data-pivot="60,62">
+  <path id="anim-arrow/band" class="slot-secondary-container" data-paint="fill" d="M15.8,49.3A46,46 0 1 1 18,80.7A4,4 0 0 1 25.3,77.5A38,38 0 1 0 23.5,51.5Z"/>
+  <path id="anim-arrow/head" class="slot-secondary-container" data-paint="fill" d="M28.3,52.9L11,47.9L15.8,63.6Z"/>
+  <path id="anim-arrow/line" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M24.8,33.1A46,46 0 0 1 104.2,40.1"/>
+</g>
+<g id="anim-card" data-pivot="60,82">
+  <path id="anim-card/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M48,44H72A10,10 0 0 1 82,54V70A10,10 0 0 1 72,80H48A10,10 0 0 1 38,70V54A10,10 0 0 1 48,44Z"/>
+  <path id="anim-card/line-1" class="slot-primary-container" data-paint="fill" d="M49,53H71A3,3 0 0 1 74,56V56A3,3 0 0 1 71,59H49A3,3 0 0 1 46,56V56A3,3 0 0 1 49,53Z"/>
+  <path id="anim-card/line-2" class="slot-primary-container" data-paint="fill" d="M49,65H61A3,3 0 0 1 64,68V68A3,3 0 0 1 61,71H49A3,3 0 0 1 46,68V68A3,3 0 0 1 49,65Z"/>
+</g>
+<g id="anim-lock" data-pivot="90,98">
+  <path id="anim-lock/shackle" class="slot-tertiary-container" data-paint="fill" d="M81,82V73A9,9 0 0 1 99,73V82H94.5V73A4.5,4.5 0 0 0 85.5,73V82Z"/>
+  <path id="anim-lock/body" class="slot-tertiary-container" data-paint="fill" d="M84,80H96A7,7 0 0 1 103,87V95A7,7 0 0 1 96,102H84A7,7 0 0 1 77,95V87A7,7 0 0 1 84,80Z"/>
+  <path id="anim-lock/line" class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M93.7,77.5L98.5,77.5A7,7 0 0 1 105.5,84.5L105.5,92.5A7,7 0 0 1 98.5,99.5L86.5,99.5A7,7 0 0 1 79.5,92.5L79.5,84.5A7,7 0 0 1 86.5,77.5L87.7,77.5"/>
+  <path id="anim-lock/keyhole" class="slot-line" data-paint="fill" d="M87.8,91A2.2,2.2 0 1 1 92.2,91A2.2,2.2 0 1 1 87.8,91Z"/>
+</g>
+</svg>

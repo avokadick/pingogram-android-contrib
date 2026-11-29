@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s39 "Clean links". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-surface-high">
+  <path class="slot-surface-high" data-paint="fill" d="M22,96H70A4,4 0 0 1 74,100V100A4,4 0 0 1 70,104H22A4,4 0 0 1 18,100V100A4,4 0 0 1 22,96Z"/>
+</g>
+<g id="anim-link" data-pivot="58,60">
+  <path id="anim-link/ring-1" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M28,38H50A14,14 0 0 1 64,52V52A14,14 0 0 1 50,66H28A14,14 0 0 1 14,52V52A14,14 0 0 1 28,38ZM28,45A7,7 0 0 0 21,52V52A7,7 0 0 0 28,59H50A7,7 0 0 0 57,52V52A7,7 0 0 0 50,45Z"/>
+  <path id="anim-link/ring-2" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M58,54H80A14,14 0 0 1 94,68V68A14,14 0 0 1 80,82H58A14,14 0 0 1 44,68V68A14,14 0 0 1 58,54ZM58,61A7,7 0 0 0 51,68V68A7,7 0 0 0 58,75H80A7,7 0 0 0 87,68V68A7,7 0 0 0 80,61Z"/>
+</g>
+<g id="anim-tail" data-pivot="102,84">
+  <path id="anim-tail/dot-1" class="slot-line" data-paint="fill" d="M96.8,80A2.2,2.2 0 1 1 101.2,80A2.2,2.2 0 1 1 96.8,80Z"/>
+  <path id="anim-tail/dot-2" class="slot-line" data-paint="fill" d="M101.8,88A2.2,2.2 0 1 1 106.2,88A2.2,2.2 0 1 1 101.8,88Z"/>
+  <path id="anim-tail/dot-3" class="slot-line" data-paint="fill" d="M105.8,96A2.2,2.2 0 1 1 110.2,96A2.2,2.2 0 1 1 105.8,96Z"/>
+</g>
+<g id="anim-spark" data-pivot="92,22">
+  <path id="anim-spark/sparkle" class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M92,17L92.8,17.9L93.1,19.4L93.2,20.2L93.5,20.5L93.8,20.8L94.6,20.9L96.1,21.2L97,22L96.1,22.8L94.6,23.1L93.8,23.2L93.5,23.5L93.2,23.8L93.1,24.6L92.8,26.1L92,27L91.2,26.1L90.9,24.6L90.8,23.8L90.5,23.5L90.2,23.2L89.4,23.1L87.9,22.8L87,22L87.9,21.2L89.4,20.9L90.2,20.8L90.5,20.5L90.8,20.2L90.9,19.4L91.2,17.9Z"/>
+</g>
+</svg>

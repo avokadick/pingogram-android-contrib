@@ -62,6 +62,10 @@ import dev.kyralabs.pingogram.feature.chat.ui.composer.SendKeysViewModel
 import dev.kyralabs.pingogram.feature.chat.ui.composer.rememberComposerFocusState
 import dev.kyralabs.pingogram.feature.chat.ui.content.LocalVideoNoteSurface
 import dev.kyralabs.pingogram.feature.chat.ui.dates.addToCalendar
+import dev.kyralabs.pingogram.feature.chat.ui.emoji.EmojiPackEffects
+import dev.kyralabs.pingogram.feature.chat.ui.emoji.EmojiPackViewModel
+import dev.kyralabs.pingogram.feature.chat.ui.emoji.LocalEmojiPackOpener
+import dev.kyralabs.pingogram.feature.chat.ui.emoji.rememberEmojiPackOpener
 import dev.kyralabs.pingogram.feature.chat.ui.forward.ForwardBottomSheet
 import dev.kyralabs.pingogram.feature.chat.ui.interactions.MessageInteractionsHost
 import dev.kyralabs.pingogram.feature.chat.ui.interactions.MessageInteractionsRequest
@@ -231,6 +235,7 @@ internal fun ConversationRoute(
         },
     listenViewModel: ListenViewModel =
         hiltViewModel<ListenViewModel, ListenViewModel.Factory>(key = "listen-$chatId") { it.create(chatId) },
+    emojiPackViewModel: EmojiPackViewModel = hiltViewModel(key = "emoji-pack-$chatId"),
 ) {
     val conversation by viewModel.uiState.collectAsStateWithLifecycle()
     // The chat's name on this phone (REQUIREMENTS.md FR-X20) titles its own conversation; a topic or thread keeps its
@@ -339,6 +344,9 @@ internal fun ConversationRoute(
     ListenEffects(listenViewModel, snackbarHostState)
     val listenBar = rememberListenSlot(listenViewModel)
     val listenToUnread = rememberListenToUnread(listenViewModel)
+    // A tapped custom emoji opens its pack while Settings allows it (REQUIREMENTS.md FR-X29).
+    EmojiPackEffects(emojiPackViewModel, snackbarHostState)
+    val emojiPackOpener = rememberEmojiPackOpener(emojiPackViewModel)
     // A forum topic's own actions (rename, close, pin, delete), from a view model of their own.
     val topicActions =
         (topic as? MessageTopic.Forum)?.let { forum ->
@@ -373,6 +381,7 @@ internal fun ConversationRoute(
         LocalKeywordMatchBar provides keywordMatch,
         LocalListenBar provides listenBar,
         LocalListenToUnread provides listenToUnread,
+        LocalEmojiPackOpener provides emojiPackOpener,
         LocalCustomEmoji provides customEmoji,
         LocalSendKeys provides sendKeys,
         LocalSendsSilently provides sendsSilently,

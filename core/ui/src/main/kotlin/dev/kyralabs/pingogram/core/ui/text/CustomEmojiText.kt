@@ -22,6 +22,7 @@ import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkInteractionListener
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -58,14 +59,18 @@ fun AnnotatedString.hasCustomEmoji(): Boolean = hasStringAnnotations(CUSTOM_EMOJ
 
 /**
  * This text without formatting, its custom emoji marked for [customEmoji]: for a text that shows nothing else, as
- * the large emoji of an emoji-only message.
+ * the large emoji of an emoji-only message. With [onCustomEmojiClick], each custom emoji is a link to its pack too
+ * ([customEmojiIdOf]).
  */
-fun FormattedText.customEmojiText(): AnnotatedString =
+fun FormattedText.customEmojiText(onCustomEmojiClick: LinkInteractionListener? = null): AnnotatedString =
     AnnotatedString.Builder(text).run {
         for (entity in entities) {
             val start = entity.offset.coerceIn(0, text.length)
             val end = (entity.offset + entity.length).coerceIn(start, text.length)
-            if (end > start) addCustomEmoji(entity.type, start, end)
+            if (end > start) {
+                addCustomEmoji(entity.type, start, end)
+                addCustomEmojiLink(entity.type, start, end, onCustomEmojiClick)
+            }
         }
         toAnnotatedString()
     }

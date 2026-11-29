@@ -5,6 +5,7 @@ import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.MessageContent
 import dev.kyralabs.pingogram.core.domain.model.MessageSchedule
+import dev.kyralabs.pingogram.core.domain.model.Photo
 import dev.kyralabs.pingogram.core.domain.model.ScheduledMessage
 import dev.kyralabs.pingogram.core.domain.model.SendingState
 import dev.kyralabs.pingogram.core.ui.text.UiText
@@ -29,8 +30,10 @@ import dev.kyralabs.pingogram.feature.chat.ui.FakeUserRepository
 import dev.kyralabs.pingogram.feature.chat.ui.FakeWallClock
 import dev.kyralabs.pingogram.feature.chat.ui.GroupPosition
 import dev.kyralabs.pingogram.feature.chat.ui.OutgoingStatus
+import dev.kyralabs.pingogram.feature.chat.ui.assertUniqueKeys
 import dev.kyralabs.pingogram.feature.chat.ui.composer.ComposerBar
 import dev.kyralabs.pingogram.feature.chat.ui.composer.ComposerUiState
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -158,6 +161,29 @@ class ScheduledMessagesViewModelTest {
             assertEquals(ComposerUiState.Hidden, viewModel.uiState.value.composer)
             // Names and photos: profiles, which no one going online changes.
             assertEquals(0, users.wholeMapCollections)
+        }
+
+    @Test
+    fun `every key shows once, a separator per send day and both parts of an album a message cuts in two`() =
+        runTest {
+            // In the repository's order (by send time, then id, "when online" last): a send day never comes back.
+            scheduled.setScheduled(
+                PRIVATE_CHAT,
+                at(11, TODAY_EVENING),
+                albumPhotoAt(21, TOMORROW_MORNING),
+                at(22, TOMORROW_MORNING),
+                albumPhotoAt(23, TOMORROW_MORNING),
+                ScheduledMessage(mine(14), MessageSchedule.WhenOnline),
+            )
+
+            val items = viewModel().items
+
+            assertUniqueKeys(items)
+            assertEquals(3, items.count { it is ChatItem.DateSeparator })
+            assertEquals(
+                listOf<Any>(14L, "album:$ALBUM", 22L, "album:$ALBUM:21", 11L),
+                viewModel().bubbles.map { it.key },
+            )
         }
 
     @Test
@@ -490,7 +516,28 @@ class ScheduledMessagesViewModelTest {
         repeatPeriod: Int = 0,
     ) = ScheduledMessage(mine(id), MessageSchedule.At(time.epochSecond, repeatPeriod))
 
+    /** A photo of album [ALBUM] that goes out at [time]. */
+    private fun albumPhotoAt(
+        id: Long,
+        time: Instant,
+    ) = ScheduledMessage(
+        mine(id).copy(
+            mediaAlbumId = ALBUM,
+            content =
+                MessageContent.Photo(
+                    photo = Photo(sizes = persistentListOf(), minithumbnail = null),
+                    caption = text(""),
+                    hasSpoiler = false,
+                    isSecret = false,
+                    showCaptionAboveMedia = false,
+                ),
+        ),
+        MessageSchedule.At(time.epochSecond, 0),
+    )
+
     private companion object {
+        const val ALBUM = 5L
+
         /** 2026-10-18 (epoch day 20744), 6:30 PM UTC, NOW's day. */
         val TODAY_EVENING: Instant = Instant.parse("2026-10-18T18:30:00Z")
         val TOMORROW_MORNING: Instant = Instant.parse("2026-10-19T08:50:00Z")

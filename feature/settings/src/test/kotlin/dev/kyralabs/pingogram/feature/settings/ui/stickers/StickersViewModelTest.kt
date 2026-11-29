@@ -405,4 +405,16 @@ class StickersViewModelTest {
             assertEquals(StickerSettings(StickerSuggestions.AllSets, loop = false), viewModel.content().settings)
             assertNull(viewModel(StickerSetKind.Emoji).content().settings)
         }
+
+    @Test
+    fun `opening emoji packs from messages is on until turned off, which is kept`() =
+        runTest {
+            val viewModel = viewModel()
+            assertEquals(true, viewModel.content().settings?.opensEmojiPacks)
+
+            viewModel.onEvent(StickersEvent.SetOpensEmojiPacks(false))
+            runCurrent()
+
+            assertEquals(StickerSettings(opensEmojiPacks = false), viewModel.content().settings)
+        }
 }

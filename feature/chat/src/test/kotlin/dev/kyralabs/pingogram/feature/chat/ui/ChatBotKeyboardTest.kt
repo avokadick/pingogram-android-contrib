@@ -12,6 +12,7 @@ import dev.kyralabs.pingogram.core.domain.model.Contact
 import dev.kyralabs.pingogram.core.domain.model.KeyboardButton
 import dev.kyralabs.pingogram.core.domain.model.KeyboardButtonType
 import dev.kyralabs.pingogram.core.domain.model.MessageSender
+import dev.kyralabs.pingogram.core.domain.model.MessageThread
 import dev.kyralabs.pingogram.core.domain.model.MessageTopic
 import dev.kyralabs.pingogram.core.domain.model.ReplyMarkup
 import dev.kyralabs.pingogram.core.domain.model.UserType
@@ -24,6 +25,7 @@ import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.ME
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.SUPERGROUP_ID
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.basicGroup
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.chat
+import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.forumTopic
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.groupChat
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.history
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.message
@@ -69,11 +71,12 @@ class ChatBotKeyboardTest : ChatViewModelHarness() {
         loaded: Boolean = true,
         handle: SavedStateHandle = savedState,
         topic: MessageTopic? = null,
+        messageTopic: MessageTopic? = null,
     ): ChatViewModel {
         users.setUsers(me, bot, user(ADA, firstName = "Ada"), user(GRACE, firstName = "Grace"))
         val type = if (chatId == BOT) ChatType.Private(BOT) else groupChat.type
         chats.setChats(chat(id = chatId, type = type, title = "Shop").copy(replyMarkupMessageId = MESSAGE))
-        val keyboardMessage = keyboardMessage(markup, chatId)
+        val keyboardMessage = keyboardMessage(markup, chatId).copy(topic = messageTopic)
         messages.setHistory(chatId, if (loaded) history(keyboardMessage) else history(message(1, chatId)))
         messages.onMessage =
             { _, id -> if (id == MESSAGE) Outcome.Success(keyboardMessage) else Outcome.Failure(DomainError.NotFound) }
@@ -187,9 +190,77 @@ class ChatBotKeyboardTest : ChatViewModelHarness() {
             }
 
         @Test
-        fun `a topic's conversation shows no keyboard`() =
+        fun `a topic's conversation shows no keyboard whose message is outside it`() =
             runViewModelTest {
                 val viewModel = botConversation(keyboard(button("Menu")), topic = MessageTopic.Thread(MESSAGE))
+
+                assertNull(viewModel.replyKeyboard)
+            }
+
+        @Test
+        fun `a thread's conversation shows the keyboard of a message in it, and its text goes there`() =
+            runViewModelTest {
+                groups.basicGroupMap.value = mapOf(BASIC_GROUP_ID to basicGroup(3))
+                val thread = MessageTopic.Thread(THREAD)
+                threads.threads[GROUP_CHAT to THREAD] =
+                    MessageThread(
+                        chatId = GROUP_CHAT,
+                        threadId = THREAD,
+                        head = persistentListOf(),
+                        replyCount = 1,
+                        unreadCount = 0,
+                        lastReadInboxMessageId = 0,
+                        lastReadOutboxMessageId = 0,
+                    )
+                val viewModel =
+                    botConversation(
+                        keyboard(button("Menu")),
+                        chatId = GROUP_CHAT,
+                        topic = thread,
+                        messageTopic = thread,
+                    )
+
+                assertEquals(MESSAGE, viewModel.replyKeyboard?.messageId)
+                press(viewModel)
+
+                assertEquals(
+                    thread,
+                    messages.sent
+                        .single()
+                        .third.topic,
+                )
+                assertEquals(listOf<Long?>(MESSAGE), messages.sentReplies)
+            }
+
+        @Test
+        fun `a bot's topic shows its keyboard, and the phone number goes into that topic`() =
+            runViewModelTest {
+                val topic = MessageTopic.Forum(TOPIC)
+                forumTopics.setTopics(BOT, forumTopic(TOPIC))
+                val viewModel =
+                    botConversation(
+                        keyboard(button("Phone", KeyboardButtonType.RequestPhoneNumber)),
+                        topic = topic,
+                        messageTopic = topic,
+                    )
+
+                assertEquals(MESSAGE, viewModel.replyKeyboard?.messageId)
+                press(viewModel)
+                send(viewModel, BotKeyboardEvent.SharePhone)
+
+                assertEquals(listOf(topic), attachments.sentContactOptions.map { it.topic })
+            }
+
+        @Test
+        fun `another topic's keyboard does not show`() =
+            runViewModelTest {
+                forumTopics.setTopics(BOT, forumTopic(TOPIC))
+                val viewModel =
+                    botConversation(
+                        keyboard(button("Menu")),
+                        topic = MessageTopic.Forum(TOPIC),
+                        messageTopic = MessageTopic.Forum(TOPIC + 1),
+                    )
 
                 assertNull(viewModel.replyKeyboard)
             }
@@ -563,5 +634,7 @@ class ChatBotKeyboardTest : ChatViewModelHarness() {
         const val CHANNEL = -1_000_000_000_200L
         const val OTHER_GROUP = -101L
         const val MESSAGE = 40L
+        const val THREAD = 30L
+        const val TOPIC = 2
     }
 }

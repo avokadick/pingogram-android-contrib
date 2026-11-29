@@ -518,13 +518,10 @@ class ChatViewModel internal constructor(
     private val shownTimes = MutableStateFlow<PersistentSet<Long>>(persistentSetOf())
 
     /**
-     * Whether the chat is open in TDLib ([ChatEvent.Started]): set on the main thread, read where the history is
-     * watched for failed sends too ([SendFailures]).
+     * Whether the chat is open in TDLib ([ChatEvent.Started]), as it changes: set on the main thread, read where the
+     * history is watched for failed sends ([SendFailures]) and by what waits for the conversation to be on screen
+     * ([ChatShares]).
      */
-    @Volatile
-    private var isOpen = false
-
-    /** [isOpen] as it changes, for what waits for the conversation to be on screen ([ChatShares]). */
     private val onScreen = MutableStateFlow(false)
 
     private val sendFailures = SendFailures()
@@ -577,7 +574,7 @@ class ChatViewModel internal constructor(
             files = fileRepository,
             settings = playbackSettings,
             scope = viewModelScope,
-            history = { messageRepository.history(chatId).first() },
+            history = ::currentHistory,
             onError = { effectChannel.trySend(ChatEffect.ShowError(it)) },
             onPlaybackFailed = { effectChannel.trySend(ChatEffect.PlaybackFailed) },
             log = log,
@@ -781,7 +778,7 @@ class ChatViewModel internal constructor(
         (chat.first() as? ChatLookup.Found)?.chat?.let { chat ->
             ActionContext(
                 chat = chat,
-                history = history.first(),
+                history = currentHistory(),
                 myUserId = userRepository.myUserId.first(),
                 canWrite = uiState.value.composer is ComposerUiState.Available,
                 users = userRepository.users.first(),
@@ -861,9 +858,7 @@ class ChatViewModel internal constructor(
 
     /** The events of selection mode, reporting and saving. */
     private val selectionEvents =
-        ChatSelectionEvents(selection, reporting, saving, messageActions, forwarding) {
-            messageRepository.history(chatId).first()
-        }
+        ChatSelectionEvents(selection, reporting, saving, messageActions, forwarding, ::currentHistory)
 
     /** The events of the message actions, the reactions, the forward sheet and the attach menu. */
     private val messageEvents =
@@ -902,12 +897,19 @@ class ChatViewModel internal constructor(
             .lookup(chatId, chatAttempts, thread.state)
             .shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), replay = 1)
 
+    /** The chat once found, then every change: what the parts that need the chat itself follow. */
+    private val foundChat: Flow<Chat> = chat.mapNotNull { (it as? ChatLookup.Found)?.chat }
+
+    /**
+     * The history as the screen shows it, for what follows it while the screen collects. A snapshot is
+     * [currentHistory], or [loadedMessage] for one message without suspending.
+     */
     private val history: SharedFlow<ChatHistory> =
         messageRepository
             .history(chatId)
             .onEach(replies::fetchMissing)
             // A `Reject` haptic when a message being sent fails while the screen is shown (SendFailures).
-            .onEach { if (sendFailures.failedSince(it) && isOpen) effectChannel.trySend(ChatEffect.SendFailed) }
+            .onEach { if (sendFailures.failedSince(it) && onScreen.value) effectChannel.trySend(ChatEffect.SendFailed) }
             .flowOn(dispatcher)
             .shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), replay = 1)
 
@@ -937,7 +939,7 @@ class ChatViewModel internal constructor(
                 ),
             users = userRepository,
             chats = chatRepository,
-            chat = chat.mapNotNull { (it as? ChatLookup.Found)?.chat },
+            chat = foundChat,
             describeDate = { unixTime ->
                 DateTimeSheet(
                     unixTime = unixTime,
@@ -975,7 +977,7 @@ class ChatViewModel internal constructor(
             repository = messageRepository,
             savedState = savedStateHandle,
             scope = viewModelScope,
-            chat = chat.mapNotNull { (it as? ChatLookup.Found)?.chat },
+            chat = foundChat,
             history = history,
             content = { uiState.value.content },
             initialMessageId = initialMessageId,
@@ -986,11 +988,11 @@ class ChatViewModel internal constructor(
     private val botKeyboard =
         ChatBotKeyboard(
             chatId = chatId,
-            enabled = topic == null,
-            chat = chat.mapNotNull { (it as? ChatLookup.Found)?.chat },
+            topic = topic,
+            chat = foundChat,
             history = history,
             messages = messageRepository,
-            attachments = attachmentRepository,
+            attachments = thread.attachments(attachmentRepository),
             repository = botButtonRepository,
             users = userRepository,
             chats = chatRepository,
@@ -1046,7 +1048,7 @@ class ChatViewModel internal constructor(
             group,
             // A topic's or thread's conversation shows only what is done in it (TDLib reports it for the chat too).
             topic?.let { chatActionRepository.actions(chatId, it) } ?: chatActionRepository.actions(chatId),
-            savedStateHandle.getStateFlow<Long?>(KEY_UNREAD_AFTER, null),
+            savedStateHandle.getStateFlow<Long?>(ChatWindow.KEY_UNREAD_AFTER, null),
             thread.state,
             ::ChatSources,
         )
@@ -1064,14 +1066,14 @@ class ChatViewModel internal constructor(
             shownUsers(chat.map { (it as? ChatLookup.Found)?.chat?.userId }, userRepository),
             userRepository.myUserId,
             referencedChats,
-            senderRoles(chat.mapNotNull { (it as? ChatLookup.Found)?.chat }, searchRepositories.members),
+            senderRoles(foundChat, searchRepositories.members),
             ::ChatPeople,
         )
 
     private val pinned =
         thread.pinnedMessages(
             actions = messageActionRepository,
-            chat = chat.mapNotNull { (it as? ChatLookup.Found)?.chat },
+            chat = foundChat,
             people = people,
             onShow = window::showMessage,
         )
@@ -1080,7 +1082,7 @@ class ChatViewModel internal constructor(
         ChatScheduledMessages(
             chatId = chatId,
             repository = scheduledMessageRepository,
-            chat = chat.mapNotNull { (it as? ChatLookup.Found)?.chat },
+            chat = foundChat,
             enabled = topic == null,
             // "When online" without the name: the bar has room for little.
             next = { schedule ->
@@ -1109,7 +1111,7 @@ class ChatViewModel internal constructor(
             repositories = searchRepositories,
             users = userRepository,
             chats = chatRepository,
-            chat = chat.mapNotNull { (it as? ChatLookup.Found)?.chat },
+            chat = foundChat,
             savedState = savedStateHandle,
             scope = viewModelScope,
             zone = clock::zone,
@@ -1241,7 +1243,7 @@ class ChatViewModel internal constructor(
             summaries.start()
             giveaways.restore()
             window.open()
-            sponsored.start(chat.mapNotNull { (it as? ChatLookup.Found)?.chat }, userRepository.users)
+            sponsored.start(foundChat, userRepository.users)
         }
     }
 
@@ -1313,8 +1315,7 @@ class ChatViewModel internal constructor(
      * saves the composer's draft at once, also before the scope is cancelled.
      */
     private fun setOpen(open: Boolean) {
-        if (open == isOpen) return
-        isOpen = open
+        if (open == onScreen.value) return
         onScreen.value = open
         if (!open) {
             chatActions.pause()
@@ -1363,6 +1364,12 @@ class ChatViewModel internal constructor(
         if (!window.retry() && uiState.value.content is ChatContent.Error) chatAttempts.update { it + 1 }
     }
 
+    /**
+     * The history as the repository has it now: also while the screen does not collect [history], whose last value
+     * may then be old (a voice note that ends in the background plays the next one from it).
+     */
+    private suspend fun currentHistory(): ChatHistory = messageRepository.history(chatId).first()
+
     /** Message [id] as the history last came; null while it is not loaded. */
     private fun loadedMessage(id: Long): Message? =
         history.replayCache
@@ -1371,27 +1378,11 @@ class ChatViewModel internal constructor(
             ?.findById(id)
 
     internal companion object {
-        /** The last message read when the chat was first shown ([NO_UNREAD_DIVIDER] if nothing was unread). */
-        const val KEY_UNREAD_AFTER = "chat.unreadAfterId"
-
         /** Where "Update Pingogram" leads from a message this version cannot show: the latest GitHub release. */
         const val LATEST_RELEASE_URL = "https://github.com/kyra-labs/pingogram-android/releases/latest"
 
         private const val STOP_TIMEOUT_MILLIS = 5_000L
     }
-}
-
-/** The chat, or why it is not there (yet). */
-internal sealed interface ChatLookup {
-    data object Pending : ChatLookup
-
-    data class Found(
-        val chat: Chat,
-    ) : ChatLookup
-
-    data class Failed(
-        val error: DomainError,
-    ) : ChatLookup
 }
 
 /** The messages of [messages] as items mapped by this mapper, or why there are none. */
@@ -1450,81 +1441,6 @@ internal fun ChatItemMapper.content(
             ChatContent.Loading
         }
     }
-}
-
-internal class MessageSources(
-    val state: MessageState,
-    val pageLoad: WindowState,
-)
-
-/**
- * The composer's mode with the bar messages fetched for it, the actions sheet, the delete confirmation, the attach
- * preview and whether the poll form is open.
- */
-internal class Overlays(
-    val composerTargets: ComposerTargetState,
-    val sheet: MessageActionsSheet?,
-    val deleteDialog: DeleteMessagesDialog?,
-    val preview: PreviewDraft?,
-    val pollOpen: Boolean,
-    val checklistOpen: Boolean,
-) {
-    val mode: ComposerMode get() = composerTargets.mode
-
-    /** The poll form while it is open, where the user may write and the chat takes polls. */
-    fun pollSheet(
-        chat: Chat,
-        canWrite: Boolean,
-        canSchedule: Boolean,
-        options: ImmutableList<AttachOption>,
-    ): PollSheet? =
-        PollSheet(chat.isChannel, canSchedule).takeIf { canWrite && pollOpen && AttachOption.Poll in options }
-
-    /** The checklist form while it is open, where the user may write and the chat takes checklists. */
-    fun checklistSheet(
-        canWrite: Boolean,
-        canSchedule: Boolean,
-        options: ImmutableList<AttachOption>,
-    ): ChecklistSheet? =
-        ChecklistSheet(canSchedule).takeIf {
-            canWrite && checklistOpen &&
-                AttachOption.Checklist in options
-        }
-
-    fun bar(
-        chat: Chat,
-        history: ChatHistory,
-        people: ChatPeople,
-    ): ComposerBar? = composerBar(mode, chat, history, composerTargets.targets, people, composerTargets.elsewhere)
-}
-
-/** The composer's mode with the messages fetched for its bar: of this chat by id, and of another chat. */
-internal class ComposerTargetState(
-    val mode: ComposerMode,
-    val targets: Map<Long, Message?>,
-    val elsewhere: Message?,
-)
-
-internal class ChatSources(
-    val chat: ChatLookup,
-    val group: ChatGroup,
-    val actions: List<SenderAction>,
-    /** Null until the chat was first shown. */
-    val unreadAfterId: Long?,
-    val thread: ThreadState,
-)
-
-/**
- * The basic group or supergroup of a group or channel chat, the secret chat of a secret chat; none for other chats,
- * nor while unknown.
- */
-internal data class ChatGroup(
-    val basicGroup: BasicGroup? = null,
-    val supergroup: Supergroup? = null,
-    val secretChat: SecretChat? = null,
-) {
-    /** Null while unknown, and for other chats. */
-    val memberCount: Int? get() = basicGroup?.memberCount ?: supergroup?.memberCount
 }
 
 /** The state with [sendAs] on the composer, where the user can write and is not editing: an edit keeps its sender. */

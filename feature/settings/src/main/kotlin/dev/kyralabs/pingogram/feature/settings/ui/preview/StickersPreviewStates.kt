@@ -4,6 +4,7 @@ import dev.kyralabs.pingogram.core.domain.model.FileRef
 import dev.kyralabs.pingogram.core.domain.model.Sticker
 import dev.kyralabs.pingogram.core.domain.model.StickerFormat
 import dev.kyralabs.pingogram.core.domain.model.StickerSetKind
+import dev.kyralabs.pingogram.core.domain.repository.StickerSettings
 import dev.kyralabs.pingogram.feature.settings.ui.stickers.StickerSetItem
 import dev.kyralabs.pingogram.feature.settings.ui.stickers.StickerSetListUiState
 import dev.kyralabs.pingogram.feature.settings.ui.stickers.StickersUiState
@@ -45,6 +46,9 @@ internal object StickersPreviewStates {
         )
 
     val noSets = StickersUiState.Content(installed = persistentListOf(), archivedCount = 0, newTrendingCount = 0)
+
+    /** The sets with the stickers' own settings below the pages, as the view model shows them: opening packs off. */
+    val withSettings = content.copy(settings = StickerSettings(opensEmojiPacks = false))
 
     val trending =
         StickerSetListUiState.Content(

@@ -10,6 +10,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 ## [Unreleased]
 
 ### Added
+- Tap a custom emoji in a message to see its pack, and add it from there. Settings → Stickers and emoji → Open emoji
+  packs from messages turns this off.
 - Notes and names on this phone: on the info page of a group, channel or bot, or the profile of someone who isn't
   your contact, give the chat your own name, which search finds and the chat list, the conversation, notifications,
   the forward and share sheets and the home-screen widgets show, and a private note. Only your phone and your backups
@@ -34,6 +36,13 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
+- Bot keyboards now also show in forum topics and threads, when the bot sent its keyboard there; what its buttons
+  send goes into that topic or thread.
+- Cleanup suggestions go over your chat list off the main thread, so the page stays smooth on accounts with many
+  chats.
+- New chat and a bot's "choose people" button list your contacts without first setting up a chat with each of
+  them: a contact's chat is made when you open it.
+- Settings → Stickers and emoji: the page of your custom emoji sets is now called Emoji packs.
 - Animated stickers kept ready to play are limited by the memory they take rather than by their number, so packs
   of large stickers take less memory.
 - New messages take less work: keyword alerts check each one without starting a task for it, and an account's
@@ -59,6 +68,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- Opening a channel that reposts photo albums no longer crashes.
+- Opening a chat whose messages are dated out of order (such as imported history) no longer crashes.
 - A birthday reminder moves with its contact's birthday when they change it.
 - An account that logged out but whose connection never finished closing no longer stays on the phone: after 30
   seconds its data is deleted anyway, and its place is free for another account.

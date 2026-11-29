@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s45 "Contacts sync". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-secondary-container">
+  <path class="slot-secondary-container" data-paint="fill" d="M91,46H101A7,7 0 0 1 108,53V79A7,7 0 0 1 101,86H91A7,7 0 0 1 84,79V53A7,7 0 0 1 91,46Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M102.1,43.5L103.5,43.5A7,7 0 0 1 110.5,50.5L110.5,76.5A7,7 0 0 1 103.5,83.5L93.5,83.5A7,7 0 0 1 86.5,76.5L86.5,50.5A7,7 0 0 1 93.5,43.5L100.7,43.5"/>
+</g>
+<g id="anim-sync" data-pivot="84,34">
+  <path id="anim-sync/dot-1" class="slot-line" data-paint="fill" d="M70,30A2,2 0 1 1 74,30A2,2 0 1 1 70,30Z"/>
+  <path id="anim-sync/dot-2" class="slot-line" data-paint="fill" d="M78,24.2A2,2 0 1 1 82,24.2A2,2 0 1 1 78,24.2Z"/>
+  <path id="anim-sync/dot-3" class="slot-line" data-paint="fill" d="M85.4,25.9A2,2 0 1 1 89.4,25.9A2,2 0 1 1 85.4,25.9Z"/>
+  <path id="anim-sync/dot-4" class="slot-line" data-paint="fill" d="M92,35.2A2,2 0 1 1 96,35.2A2,2 0 1 1 92,35.2Z"/>
+</g>
+<g id="anim-card" data-pivot="44,62">
+  <path id="anim-card/body" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M26,30H62A12,12 0 0 1 74,42V84A12,12 0 0 1 62,96H26A12,12 0 0 1 14,84V42A12,12 0 0 1 26,30Z"/>
+  <path id="anim-card/head" class="slot-primary-container" data-paint="fill" d="M35,52A9,9 0 1 1 53,52A9,9 0 1 1 35,52Z"/>
+  <path id="anim-card/shoulders" class="slot-primary-container" data-paint="fill" d="M30,76V74A14,9 0 0 1 58,74V76Z"/>
+  <path id="anim-card/name" class="slot-primary-container" data-paint="fill" d="M31,82H57A3,3 0 0 1 60,85V85A3,3 0 0 1 57,88H31A3,3 0 0 1 28,85V85A3,3 0 0 1 31,82Z"/>
+</g>
+<g id="slot-accent">
+  <path class="slot-accent" stroke-width="1.5" stroke-linejoin="round" data-paint="fill+stroke" d="M98,100A2,2 0 1 1 102,100A2,2 0 1 1 98,100Z"/>
+</g>
+</svg>

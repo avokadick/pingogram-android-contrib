@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<!-- Pingogram s43 "Two-step verification". Colours are slot names only; the app maps each class to the theme. data-paint: fill | stroke | fill+stroke (same slot, soft round join). Paths only, no transforms at rest. -->
+<g id="slot-secondary-container">
+  <path class="slot-secondary-container" data-paint="fill" d="M75,14H93A11,11 0 0 1 104,25V69A11,11 0 0 1 93,80H75A11,11 0 0 1 64,69V25A11,11 0 0 1 75,14Z"/>
+</g>
+<g id="slot-surface-high">
+  <path class="slot-surface-high" data-paint="fill" d="M76,24H92A6,6 0 0 1 98,30V40A6,6 0 0 1 92,46H76A6,6 0 0 1 70,40V30A6,6 0 0 1 76,24Z"/>
+</g>
+<g id="slot-line">
+  <path class="slot-line" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-paint="stroke" d="M93,11.5L95.5,11.5A11,11 0 0 1 106.5,22.5L106.5,66.5A11,11 0 0 1 95.5,77.5L77.5,77.5A11,11 0 0 1 66.5,66.5L66.5,22.5A11,11 0 0 1 77.5,11.5L90.5,11.5"/>
+</g>
+<g id="anim-code" data-pivot="84,35">
+  <path id="anim-code/dot-1" class="slot-line" data-paint="fill" d="M74,35A2,2 0 1 1 78,35A2,2 0 1 1 74,35Z"/>
+  <path id="anim-code/dot-2" class="slot-line" data-paint="fill" d="M82,35A2,2 0 1 1 86,35A2,2 0 1 1 82,35Z"/>
+  <path id="anim-code/dot-3" class="slot-line" data-paint="fill" d="M90,35A2,2 0 1 1 94,35A2,2 0 1 1 90,35Z"/>
+</g>
+<g id="anim-key" data-pivot="30,88">
+  <path id="anim-key/bow" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M15,88A15,15 0 1 1 45,88A15,15 0 1 1 15,88ZM24,88A6,6 0 1 0 36,88A6,6 0 1 0 24,88Z"/>
+  <path id="anim-key/shaft" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M44,84H88A4,4 0 0 1 92,88V88A4,4 0 0 1 88,92H44A4,4 0 0 1 40,88V88A4,4 0 0 1 44,84Z"/>
+  <path id="anim-key/tooth-1" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M78,88H80A2,2 0 0 1 82,90V98A2,2 0 0 1 80,100H78A2,2 0 0 1 76,98V90A2,2 0 0 1 78,88Z"/>
+  <path id="anim-key/tooth-2" class="slot-primary" stroke-width="3" stroke-linejoin="round" data-paint="fill+stroke" d="M88,88H90A2,2 0 0 1 92,90V95A2,2 0 0 1 90,97H88A2,2 0 0 1 86,95V90A2,2 0 0 1 88,88Z"/>
+</g>
+</svg>

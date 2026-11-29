@@ -71,7 +71,7 @@ class ChatInfoViewModelTest : GroupViewModelTest() {
                 administrationRepository = TdlibGroupAdministrationRepository(client, backgroundScope),
                 userRepository = users,
                 sharedMediaRepository = TdlibSharedMediaRepository(client),
-                searchRepository = TdlibSearchRepository(client, chats),
+                searchRepository = TdlibSearchRepository(client, chats, users),
                 idVisibility = idVisibility,
                 communityRepository = communityRepository,
                 clock = clock,

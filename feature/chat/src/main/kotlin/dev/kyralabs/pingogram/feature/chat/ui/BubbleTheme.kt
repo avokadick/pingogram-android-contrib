@@ -159,7 +159,7 @@ private fun bubbleStyleOf(
 
 /**
  * What every bubble of the list shares: the [theme], the [texts] cache, what tapping a link or a mention does
- * ([onLinkClick], [onMentionClick]), the
+ * ([onLinkClick], [onMentionClick]; a custom emoji, [onCustomEmojiClick], its pack, where it opens), the
  * message highlighted after a jump to it ([jump]), the crossfade of a tapped reaction badge ([reactions]), and the
  * actions screen readers get on every bubble ([shortcuts]), how photos download ([mediaDownloads]), the message a long
  * press lifts for its floating menu ([lift]) and the look of the swipe to reply ([swipe]).
@@ -184,7 +184,18 @@ internal class BubbleResources(
     val canTranscribe: Boolean = false,
     /** Drags a bubble's files into another app after its long press; null where nothing is dragged out. */
     val dragOut: MessageDragOut? = null,
+    val onCustomEmojiClick: LinkInteractionListener? = null,
 )
+
+/**
+ * The kept annotated text of [bubble] ([AnnotatedTextCache.get]) in [styles], its links opening as these resources
+ * say, its spoilers revealed by [onSpoilerClick].
+ */
+internal fun BubbleResources.textOf(
+    bubble: ChatItem.Bubble,
+    styles: FormattedTextStyles,
+    onSpoilerClick: LinkInteractionListener,
+): AnnotatedString = texts.get(bubble, styles, onSpoilerClick, onLinkClick, onMentionClick, onCustomEmojiClick)
 
 /**
  * What every bubble of the list shares ([BubbleResources]), kept while the theme, the jump state, the [shortcuts]
@@ -202,6 +213,7 @@ internal fun rememberBubbleResources(
     canTranscribe: Boolean = false,
     dragOut: MessageDragOut? = null,
     onDateTime: (unixTime: Long) -> Unit = {},
+    onCustomEmojiClick: LinkInteractionListener? = null,
     onMention: (MentionTarget) -> Unit = {},
 ): BubbleResources {
     val theme = rememberBubbleTheme(vividHues)
@@ -228,6 +240,7 @@ internal fun rememberBubbleResources(
         showsUpdateLink,
         canTranscribe,
         dragOut,
+        onCustomEmojiClick,
     ) {
         BubbleResources(
             theme,
@@ -244,6 +257,7 @@ internal fun rememberBubbleResources(
             showsUpdateLink,
             canTranscribe,
             dragOut,
+            onCustomEmojiClick,
         )
     }
 }
@@ -299,14 +313,24 @@ internal class AnnotatedTextCache {
         onSpoilerClick: LinkInteractionListener,
         onLinkClick: LinkInteractionListener,
         onMentionClick: LinkInteractionListener? = null,
+        onCustomEmojiClick: LinkInteractionListener? = null,
     ): AnnotatedString {
         val text = bubble.text
         val revealed = bubble.spoilersRevealed
+        val emojiLinks = onCustomEmojiClick != null
         val cached = entries[bubble.id]
-        if (cached != null && cached.matches(text, styles, revealed)) return cached.annotated
+        if (cached != null && cached.matches(text, styles, revealed, emojiLinks)) return cached.annotated
         val annotated =
-            text.toAnnotatedString(styles, revealed, onSpoilerClick, onLinkClick, drawsBlocks = true, onMentionClick)
-        entries[bubble.id] = Entry(text, styles, revealed, annotated)
+            text.toAnnotatedString(
+                styles,
+                revealed,
+                onSpoilerClick,
+                onLinkClick,
+                drawsBlocks = true,
+                onMentionClick,
+                onCustomEmojiClick,
+            )
+        entries[bubble.id] = Entry(text, styles, revealed, emojiLinks, annotated)
         return annotated
     }
 
@@ -314,6 +338,7 @@ internal class AnnotatedTextCache {
         val text: FormattedText,
         val styles: FormattedTextStyles,
         val spoilersRevealed: Boolean,
+        val emojiLinks: Boolean,
         val annotated: AnnotatedString,
     ) {
         // Identity first: the mapper hands the same text object on while the message does not change.
@@ -321,8 +346,9 @@ internal class AnnotatedTextCache {
             text: FormattedText,
             styles: FormattedTextStyles,
             spoilersRevealed: Boolean,
+            emojiLinks: Boolean,
         ) = (this.text === text || this.text == text) && this.styles == styles &&
-            this.spoilersRevealed == spoilersRevealed
+            this.spoilersRevealed == spoilersRevealed && this.emojiLinks == emojiLinks
     }
 
     private companion object {

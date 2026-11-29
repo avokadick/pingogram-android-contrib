@@ -66,6 +66,7 @@ private fun ItemInputs.toBubble(content: MessageContent): ChatItem.Bubble {
     val text = content.text.withReaderDates(timeFormatter, relativeNow?.let(Instant::ofEpochSecond))
     return ChatItem.Bubble(
         id = message.id,
+        itemKey = key,
         isOutgoing = message.isOutgoing,
         position = position,
         sender = senderName,

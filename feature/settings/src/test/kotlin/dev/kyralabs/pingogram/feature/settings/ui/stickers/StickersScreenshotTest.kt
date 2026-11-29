@@ -39,6 +39,12 @@ class StickersScreenshotTest {
     fun contentDark() = capture("contentDark", ThemeMode.Dark, StickersPreviewStates.content)
 
     @Test
+    fun settingsLight() = capture("settingsLight", ThemeMode.Light, StickersPreviewStates.withSettings)
+
+    @Test
+    fun settingsDark() = capture("settingsDark", ThemeMode.Dark, StickersPreviewStates.withSettings)
+
+    @Test
     fun noSetsLight() = capture("noSetsLight", ThemeMode.Light, StickersPreviewStates.noSets)
 
     @Test
