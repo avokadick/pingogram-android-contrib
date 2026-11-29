@@ -396,6 +396,12 @@ class SettingsAccessibilityChecksTest {
         }
 
     @Test
+    fun stickerSettings() =
+        check {
+            StickersScreen(StickersPreviewStates.withSettings, onEvent = {}, onOpenList = {}, onShare = {}, onBack = {})
+        }
+
+    @Test
     fun emojiSets() =
         check {
             StickersScreen(
