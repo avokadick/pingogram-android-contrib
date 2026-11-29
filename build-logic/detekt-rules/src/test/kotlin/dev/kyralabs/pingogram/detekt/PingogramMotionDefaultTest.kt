@@ -171,6 +171,18 @@ class PingogramMotionDefaultTest {
     }
 
     @Test
+    fun `leaves core ui's theme package, where the motion tokens are defined, to its own review`() {
+        val code =
+            """
+            val curve = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+            fun clock(millis: Int) = tween<Float>(millis, easing = LinearEasing)
+            """
+
+        assertThat(lint(code, path = CORE_THEME_SOURCE)).isEmpty()
+        assertThat(lint(code, path = CORE_SOURCE)).hasSize(3)
+    }
+
+    @Test
     fun `does not check imports`() {
         assertThat(lint("import android.animation.ValueAnimator")).isEmpty()
     }
@@ -180,6 +192,7 @@ class PingogramMotionDefaultTest {
         const val FEATURE_TEST_SOURCE =
             "feature/chat/src/test/kotlin/dev/kyralabs/pingogram/feature/chat/ChatScreenTest.kt"
         const val CORE_SOURCE = "core/ui/src/main/kotlin/dev/kyralabs/pingogram/core/ui/component/Motion.kt"
+        const val CORE_THEME_SOURCE = "core/ui/src/main/kotlin/dev/kyralabs/pingogram/core/ui/theme/Motion.kt"
         const val CORE_DATA_SOURCE = "core/data/src/main/kotlin/dev/kyralabs/pingogram/core/data/Motion.kt"
         const val APP_SOURCE = "app/src/main/kotlin/dev/kyralabs/pingogram/ui/PingogramApp.kt"
         const val APP_FLAVOR_SOURCE = "app/src/gms/kotlin/dev/kyralabs/pingogram/Push.kt"

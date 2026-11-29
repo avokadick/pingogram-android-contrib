@@ -41,7 +41,9 @@ import kotlin.io.path.invariantSeparatorsPathString
  * or use `core:ui`'s motion helpers (`StateCrossfade`, `GrowingVisibility`, `animateItem(scope, motion)`…).
  *
  * `core:ui`, where the helpers build their specs from the scheme, is checked for literal tweens, durations and easings
- * only ([LITERALS]), as is `:app`; the features have [PingogramHardcodedToken] for those.
+ * only ([LITERALS]), as is `:app`; the features have [PingogramHardcodedToken] for those. `core:ui`'s theme package is
+ * not checked: it is where the motion tokens are written down as literals, as detekt's `MagicNumber` leaves it for the
+ * other design tokens.
  *
  * It matches by name and arguments, as [PingogramHardcodedToken] does. Each check has a name, and the configuration's
  * `checks` lists those that run, so they are turned on in steps.
@@ -68,6 +70,7 @@ class PingogramMotionDefault(
             when {
                 FEATURE_PRODUCTION_SOURCE.containsMatchIn(path) -> Scope.Defaults
                 APP_PRODUCTION_SOURCE.containsMatchIn(path) -> Scope.DefaultsAndLiterals
+                CORE_UI_THEME_SOURCE.containsMatchIn(path) -> Scope.None
                 CORE_UI_PRODUCTION_SOURCE.containsMatchIn(path) -> Scope.Literals
                 else -> Scope.None
             }
@@ -380,6 +383,9 @@ class PingogramMotionDefault(
 
         /** `core/ui/src/<source set>/`, except test source sets. */
         private val CORE_UI_PRODUCTION_SOURCE = Regex("""(^|/)core/ui/src/(?![^/]*[Tt]est)[^/]+/""")
+
+        /** `core:ui`'s theme package, where the motion tokens are defined. */
+        private val CORE_UI_THEME_SOURCE = Regex("""(^|/)core/ui/src/(?![^/]*[Tt]est)[^/]+/kotlin/.*/core/ui/theme/""")
 
         /** Duration-based specs and custom curves, as [PingogramHardcodedToken] names them. */
         private val LITERAL_MOTION =
