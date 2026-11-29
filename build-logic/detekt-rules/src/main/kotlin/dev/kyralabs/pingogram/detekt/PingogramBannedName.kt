@@ -19,7 +19,8 @@ import kotlin.io.path.invariantSeparatorsPathString
 /**
  * Reports a name banned from production sources (every module's `src/<source set>/` but its test source sets), where
  * the project's rules ban it by discipline only. Like [PingogramHardcodedToken] it matches by name, so a call is
- * reported however it is imported. With [callsOnly], only calls of the name are, not other references to it.
+ * reported however it is imported; an import that renames it is reported itself, as its uses no longer say the name.
+ * With [callsOnly], only calls of the name are, not other references to it.
  */
 abstract class PingogramBannedName(
     config: Config,
@@ -32,7 +33,15 @@ abstract class PingogramBannedName(
 
     override fun visitCondition(root: KtFile): Boolean =
         super.visitCondition(root) &&
-            PRODUCTION_SOURCE.containsMatchIn(root.absolutePath().invariantSeparatorsPathString)
+            isProduction(root.absolutePath().invariantSeparatorsPathString)
+
+    override fun visitImportDirective(importDirective: KtImportDirective) {
+        super.visitImportDirective(importDirective)
+        val renamed = importDirective.aliasName != null
+        if (renamed && importDirective.importedFqName?.shortName()?.asString() == banned) {
+            report(CodeSmell(issue, Entity.from(importDirective), "`$banned`, renamed by its import, $reason"))
+        }
+    }
 
     override fun visitSimpleNameExpression(expression: KtSimpleNameExpression) {
         super.visitSimpleNameExpression(expression)
@@ -46,7 +55,22 @@ abstract class PingogramBannedName(
     }
 
     private companion object {
-        /** `src/<source set>/` of any module, except test source sets (`test`, `androidTest`, `testFoss`…). */
-        val PRODUCTION_SOURCE = Regex("""(^|/)src/(?![^/]*[Tt]est)[^/]+/""")
+        /** A module's `src/<source set>/kotlin/` (or `java/`): the source set is the folder after `src`. */
+        val SOURCE_SET = Regex("""(?:^|/)src/([^/]+)/(?:kotlin|java)/""")
+
+        /**
+         * Whether [path] is in a production source set: the one of its last `src/<source set>/kotlin/`, nearest the
+         * file, so the folders the project itself sits in never count; not a test one (`test`, `androidTest`,
+         * `testFoss`…).
+         */
+        fun isProduction(path: String): Boolean {
+            val sourceSet =
+                SOURCE_SET
+                    .findAll(path)
+                    .lastOrNull()
+                    ?.groupValues
+                    ?.get(1) ?: return false
+            return !sourceSet.contains("test", ignoreCase = true)
+        }
     }
 }

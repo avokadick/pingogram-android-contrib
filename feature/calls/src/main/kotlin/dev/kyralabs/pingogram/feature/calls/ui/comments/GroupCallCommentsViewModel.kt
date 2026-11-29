@@ -95,7 +95,7 @@ class GroupCallCommentsViewModel
                         repository.groupCall(id),
                         repository.comments(id),
                         selfSender(id),
-                        userRepository.users,
+                        userRepository.profiles,
                     ) { info, comments, self, users -> Content(info, comments, self, users) }
                 }
             }

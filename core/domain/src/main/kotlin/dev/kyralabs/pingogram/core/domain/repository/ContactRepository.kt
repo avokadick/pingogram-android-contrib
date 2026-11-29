@@ -25,6 +25,13 @@ interface ContactRepository {
     fun contacts(): Flow<Outcome<ImmutableList<User>>>
 
     /**
+     * [contacts], but changing only with a contact's profile (name, photo, username, type), not their online status,
+     * which changes far more often: for a list that shows no status, such as a picker. A contact's status in it is the
+     * one it had at its last profile change ([UserRepository.profiles]).
+     */
+    fun contactProfiles(): Flow<Outcome<ImmutableList<User>>> = contacts()
+
+    /**
      * The ids of the contacts whose name or username matches [query] by TDLib's own matching, which also finds names
      * in other scripts (transliteration); none for a blank query, without asking TDLib.
      */

@@ -53,7 +53,7 @@ class StoryPeopleViewModelTest {
     @Test
     fun `offers the contacts, people only, and picks them`() =
         runTest(dispatcher) {
-            val viewModel = StoryPeopleViewModel(SavedStateHandle(), contacts)
+            val viewModel = StoryPeopleViewModel(SavedStateHandle(), contacts, dispatcher)
 
             viewModel.uiState.test {
                 assertEquals(StoryPeopleUiState.Loading, awaitItem())
@@ -73,12 +73,12 @@ class StoryPeopleViewModelTest {
     fun `starts with who the story is for already, once per opening`() =
         runTest(dispatcher) {
             val handle = SavedStateHandle()
-            val viewModel = StoryPeopleViewModel(handle, contacts)
+            val viewModel = StoryPeopleViewModel(handle, contacts, dispatcher)
             viewModel.start(listOf(9L, 7L))
             assertEquals(listOf(9L, 7L), viewModel.picked)
 
             viewModel.toggle(7)
-            StoryPeopleViewModel(handle, contacts).start(listOf(9L, 7L))
+            StoryPeopleViewModel(handle, contacts, dispatcher).start(listOf(9L, 7L))
             assertEquals(listOf(9L), viewModel.picked)
 
             viewModel.reset()
@@ -89,7 +89,7 @@ class StoryPeopleViewModelTest {
     @Test
     fun `the query filters by the start of a name, and says when nobody matches`() =
         runTest(dispatcher) {
-            val viewModel = StoryPeopleViewModel(SavedStateHandle(), contacts)
+            val viewModel = StoryPeopleViewModel(SavedStateHandle(), contacts, dispatcher)
 
             viewModel.uiState.test {
                 skipItems(2)
@@ -107,13 +107,13 @@ class StoryPeopleViewModelTest {
     fun `the picks and the query survive process death, and reset drops them`() =
         runTest(dispatcher) {
             val handle = SavedStateHandle()
-            StoryPeopleViewModel(handle, contacts).apply {
+            StoryPeopleViewModel(handle, contacts, dispatcher).apply {
                 toggle(7)
                 toggle(8)
                 setQuery("a")
             }
 
-            val restored = StoryPeopleViewModel(handle, contacts)
+            val restored = StoryPeopleViewModel(handle, contacts, dispatcher)
             assertEquals(listOf(7L, 8L), restored.picked)
             assertEquals("a", restored.query.value)
 
@@ -126,7 +126,7 @@ class StoryPeopleViewModelTest {
     fun `a failure to read the contacts says why`() =
         runTest(dispatcher) {
             contacts.users.value = Outcome.Failure(DomainError.Network)
-            val viewModel = StoryPeopleViewModel(SavedStateHandle(), contacts)
+            val viewModel = StoryPeopleViewModel(SavedStateHandle(), contacts, dispatcher)
 
             viewModel.uiState.test {
                 skipItems(1)
@@ -162,9 +162,15 @@ private fun StoryPeopleUiState.Content.ids() = candidates.map { it.userId }
 
 /** The contacts as [users] holds them; nothing else is asked of it. */
 internal class FakeContacts : ContactRepository {
+    /** The contacts' profiles ([contactProfiles]), which the pickers show. */
     val users = MutableStateFlow<Outcome<ImmutableList<User>>>(Outcome.Success(persistentListOf()))
 
-    override fun contacts(): Flow<Outcome<ImmutableList<User>>> = users
+    /** The contacts with their live status ([contacts]), which no picker follows: none until a test sets them. */
+    val live = MutableStateFlow<Outcome<ImmutableList<User>>>(Outcome.Success(persistentListOf()))
+
+    override fun contacts(): Flow<Outcome<ImmutableList<User>>> = live
+
+    override fun contactProfiles(): Flow<Outcome<ImmutableList<User>>> = users
 
     override suspend fun search(query: String): Outcome<ImmutableList<Long>> =
         Outcome.Success(emptyList<Long>().toImmutableList())

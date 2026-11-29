@@ -54,7 +54,7 @@ internal class CatchUpSources
             combine(
                 chatRepository.chat(chatId),
                 messageRepository.history(chatId),
-                userRepository.users,
+                userRepository.profiles,
                 combine(groupRepository.basicGroups, groupRepository.supergroups, ::CatchUpGroups),
                 minutes,
             ) { chat, history, users, groups, now ->

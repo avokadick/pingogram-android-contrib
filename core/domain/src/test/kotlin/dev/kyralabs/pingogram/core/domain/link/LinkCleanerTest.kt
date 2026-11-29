@@ -88,6 +88,21 @@ class LinkCleanerTest {
     }
 
     @Test
+    fun `leaves links in code exactly as written, and cleans those outside it`() {
+        val code = "curl https://api.example.com/?utm_source=docs"
+        val text =
+            FormattedText(
+                "$code and https://example.com/?fbclid=1",
+                persistentListOf(TextEntity(0, code.length, TextEntityType.Code)),
+            )
+
+        val cleaned = LinkCleaner.clean(text)
+
+        assertEquals("$code and https://example.com/", cleaned.text)
+        assertEquals(text.entities, cleaned.entities)
+    }
+
+    @Test
     fun `an entity around a link shrinks with it`() {
         val link = "https://example.com/?utm_source=a"
         val text = FormattedText(link, persistentListOf(TextEntity(0, link.length, TextEntityType.Italic)))

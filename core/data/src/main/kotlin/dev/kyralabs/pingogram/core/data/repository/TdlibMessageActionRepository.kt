@@ -43,6 +43,8 @@ class TdlibMessageActionRepository
     @Inject
     constructor(
         private val client: TdlibClient,
+        // Null where texts go as written; the app always has one.
+        private val outgoingLinks: OutgoingLinkCleaner? = null,
     ) : MessageActionRepository {
         override suspend fun properties(
             chatId: Long,
@@ -127,32 +129,40 @@ class TdlibMessageActionRepository
             return client.request(TdApi.RemoveMessageReaction(chatId, messageId, type)).map {}
         }
 
-        /** `editMessageText` with an `inputMessageText` and TDLib's default link preview; nothing to do with drafts. */
+        /**
+         * `editMessageText` with an `inputMessageText` and TDLib's default link preview; nothing to do with drafts. The
+         * text loses its links' tracking as a sent one does ([OutgoingLinkCleaner]).
+         */
         override suspend fun editText(
             chatId: Long,
             messageId: Long,
             text: FormattedText,
         ): Outcome<Unit> {
-            val content = TdApi.InputMessageText(text.toTdFormattedText(), null, false)
+            val content = TdApi.InputMessageText(text.cleaned().toTdFormattedText(), null, false)
             return client.request(TdApi.EditMessageText(chatId, messageId, null, content)).map {}
         }
 
+        /** `editMessageCaption`; the caption loses its links' tracking as a sent one does ([OutgoingLinkCleaner]). */
         override suspend fun editCaption(
             chatId: Long,
             messageId: Long,
             caption: FormattedText,
             showCaptionAboveMedia: Boolean,
-        ): Outcome<Unit> =
-            client
+        ): Outcome<Unit> {
+            val cleaned = caption.cleaned()
+            return client
                 .request(
                     TdApi.EditMessageCaption(
                         chatId,
                         messageId,
                         null,
-                        caption.toTdFormattedText(),
+                        cleaned.toTdFormattedText(),
                         showCaptionAboveMedia,
                     ),
                 ).map {}
+        }
+
+        private suspend fun FormattedText.cleaned(): FormattedText = outgoingLinks?.clean(this) ?: this
 
         override suspend fun delete(
             chatId: Long,

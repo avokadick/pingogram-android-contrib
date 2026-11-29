@@ -5,6 +5,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.kyralabs.pingogram.core.common.Dispatcher
+import dev.kyralabs.pingogram.core.common.PingogramDispatchers.Default
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.ProfilePhoto
@@ -14,9 +16,11 @@ import dev.kyralabs.pingogram.core.domain.repository.ContactRepository
 import dev.kyralabs.pingogram.feature.calls.ui.CameraAccess
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import java.util.Locale
 import javax.inject.Inject
@@ -72,18 +76,20 @@ class StartCallViewModel
         private val savedStateHandle: SavedStateHandle,
         contacts: ContactRepository,
         camera: CameraAccess,
+        @Dispatcher(Default) dispatcher: CoroutineDispatcher,
     ) : ViewModel() {
         private val hasCamera = camera.hasCamera()
 
         val query: StateFlow<String> = savedStateHandle.getStateFlow(KEY_QUERY, "")
 
         val uiState: StateFlow<StartCallUiState> =
-            combine(contacts.contacts(), query) { outcome, query ->
+            combine(contacts.contactProfiles(), query) { outcome, query ->
                 when (outcome) {
                     is Outcome.Failure -> StartCallUiState.Error(outcome.error)
                     is Outcome.Success -> content(outcome.value, query)
                 }
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), StartCallUiState.Loading)
+            }.flowOn(dispatcher)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), StartCallUiState.Loading)
 
         fun setQuery(query: String) {
             savedStateHandle[KEY_QUERY] = query

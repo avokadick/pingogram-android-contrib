@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.drinkless.tdlib.TdApi
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.lang.reflect.Proxy
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountsTest {
@@ -394,6 +396,23 @@ class AccountsTest {
 
             assertEquals(AccountRegistry.First, accounts.registry.value)
             assertEquals(listOf(1), deleted)
+        }
+
+    @Test
+    fun `a client that never says it closed stops being waited for, and its account still leaves the device`() =
+        runTest {
+            val accounts = accounts()
+            signIn(0, userId = 1)
+            accounts.add()
+            runCurrent()
+            signIn(1, userId = 2)
+
+            steps.getValue(1).value = AuthStep.LoggingOut
+            runCurrent()
+            advanceTimeBy(31.seconds)
+
+            assertEquals(listOf(1), deleted)
+            assertEquals(1, accounts.add())
         }
 
     @Test

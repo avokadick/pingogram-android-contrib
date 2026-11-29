@@ -131,7 +131,7 @@ class DirectMessagesViewModel internal constructor(
             }
 
     private val people =
-        combine(userRepository.users, userRepository.myUserId, senderChats, ::DirectPeople)
+        combine(userRepository.profiles, userRepository.myUserId, senderChats, ::DirectPeople)
 
     private val filters =
         combine(

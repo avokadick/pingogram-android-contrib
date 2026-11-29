@@ -34,6 +34,16 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
+- Animated stickers kept ready to play are limited by the memory they take rather than by their number, so packs
+  of large stickers take less memory.
+- New messages take less work: keyword alerts check each one without starting a task for it, and an account's
+  notification summary is posted again only when its count or name changes.
+- Someone going online or offline no longer makes the contact pickers (Start a call, Add people, a story's
+  Selected people), the home-screen widgets, reactions, poll voters, bot commands, scheduled and pinned messages,
+  topics, recent calls, story viewers, the media viewer, Catch-up, Unanswered or Cleanup redo their work, and the
+  pickers filter off the main thread.
+- Drafts and Unanswered no longer load your whole chat list: Unanswered stops at chats older than 30 days, and
+  Drafts loads more as you scroll to its end.
 - Opening and leaving a video call no longer holds up the call screen while its video is set up and taken down.
 - The Feed tab shows the channel posts already on your phone at once, then the newest ones as they arrive.
 - The emoji panel scrolls with less work: each emoji is laid out once and kept.
@@ -49,6 +59,15 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- A birthday reminder moves with its contact's birthday when they change it.
+- An account that logged out but whose connection never finished closing no longer stays on the phone: after 30
+  seconds its data is deleted anyway, and its place is free for another account.
+- "Remove tracking from links" now also cleans captions, shared files' captions and edited messages, and leaves
+  links in code exactly as you wrote them.
+- Calls: starting, answering or adding people to a call carries on when you leave the call screen; leaving a group call
+  while it connects no longer leaves you in it; and a video call you start keeps its camera when the app is in the
+  background.
+- Unanswered no longer lists Telegram's own accounts, such as the one that sends login codes.
 - Ending a call or leaving a voice chat right as it started no longer closes the app.
 - A damaged animated sticker or custom emoji no longer closes the app, and no longer keeps other stickers from
   playing: it stays still instead.

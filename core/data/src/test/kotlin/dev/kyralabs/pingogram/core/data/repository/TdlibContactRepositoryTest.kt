@@ -117,6 +117,24 @@ class TdlibContactRepositoryTest {
         }
 
     @Test
+    fun `contacts' profiles do not emit again when a contact goes online, and do when one is renamed`() =
+        runTest {
+            val repository = repository()
+            answerContacts(user(id = 7, firstName = "Grace", isContact = true))
+
+            repository.contactProfiles().test {
+                awaitItem()
+                client.emit(updateUserStatus(userId = 7, status = TdApiFixtures.onlineStatus(expires = 1_000)))
+                runCurrent()
+                expectNoEvents()
+
+                client.emit(updateUser(user(id = 7, firstName = "Ada", isContact = true)))
+
+                assertEquals("Ada", (awaitItem() as Outcome.Success).value.single().firstName)
+            }
+        }
+
+    @Test
     fun `a change of a user who is no contact does not emit the list again`() =
         runTest {
             val repository = repository()

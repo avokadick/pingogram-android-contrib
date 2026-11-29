@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.chats.ui.unanswered
 
+import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.ChatListType
 import dev.kyralabs.pingogram.core.domain.model.ChatType
 import dev.kyralabs.pingogram.core.domain.model.MessageSender
@@ -105,6 +106,20 @@ class UnansweredChatsTest {
         }
 
     @Test
+    fun `Telegram's own accounts, which send codes and notices, are never unanswered`() =
+        runTest {
+            users.setUsers(user(SERVICE), user(SUPPORT).copy(isSupport = true), user(ADA))
+            chats.setChats(
+                ChatListType.Main,
+                privateChat(SERVICE, ago = 4.days),
+                privateChat(SUPPORT, ago = 4.days),
+                privateChat(ADA, ago = 4.days),
+            )
+
+            assertEquals(listOf(ADA), ids())
+        }
+
+    @Test
     fun `fewer days take in more chats`() =
         runTest {
             lists()
@@ -144,7 +159,25 @@ class UnansweredChatsTest {
             assertEquals(ChatListType.Main, chats.loadRequests.single().first)
         }
 
+    @Test
+    fun `loading stops once the chats loaded go back further than an unanswered chat can`() =
+        runTest {
+            chats.setChats(ChatListType.Main, privateChat(ADA, ago = 4.days))
+            chats.onLoadChats = { _, _ ->
+                // Each page brings an older chat, until the fifth, the list's end.
+                val page = chats.loadRequests.size
+                val older = privateChat(OLD, ago = (20 * page).days)
+                chats.setChats(ChatListType.Main, privateChat(ADA, ago = 4.days), older)
+                Outcome.Success(page < 5)
+            }
+
+            assertEquals(listOf(false, true), unanswered.loaded.toList())
+            assertEquals(2, chats.loadRequests.size)
+        }
+
     private companion object {
+        const val SERVICE = 777_000L
+        const val SUPPORT = 42_777L
         const val ADA = 2L
         const val BOB = 3L
         const val CAROL = 4L

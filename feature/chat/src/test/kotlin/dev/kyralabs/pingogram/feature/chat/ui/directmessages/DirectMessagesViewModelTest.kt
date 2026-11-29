@@ -143,6 +143,8 @@ class DirectMessagesViewModelTest {
             )
             assertEquals(2, viewModel.uiState.value.total)
             assertEquals(1, viewModel.uiState.value.unread)
+            // Names and photos: profiles, which no one going online changes.
+            assertEquals(0, users.wholeMapCollections)
         }
 
     @Test

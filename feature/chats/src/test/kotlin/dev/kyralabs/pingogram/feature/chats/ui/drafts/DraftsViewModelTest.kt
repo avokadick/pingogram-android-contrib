@@ -11,6 +11,7 @@ import dev.kyralabs.pingogram.feature.chats.ui.ChatListFixtures.ME
 import dev.kyralabs.pingogram.feature.chats.ui.ChatListFixtures.NOW
 import dev.kyralabs.pingogram.feature.chats.ui.ChatListFixtures.chat
 import dev.kyralabs.pingogram.feature.chats.ui.ChatListFixtures.draft
+import dev.kyralabs.pingogram.feature.chats.ui.ChatListFixtures.message
 import dev.kyralabs.pingogram.feature.chats.ui.FakeChatRepository
 import dev.kyralabs.pingogram.feature.chats.ui.FakeGroupRepository
 import dev.kyralabs.pingogram.feature.chats.ui.FakeTimePatterns
@@ -105,6 +106,25 @@ class DraftsViewModelTest {
                 listOf(ChatListType.Main, ChatListType.Main, ChatListType.Main, ChatListType.Archive),
                 chats.loadRequests.map { it.first },
             )
+        }
+
+    @Test
+    fun `nothing more loads while a page of drafts is settled, and more does once the page shows its last ones`() =
+        runTest {
+            // Each list reaches back past every draft shown: none still to load could come before them.
+            val drafts = (1..21).map { chat(it.toLong(), draft = draft("draft $it", NOW.minusSeconds(it * 60L))) }
+            chats.setChats(ChatListType.Main, *drafts.toTypedArray())
+            chats.setChats(ChatListType.Archive, chat(30, lastMessage = message(30, date = NOW.minusSeconds(86_400))))
+            chats.answerLoads(Outcome.Success(true), Outcome.Success(true))
+            val viewModel = viewModel()
+            // Chat 9 is locked.
+            assertEquals(20, viewModel.chatIds.size)
+            assertEquals(emptyList<ChatListType>(), chats.loadRequests.map { it.first })
+
+            viewModel.onEvent(DraftsEvent.ShowMore)
+            runCurrent()
+
+            assertEquals(ChatListType.Main, chats.loadRequests.first().first)
         }
 
     @Test

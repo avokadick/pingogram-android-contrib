@@ -16,6 +16,8 @@ import dev.kyralabs.pingogram.core.testing.TdApiFixtures.messageText
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -33,6 +35,8 @@ import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.CoroutineContext
 
 /** New messages matched with the keyword alert words on this phone, kept for a week in a file, gone at logout. */
 @OptIn(ExperimentalCoroutinesApi::class) // runCurrent
@@ -46,13 +50,13 @@ class TdlibKeywordHitRepositoryTest {
 
     private val file get() = File(directory, TdlibKeywordHitRepository.FILE_NAME)
 
-    private fun TestScope.repository() =
+    private fun TestScope.repository(scope: CoroutineScope = backgroundScope) =
         TdlibKeywordHitRepository(
             client = client,
             settings = settings,
             chatOf = { chats[it] },
             clock = Clock,
-            scope = backgroundScope,
+            scope = scope,
             file = file,
             io = StandardTestDispatcher(testScheduler),
         )
@@ -103,6 +107,32 @@ class TdlibKeywordHitRepositoryTest {
             receive(id = 12, text = "Lunch at noon")
 
             assertTrue(repository.recent.first().isEmpty())
+        }
+
+    @Test
+    fun `a message with none of the words starts no coroutine`() =
+        runTest {
+            val started = AtomicInteger()
+            val counting =
+                object : CoroutineDispatcher() {
+                    private val inner = StandardTestDispatcher(testScheduler)
+
+                    override fun dispatch(
+                        context: CoroutineContext,
+                        block: Runnable,
+                    ) {
+                        started.incrementAndGet()
+                        inner.dispatch(context, block)
+                    }
+                }
+            repository(CoroutineScope(backgroundScope.coroutineContext + counting))
+            runCurrent()
+            val before = started.get()
+
+            repeat(50) { receive(id = 100L + it, text = "Lunch at noon") }
+
+            // One dispatch per update, the update router's own; a coroutine per message would double it.
+            assertEquals(50, started.get() - before)
         }
 
     @Test

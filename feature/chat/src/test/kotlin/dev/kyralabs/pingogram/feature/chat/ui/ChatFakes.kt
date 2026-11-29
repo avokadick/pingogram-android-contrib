@@ -68,6 +68,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onStart
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -705,7 +706,11 @@ class FakeUserRepository : UserRepository {
         userMap.value = users.associateBy { it.id }.toImmutableMap()
     }
 
-    override val users: Flow<ImmutableMap<Long, User>> = userMap
+    /** How many times a collector followed every user with their status ([users]), which most screens need not. */
+    var wholeMapCollections = 0
+        private set
+
+    override val users: Flow<ImmutableMap<Long, User>> = userMap.onStart { wholeMapCollections++ }
 
     /** As TDLib's: no new map when only a status changed. */
     override val profiles: Flow<ImmutableMap<Long, User>> =

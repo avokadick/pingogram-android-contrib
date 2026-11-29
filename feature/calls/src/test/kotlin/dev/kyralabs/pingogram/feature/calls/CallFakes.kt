@@ -64,6 +64,9 @@ class FakeCallRepository : CallRepository {
     /** When set, createCall answers only once it completes: Telegram is slow to create the call. */
     var startGate: CompletableDeferred<Unit>? = null
     var acceptResult: Outcome<Unit> = Outcome.Success(Unit)
+
+    /** When set, acceptCall answers only once it completes. */
+    var acceptGate: CompletableDeferred<Unit>? = null
     var discardResult: Outcome<Unit> = Outcome.Success(Unit)
 
     val started = mutableListOf<Pair<Long, CallProtocol>>()
@@ -116,6 +119,7 @@ class FakeCallRepository : CallRepository {
         protocol: CallProtocol,
     ): Outcome<Unit> {
         accepted += callId to protocol
+        acceptGate?.await()
         return acceptResult
     }
 

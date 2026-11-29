@@ -8,7 +8,9 @@ import com.airbnb.lottie.LottieComposition
 import com.airbnb.lottie.LottieCompositionFactory
 import com.airbnb.lottie.LottieDrawable
 import java.io.File
+import java.io.FilterInputStream
 import java.io.IOException
+import java.io.InputStream
 import java.util.zip.GZIPInputStream
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -21,20 +23,26 @@ import kotlin.math.roundToInt
  */
 class LottieStickerDecoder : StickerAnimationDecoder {
     override fun decode(file: File): StickerAnimation? {
+        var jsonBytes = 0L
         val composition =
             try {
-                GZIPInputStream(file.inputStream().buffered()).use { stream ->
-                    LottieCompositionFactory.fromJsonInputStreamSync(stream, null).value
+                CountingInputStream(GZIPInputStream(file.inputStream().buffered())).use { stream ->
+                    val parsed = LottieCompositionFactory.fromJsonInputStreamSync(stream, null).value
+                    jsonBytes = stream.count
+                    parsed
                 }
             } catch (_: IOException) {
                 null
             }
-        return composition?.takeIf { it.durationFrames >= 1f }?.let(::LottieStickerAnimation)
+        // A composition holds about what its JSON said, parsed: counted as that.
+        val byteCount = jsonBytes.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        return composition?.takeIf { it.durationFrames >= 1f }?.let { LottieStickerAnimation(it, byteCount) }
     }
 }
 
 private class LottieStickerAnimation(
     private val composition: LottieComposition,
+    override val byteCount: Int,
 ) : StickerAnimation {
     override val frameCount: Int = composition.durationFrames.roundToInt().coerceAtLeast(1)
     override val frameRate: Float = composition.frameRate.takeIf { it > 0f } ?: DEFAULT_FRAME_RATE
@@ -110,3 +118,19 @@ private const val TAG = "LottieStickerDecoder"
 
 /** Telegram's animated stickers run at 30 or 60 frames per second; a file without a rate gets the lower one. */
 private const val DEFAULT_FRAME_RATE = 30f
+
+/** Counts the bytes read through it ([count]). */
+private class CountingInputStream(
+    stream: InputStream,
+) : FilterInputStream(stream) {
+    var count = 0L
+        private set
+
+    override fun read(): Int = super.read().also { if (it >= 0) count++ }
+
+    override fun read(
+        buffer: ByteArray,
+        offset: Int,
+        length: Int,
+    ): Int = super.read(buffer, offset, length).also { if (it > 0) count += it }
+}

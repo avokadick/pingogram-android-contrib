@@ -46,7 +46,11 @@ class DraftsScreenTest {
             .assertIsDisplayed()
         composeRule.onNodeWithText("Charles Babbage", substring = true, useUnmergedTree = true).performClick()
 
-        assertEquals(listOf<DraftsEvent>(DraftsEvent.Open(content.drafts.first().chatId)), events)
+        // Every draft shows at once, the last among them: the page asks for more before the tap.
+        assertEquals(
+            listOf(DraftsEvent.ShowMore, DraftsEvent.Open(content.drafts.first().chatId)),
+            events,
+        )
     }
 
     @Test

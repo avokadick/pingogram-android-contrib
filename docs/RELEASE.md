@@ -188,7 +188,11 @@ Store listings read the fastlane metadata in `fastlane/metadata/android/en-US/` 
   - `-Ppingogram.tdlib.aar=…` takes a TDLib built from source instead of the release asset (`docs/TDLIB.md`).
 
   Still open, in the recipe as TODOs:
-  - **Telegram API values.** They would sit in clear text in the public recipe (owner decision).
+  - **Telegram API values.** F-Droid's policy puts them in clear text in the source or the public recipe, which
+    `CLAUDE.md` rule 1 forbids today: the owner's decision, before any submission
+    (`docs/adr/0030-calls-in-the-fdroid-build.md`, "F-Droid's inclusion policy").
+  - **Anti-features** `NonFreeNet` and `Ads` (Telegram's sponsored messages), a `VercodeOperation` for automatic
+    updates, and `fdroid scanner` and `fdroid build` run locally before submitting (the same section).
   - **TDLib.** Its AAR has to be packaged in the recipe as `.github/workflows/tdlib.yml` does.
   - **NTgCalls (voice calls).** Its build downloads prebuilt WebRTC, which F-Droid does not accept. Calls stay in
     F-Droid's build, as in Telegram FOSS's and Telegram X's: the call engine and WebRTC will be built from source

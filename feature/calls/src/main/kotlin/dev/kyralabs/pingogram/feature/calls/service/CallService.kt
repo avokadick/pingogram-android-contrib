@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.kyralabs.pingogram.feature.calls.ActiveCall
+import dev.kyralabs.pingogram.feature.calls.ActiveGroupCall
 import dev.kyralabs.pingogram.feature.calls.AudioRouteType
 import dev.kyralabs.pingogram.feature.calls.CallForeground
 import dev.kyralabs.pingogram.feature.calls.CallManager
@@ -27,10 +28,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -84,16 +85,13 @@ class CallService : Service() {
             }.first { it }
             stop()
         }
-        // The camera's type comes and goes with the camera: startForeground again with the types it needs.
+        // The camera's type comes and goes with the camera: startForeground again with the types it needs. Before
+        // onStartCommand, whose startForeground has the type already, only noted.
         scope.launch {
-            combine(callManager.call, groupCallManager.call) { call, group ->
-                call?.video?.camera != null || group?.video?.camera != null
-            }.distinctUntilChanged()
-                .drop(1)
-                .collect { on ->
-                    camera = on
-                    promote()
-                }
+            cameraSends(callManager.call, groupCallManager.call).collect { on ->
+                camera = on
+                if (foreground) promote()
+            }
         }
     }
 
@@ -259,3 +257,15 @@ private fun ActiveCall.wantsProximity(): Boolean {
     val route = audio.route?.type
     return talking && (route == null || route == AudioRouteType.Earpiece)
 }
+
+/**
+ * Whether the camera sends now, in a call or a voice chat, from the first value on: an outgoing video call has it on
+ * before the service starts, and the service needs the `camera` type from the start.
+ */
+internal fun cameraSends(
+    call: Flow<ActiveCall?>,
+    group: Flow<ActiveGroupCall?>,
+): Flow<Boolean> =
+    combine(call, group) { oneToOne, voiceChat ->
+        oneToOne?.video?.camera != null || voiceChat?.video?.camera != null
+    }.distinctUntilChanged()

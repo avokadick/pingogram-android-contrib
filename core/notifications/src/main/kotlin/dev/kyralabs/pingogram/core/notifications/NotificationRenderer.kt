@@ -179,7 +179,7 @@ class NotificationRenderer
 
 /** The account's user while it is signed in, with its slot; null otherwise. */
 private fun NotificationAccount.signedInUser(): Flow<Pair<Int, AccountUserName>?> =
-    combine(auth.authStep, users.myUserId, users.users) { step, myUserId, users ->
+    combine(auth.authStep, users.myUserId, users.profiles) { step, myUserId, users ->
         val user = myUserId?.let(users::get)
         if (step == AuthStep.Ready && user != null) slot to AccountUserName.of(user) else null
     }.distinctUntilChanged()
@@ -311,6 +311,9 @@ internal class AccountNotificationRenderer(
     private var lockedChatIds = emptySet<Long>()
     private var staleCancelled = false
     private var accountName: String? = null
+
+    /** What the summary says now, as [updateSummary] posted it: its count and the account's name; null while none. */
+    private var summary: Pair<Int, String?>? = null
 
     private val nameChanges = ChatNameChanges()
 
@@ -469,16 +472,21 @@ internal class AccountNotificationRenderer(
         notify(groupTag, group.id, notification)
     }
 
+    /** Posts the summary again only when what it says changed, and cancels it once, when nothing is left under it. */
     private fun updateSummary() {
         val posted = shown.values.filter { it.visible || it.locked }
-        if (posted.isEmpty()) {
+        val next =
+            posted.takeIf { it.isNotEmpty() }?.let {
+                it.sumOf { shown ->
+                    shown.group.totalCount
+                } to accountName
+            }
+        if (next == summary) return
+        summary = next
+        if (next == null) {
             manager.cancel(summaryTag, SUMMARY_ID)
         } else {
-            notify(
-                summaryTag,
-                SUMMARY_ID,
-                builder.summary(posted.sumOf { it.group.totalCount }, account.slot, accountName),
-            )
+            notify(summaryTag, SUMMARY_ID, builder.summary(next.first, account.slot, next.second))
         }
     }
 
@@ -496,6 +504,7 @@ internal class AccountNotificationRenderer(
     suspend fun clear() =
         mutex.withLock {
             shown.clear()
+            summary = null
             latest = ActiveNotifications()
             staleCancelled = false
             earlier.reset()

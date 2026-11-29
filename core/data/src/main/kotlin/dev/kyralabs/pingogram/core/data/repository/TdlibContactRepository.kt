@@ -16,6 +16,7 @@ import dev.kyralabs.pingogram.core.domain.repository.ContactRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
 import dev.kyralabs.pingogram.core.tdlib.TdlibClient
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineDispatcher
@@ -63,7 +64,12 @@ class TdlibContactRepository
         private val chatRepository: ChatRepository,
         @Dispatcher(Default) private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
     ) : ContactRepository {
-        override fun contacts(): Flow<Outcome<ImmutableList<User>>> =
+        override fun contacts(): Flow<Outcome<ImmutableList<User>>> = contactsAs(userRepository.users)
+
+        override fun contactProfiles(): Flow<Outcome<ImmutableList<User>>> = contactsAs(userRepository.profiles)
+
+        /** The contacts sorted by name, each as [users] has them: with their live status, or their profile alone. */
+        private fun contactsAs(users: Flow<ImmutableMap<Long, User>>): Flow<Outcome<ImmutableList<User>>> =
             flow {
                 val listed =
                     when (val contacts = client.request(TdApi.GetContacts())) {
@@ -83,13 +89,13 @@ class TdlibContactRepository
                         users.keys.containsAll(listed)
                     }
                 }
-                // Sorted when a profile changes, not when someone goes online: the order is the names'. The users with
-                // their live status are looked up by id, and the list emits only when a contact changed.
+                // Sorted when a profile changes, not when someone goes online: the order is the names'. The users are
+                // looked up by id in [users], and the list emits only when a contact changed there.
                 val sorted =
                     userRepository.profiles
                         .map { profiles -> sortedContactIds(profiles.values) }
                         .distinctUntilChanged()
-                        .combine(userRepository.users) { ids, users -> ids.mapNotNull(users::get).toImmutableList() }
+                        .combine(users) { ids, all -> ids.mapNotNull(all::get).toImmutableList() }
                         .distinctUntilChanged()
                         .map { Outcome.Success(it) }
                         .flowOn(dispatcher)

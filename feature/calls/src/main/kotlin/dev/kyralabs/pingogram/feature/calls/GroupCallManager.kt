@@ -10,11 +10,9 @@ import dev.kyralabs.pingogram.core.domain.model.ConferenceTarget
 import dev.kyralabs.pingogram.core.domain.model.GroupCall
 import dev.kyralabs.pingogram.core.domain.model.GroupCallParticipant
 import dev.kyralabs.pingogram.core.domain.model.GroupCallParticipantVideo
-import dev.kyralabs.pingogram.core.domain.model.GroupCallVideoQuality
 import dev.kyralabs.pingogram.core.domain.model.MessageSender
 import dev.kyralabs.pingogram.core.domain.model.NetworkStatus
 import dev.kyralabs.pingogram.core.domain.model.NetworkType
-import dev.kyralabs.pingogram.core.domain.model.StreamSegment
 import dev.kyralabs.pingogram.core.domain.repository.ConferenceCallRepository
 import dev.kyralabs.pingogram.core.domain.repository.GroupCallRepository
 import dev.kyralabs.pingogram.core.domain.repository.NetworkRepository
@@ -24,8 +22,6 @@ import dev.kyralabs.pingogram.feature.calls.engine.CallMediaState
 import dev.kyralabs.pingogram.feature.calls.engine.GroupCallMode
 import dev.kyralabs.pingogram.feature.calls.engine.GroupCallSession
 import dev.kyralabs.pingogram.feature.calls.engine.IncomingVideo
-import dev.kyralabs.pingogram.feature.calls.engine.SegmentResult
-import dev.kyralabs.pingogram.feature.calls.engine.StreamQuality
 import dev.kyralabs.pingogram.feature.calls.engine.StreamRequest
 import dev.kyralabs.pingogram.feature.calls.engine.VideoFrameSink
 import dev.kyralabs.pingogram.feature.calls.engine.VideoQuality
@@ -33,7 +29,6 @@ import dev.kyralabs.pingogram.feature.calls.system.CallSystem
 import dev.kyralabs.pingogram.feature.calls.system.SystemCall
 import dev.kyralabs.pingogram.feature.calls.system.SystemCallListener
 import dev.kyralabs.pingogram.feature.calls.system.SystemCallRequest
-import dev.kyralabs.pingogram.feature.calls.system.SystemEndCause
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -260,7 +255,8 @@ class GroupCallManager
                 val call = live ?: return
                 if (call.phase is GroupCallPhase.Ended) return
                 val id = call.groupCallId
-                scope.launch { repository.leave(id) }
+                // A conference call still joining has no id yet: connect() leaves it once TDLib answers.
+                if (id != 0) scope.launch { repository.leave(id) }
                 finish(call, GroupCallEndReason.Left)
             }
         }
@@ -534,26 +530,37 @@ class GroupCallManager
                 }
 
                 is Outcome.Success -> {
-                    call.scope.launch { session.state.collect { media -> mutex.withLock { onMedia(call, media) } } }
-                    call.scope.launch { session.mode.collect { mode -> mutex.withLock { onMode(call, mode) } } }
-                    call.scope.launch { session.streamRequests.collect { answer(call, session, it) } }
-                    call.scope.launch { call.sink.collect { session.setVideoSink(it.sink) } }
-                    call.scope.launch { call.selfSink.collect { session.setSelfVideoSink(it.sink) } }
-                    call.scope.launch { call.incoming.collect { session.receiveVideos(it) } }
-                    call.scope.launch { call.videoSinks.collect { session.setIncomingVideoSinks(it) } }
-                    call.scope.launch { session.screenEnded.collect { stopScreenSharing() } }
-                    call.scope.launch {
-                        call.camera.collect { source ->
-                            session.setCamera(source?.camera, source?.quality ?: VideoQuality.High)
-                        }
-                    }
-                    if (call.isConference) {
-                        call.scope.launch { session.unknownSources.collect { mutex.withLock { mapSources(call, it) } } }
-                    }
-                    session.connect(joined.value)
-                    repository.loadParticipants(call.groupCallId, PARTICIPANTS_PAGE)
+                    // Left while TDLib joined: the leave sent then came too early, and the account would stay in.
+                    val left = mutex.withLock { live !== call || call.phase is GroupCallPhase.Ended }
+                    if (left) repository.leave(call.groupCallId) else connectJoined(call, session, joined.value)
                 }
             }
+        }
+
+        /** Connects the engine's [session] of [call], which TDLib joined, with TDLib's answer ([params]). */
+        private suspend fun connectJoined(
+            call: Live,
+            session: GroupCallSession,
+            params: String,
+        ) {
+            call.scope.launch { session.state.collect { media -> mutex.withLock { onMedia(call, media) } } }
+            call.scope.launch { session.mode.collect { mode -> mutex.withLock { onMode(call, mode) } } }
+            call.scope.launch { session.streamRequests.collect { answer(call, session, it) } }
+            call.scope.launch { call.sink.collect { session.setVideoSink(it.sink) } }
+            call.scope.launch { call.selfSink.collect { session.setSelfVideoSink(it.sink) } }
+            call.scope.launch { call.incoming.collect { session.receiveVideos(it) } }
+            call.scope.launch { call.videoSinks.collect { session.setIncomingVideoSinks(it) } }
+            call.scope.launch { session.screenEnded.collect { stopScreenSharing() } }
+            call.scope.launch {
+                call.camera.collect { source ->
+                    session.setCamera(source?.camera, source?.quality ?: VideoQuality.High)
+                }
+            }
+            if (call.isConference) {
+                call.scope.launch { session.unknownSources.collect { mutex.withLock { mapSources(call, it) } } }
+            }
+            session.connect(params)
+            repository.loadParticipants(call.groupCallId, PARTICIPANTS_PAGE)
         }
 
         private fun onMedia(
@@ -1057,33 +1064,6 @@ class GroupCallManager
 private class SinkHolder(
     val sink: VideoFrameSink?,
 )
-
-private fun GroupCallEndReason.toSystemCause(): SystemEndCause =
-    when (this) {
-        GroupCallEndReason.Left -> SystemEndCause.Local
-        GroupCallEndReason.Ended -> SystemEndCause.Remote
-        GroupCallEndReason.Disconnected, is GroupCallEndReason.Failed -> SystemEndCause.Error
-    }
-
-private fun StreamQuality.toVideoQuality(): GroupCallVideoQuality =
-    when (this) {
-        StreamQuality.Thumbnail -> GroupCallVideoQuality.Thumbnail
-        StreamQuality.Medium -> GroupCallVideoQuality.Medium
-        StreamQuality.Full -> GroupCallVideoQuality.Full
-    }
-
-private fun StreamSegment.toSegmentResult(): SegmentResult =
-    when (this) {
-        is StreamSegment.Data -> SegmentResult.Data(bytes)
-        StreamSegment.NotReady -> SegmentResult.NotReady
-        StreamSegment.Unavailable -> SegmentResult.ResyncNeeded
-    }
-
-private fun MessageSender.id(): Long =
-    when (this) {
-        is MessageSender.User -> userId
-        is MessageSender.Chat -> chatId
-    }
 
 /** A video a voice chat receives: [participant]'s camera or shared screen ([isScreen]). */
 private data class ShownVideo(

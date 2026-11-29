@@ -122,6 +122,32 @@ class AnimatedStickersTest {
         }
 
     @Test
+    fun `decoded animations are kept by the memory they hold, not by how many there are`() =
+        runTest {
+            files.state.value = FileState.Downloaded(pulseTgs(folder.root).path, size = 100)
+            var heavyDecodes = 0
+            // Two of them hold more than the whole cache: the second makes room by dropping the first.
+            val heavy =
+                StickerAnimationDecoder {
+                    heavyDecodes++
+                    object : StickerAnimation {
+                        override val frameCount = 1
+                        override val frameRate = 1f
+                        override val byteCount = AnimatedStickers.DECODED_BYTES / 2 + 1
+
+                        override fun newRenderer() = StickerFrameRenderer { _, _ -> true }
+                    }
+                }
+            val cache = AnimatedStickers(files, heavy, Dispatchers.Unconfined, timeSource = testTimeSource)
+
+            cache.animation(1)
+            cache.animation(2)
+            cache.animation(1)
+
+            assertEquals(3, heavyDecodes)
+        }
+
+    @Test
     fun `a file that cannot be downloaded, or whose download stops, has no animation`() =
         runTest {
             files.state.value = FileState.NotDownloaded(size = 100, canBeDownloaded = false)
@@ -289,6 +315,7 @@ class AnimatedStickersTest {
                 object : StickerAnimation {
                     override val frameCount = 60
                     override val frameRate = 60f
+                    override val byteCount = 1
 
                     override fun newRenderer() =
                         StickerFrameRenderer { _, _ ->

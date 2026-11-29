@@ -86,7 +86,7 @@ class ProfileColorViewModel
         val effects: Flow<ProfileColorEffect> = effectChannel.receiveAsFlow()
 
         val uiState: StateFlow<ProfileColorUiState> =
-            combine(userRepository.myUserId, userRepository.users, accentColors.options, chosen, isSaving) {
+            combine(userRepository.myUserId, userRepository.profiles, accentColors.options, chosen, isSaving) {
                 myId,
                 users,
                 options,

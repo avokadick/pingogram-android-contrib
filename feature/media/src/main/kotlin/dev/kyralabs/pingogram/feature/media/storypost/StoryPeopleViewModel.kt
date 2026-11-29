@@ -5,6 +5,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.kyralabs.pingogram.core.common.Dispatcher
+import dev.kyralabs.pingogram.core.common.PingogramDispatchers.Default
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.ProfilePhoto
@@ -13,9 +15,11 @@ import dev.kyralabs.pingogram.core.domain.model.UserType
 import dev.kyralabs.pingogram.core.domain.repository.ContactRepository
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import java.util.Locale
 import javax.inject.Inject
@@ -60,18 +64,20 @@ internal class StoryPeopleViewModel
     constructor(
         private val savedStateHandle: SavedStateHandle,
         contacts: ContactRepository,
+        @Dispatcher(Default) dispatcher: CoroutineDispatcher,
     ) : ViewModel() {
         val query: StateFlow<String> = savedStateHandle.getStateFlow(KEY_QUERY, "")
 
         private val pickedIds = savedStateHandle.getStateFlow(KEY_PICKED, LongArray(0))
 
         val uiState: StateFlow<StoryPeopleUiState> =
-            combine(contacts.contacts(), query, pickedIds) { outcome, query, picked ->
+            combine(contacts.contactProfiles(), query, pickedIds) { outcome, query, picked ->
                 when (outcome) {
                     is Outcome.Failure -> StoryPeopleUiState.Error(outcome.error)
                     is Outcome.Success -> content(outcome.value, query, picked.toSet())
                 }
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), StoryPeopleUiState.Loading)
+            }.flowOn(dispatcher)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), StoryPeopleUiState.Loading)
 
         /** The picked users, in the order they were picked. */
         val picked: List<Long> get() = pickedIds.value.toList()

@@ -109,7 +109,7 @@ internal class ChatBotCommands(
 
     /** The commands with their bots' names, photos and usernames. */
     private val commands: Flow<ImmutableList<BotCommandItem>> =
-        combine(chatBots, users.users) { bots, known ->
+        combine(chatBots, users.profiles) { bots, known ->
             bots.commands.map { it.toItem(inGroup = bots.bot == null, known) }.toImmutableList()
         }.distinctUntilChanged()
 

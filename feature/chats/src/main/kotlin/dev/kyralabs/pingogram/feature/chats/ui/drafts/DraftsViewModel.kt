@@ -41,7 +41,7 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class DraftsViewModel internal constructor(
-    draftChats: DraftChats,
+    private val draftChats: DraftChats,
     rowInputs: SearchRowInputs,
     private val clock: WallClock,
     private val timePatterns: TimePatterns,
@@ -82,6 +82,7 @@ class DraftsViewModel internal constructor(
     fun onEvent(event: DraftsEvent) {
         when (event) {
             is DraftsEvent.Open -> effectChannel.trySend(DraftsEffect.OpenChat(event.chatId))
+            DraftsEvent.ShowMore -> draftChats.showMore()
         }
     }
 
