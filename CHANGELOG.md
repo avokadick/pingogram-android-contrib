@@ -11,8 +11,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Added
 - Without Google's services: Settings → Notifications → Push through UnifiedPush wakes Pingogram for new messages
-  through a push app such as ntfy, instead of keeping a connection open. On ntfy.sh, the default server, about 250
-  notifications a day are free, and the settings say so.
+  through a push app such as ntfy, instead of keeping a connection open.
 - Theme → Chat wallpaper colors: the whole app takes its colors from your chat wallpaper, in light and dark theme,
   for the account you are using.
 - With Telegram Premium, the emoji panel lists your emoji packs after your recent emoji: tap a custom emoji to put
