@@ -12,7 +12,7 @@ import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppButton
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageColor
 
 /** The Mini App screen's states: loading, the page with its buttons and colors, a failure, an insecure address. */
-internal class MiniAppStates : PreviewParameterProvider<MiniAppUiState> {
+internal class MiniAppPreviewStates : PreviewParameterProvider<MiniAppUiState> {
     override val values =
         sequenceOf(
             MiniAppUiState(MiniAppPage.Loading),
@@ -40,7 +40,7 @@ internal val previewContent =
 @PingogramPreviews
 @Composable
 private fun MiniAppScreenPreview(
-    @PreviewParameter(MiniAppStates::class) state: MiniAppUiState,
+    @PreviewParameter(MiniAppPreviewStates::class) state: MiniAppUiState,
 ) {
     PingogramPreview {
         MiniAppScreen(state, title = "Pizza Bot", onEvent = {}, onReload = {}, page = { Box(it) })
