@@ -18,6 +18,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -82,7 +83,8 @@ internal fun MiniAppConsentDialog(
 @Composable
 private fun dataNotice(privacyPolicyUrl: String?): AnnotatedString =
     if (privacyPolicyUrl == null) {
-        AnnotatedString(stringResource(R.string.miniapp_consent_data_no_policy))
+        val text = stringResource(R.string.miniapp_consent_data_no_policy)
+        remember(text) { AnnotatedString(text) }
     } else {
         linked(R.string.miniapp_consent_data, R.string.miniapp_consent_policy, privacyPolicyUrl)
     }
@@ -96,15 +98,19 @@ private fun linked(
 ): AnnotatedString {
     val linkText = stringResource(link)
     val text = stringResource(sentence, linkText)
-    val styles = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary))
-    val start = text.indexOf(linkText)
-    return buildAnnotatedString {
-        if (start < 0) {
-            append(text)
-        } else {
-            append(text.substring(0, start))
-            withLink(LinkAnnotation.Url(url, styles)) { append(linkText) }
-            append(text.substring(start + linkText.length))
+    val color = MaterialTheme.colorScheme.primary
+    // Remembered: a new link string each composition would have the text's links composed again, without end.
+    return remember(text, linkText, url, color) {
+        val styles = TextLinkStyles(SpanStyle(color = color))
+        val start = text.indexOf(linkText)
+        buildAnnotatedString {
+            if (start < 0) {
+                append(text)
+            } else {
+                append(text.substring(0, start))
+                withLink(LinkAnnotation.Url(url, styles)) { append(linkText) }
+                append(text.substring(start + linkText.length))
+            }
         }
     }
 }
