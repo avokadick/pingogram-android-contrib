@@ -20,13 +20,13 @@ import dev.kyralabs.pingogram.core.testing.FakeMiniAppConsentRepository
 import dev.kyralabs.pingogram.core.testing.FakeMiniAppRepository
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppEvent
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
@@ -282,10 +282,11 @@ class MiniAppViewModelTest {
                 MiniAppRoute(BOT, CHAT, MiniAppSource.Link.name, shortName = "game", requestsWriteAccess = true)
             consents.confirmed += BOT
             val link =
-                viewModel(route = linkRoute).apply {
-                    onEvent(MiniAppScreenEvent.Start(THEME))
-                    runCurrent()
-                }.uiState.value.page
+                viewModel(route = linkRoute)
+                    .apply {
+                        onEvent(MiniAppScreenEvent.Start(THEME))
+                        runCurrent()
+                    }.uiState.value.page
 
             assertEquals(MiniAppPage.Asking(MiniAppConsent("example.org", null, asksWriteAccess = false)), main)
             assertEquals(MiniAppPage.Asking(MiniAppConsent("example.org", null, asksWriteAccess = true)), link)

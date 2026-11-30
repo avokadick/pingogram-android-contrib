@@ -30,22 +30,22 @@ internal class MiniAppAsking(
         return site(options).map { site -> MiniAppConsent(hostOf(site), privacyPolicy(), asksWriteAccess) }
     }
 
-    private suspend fun site(options: MiniAppOptions): Outcome<String> =
-        with(route) {
-            when (source) {
-                MiniAppSource.Button, MiniAppSource.Keyboard -> {
-                    Outcome.Success(url)
-                }
+    private suspend fun site(options: MiniAppOptions): Outcome<String> {
+        val (chatId, botUserId) = route.chatId to route.botUserId
+        return when (source) {
+            MiniAppSource.Button, MiniAppSource.Keyboard -> {
+                Outcome.Success(route.url)
+            }
 
-                MiniAppSource.Main -> {
-                    repository.mainApp(chatId, botUserId, options, startParameter).map { it.url.url }
-                }
+            MiniAppSource.Main -> {
+                repository.mainApp(chatId, botUserId, options, route.startParameter).map { it.url.url }
+            }
 
-                MiniAppSource.Link -> {
-                    repository.linkUrl(chatId, botUserId, shortName, options, startParameter).map { it.url }
-                }
+            MiniAppSource.Link -> {
+                repository.linkUrl(chatId, botUserId, route.shortName, options, route.startParameter).map { it.url }
             }
         }
+    }
 
     /** The bot's privacy policy; null without one, or where it cannot be read now. */
     private suspend fun privacyPolicy(): String? =
