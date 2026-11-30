@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import dev.kyralabs.pingogram.core.domain.model.Wallpaper
+import dev.kyralabs.pingogram.core.ui.theme.opaqueColor
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -18,7 +19,7 @@ internal fun fillBrush(
     fill: Wallpaper.Fill,
     size: Size,
 ): Brush {
-    val colors = fill.colors.map(::opaque)
+    val colors = fill.colors.map(::opaqueColor)
     return when {
         colors.size == 1 -> SolidColor(colors.single())
         colors.size > 2 -> Brush.linearGradient(colors, Offset.Zero, Offset(size.width, size.height))
@@ -39,11 +40,3 @@ private fun rotatedGradient(
     val center = Offset(size.width / 2, size.height / 2)
     return Brush.linearGradient(colors, center - direction * half, center + direction * half)
 }
-
-/** A 24-bit RGB color, opaque. */
-private fun opaque(rgb: Int): Color =
-    Color(red = rgb shr RED_SHIFT and CHANNEL, green = rgb shr GREEN_SHIFT and CHANNEL, blue = rgb and CHANNEL)
-
-private const val CHANNEL = 0xFF
-private const val RED_SHIFT = 16
-private const val GREEN_SHIFT = 8

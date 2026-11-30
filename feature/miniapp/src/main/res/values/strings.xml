@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A bot's Mini App (REQUIREMENTS.md FR-X30, docs/adr/0044-mini-apps.md). -->
+    <string name="miniapp_more_options">More options</string>
+    <string name="miniapp_reload">Reload</string>
+    <string name="miniapp_settings">Settings</string>
+</resources>
