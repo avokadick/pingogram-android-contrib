@@ -8,7 +8,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageButton
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
@@ -113,8 +113,7 @@ private fun MiniAppPageContent(
 
         is MiniAppPage.Failed -> {
             EmptyState(
-                illustration = MaterialShapes.Cookie4Sided,
-                icon = UiR.drawable.ic_error,
+                scene = Illustrations.s06,
                 title = stringResource(R.string.miniapp_failed_title),
                 body = stringResource(R.string.miniapp_failed_body),
                 action = { TextButton(onClick = onRetry) { Text(stringResource(R.string.miniapp_try_again)) } },
@@ -123,8 +122,7 @@ private fun MiniAppPageContent(
 
         MiniAppPage.Insecure -> {
             EmptyState(
-                illustration = MaterialShapes.Cookie4Sided,
-                icon = UiR.drawable.ic_lock_open,
+                scene = Illustrations.s06,
                 title = stringResource(R.string.miniapp_insecure_title),
                 body = stringResource(R.string.miniapp_insecure_body),
             )

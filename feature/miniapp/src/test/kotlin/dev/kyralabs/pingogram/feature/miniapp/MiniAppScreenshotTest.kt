@@ -1,9 +1,11 @@
 package dev.kyralabs.pingogram.feature.miniapp
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
+import dev.kyralabs.pingogram.core.ui.illustration.LocalIllustrationStill
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppPopup
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PopupButton
@@ -54,8 +56,11 @@ class MiniAppScreenshotTest {
         themeMode: ThemeMode,
         state: MiniAppUiState,
     ) = captureRoboImage {
-        PingogramTheme(themeMode = themeMode, dynamicColor = false) {
-            MiniAppScreen(state, title = "Pizza Bot", onEvent = {}, onReload = {}, page = { Box(it) })
+        // The illustrations' still frame, as the goldens record it.
+        CompositionLocalProvider(LocalIllustrationStill provides true) {
+            PingogramTheme(themeMode = themeMode, dynamicColor = false) {
+                MiniAppScreen(state, title = "Pizza Bot", onEvent = {}, onReload = {}, page = { Box(it) })
+            }
         }
     }
 }

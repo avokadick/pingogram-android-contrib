@@ -18,7 +18,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -42,6 +41,7 @@ import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.StickerSetKind
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.windowMargin
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.sticker.StickerCover
@@ -268,21 +268,19 @@ private fun StickerSetListEmpty(
     modifier: Modifier = Modifier,
 ) {
     EmptyState(
-        illustration = MaterialShapes.Cookie9Sided,
-        icon = texts.icon,
+        scene = Illustrations.s29,
         title = stringResource(texts.emptyTitle),
         body = stringResource(texts.emptyBody),
         modifier = modifier,
     )
 }
 
-/** The page's title, footer, empty state and icon, for the archived or the trending sets of a kind. */
+/** The page's title, footer and empty state, for the archived or the trending sets of a kind. */
 private class ListTexts(
     val title: Int,
     val footer: Int,
     val emptyTitle: Int,
     val emptyBody: Int,
-    val icon: Int,
 )
 
 private fun listTexts(
@@ -296,7 +294,6 @@ private fun listTexts(
             footer = texts.archivedFooter,
             emptyTitle = R.string.settings_stickers_archived_empty_title,
             emptyBody = texts.archivedEmptyBody,
-            icon = UiR.drawable.ic_archive,
         )
     } else {
         ListTexts(
@@ -304,7 +301,6 @@ private fun listTexts(
             footer = texts.trendingFooter,
             emptyTitle = R.string.settings_stickers_trending_empty_title,
             emptyBody = texts.trendingEmptyBody,
-            icon = R.drawable.ic_trending_up,
         )
     }
 }
