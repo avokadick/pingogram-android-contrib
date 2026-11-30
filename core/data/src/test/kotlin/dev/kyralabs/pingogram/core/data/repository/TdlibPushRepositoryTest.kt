@@ -418,6 +418,25 @@ class TdlibPushRepositoryTest {
         }
 
     @Test
+    fun `catching up after a wake-up waits for the connection and held-back notifications, within its time`() =
+        runTest {
+            val repository = repository(source = null)
+            notifications.pending.value = true
+
+            val caughtUp = async { repository.catchUp(8.seconds) }
+            runCurrent()
+            client.connectionState.value = ConnectionState.Ready
+            notifications.pending.value = false
+            runCurrent()
+            assertTrue(caughtUp.await())
+
+            notifications.pending.value = true
+            val late = async { repository.catchUp(8.seconds) }
+            advanceTimeBy(9.seconds)
+            assertFalse(late.await())
+        }
+
+    @Test
     fun `the receiver id of a push comes from TDLib`() =
         runTest {
             client.on(TdApi.GetPushReceiverId::class) { TdResult.Success(TdApi.PushReceiverId(5)) }

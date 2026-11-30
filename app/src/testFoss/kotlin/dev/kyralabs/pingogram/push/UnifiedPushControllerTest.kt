@@ -24,6 +24,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.time.Duration
 
 /** [UnifiedPushController] following the switch and the accounts, with broadcasts as the distributor sends them. */
 @RunWith(RobolectricTestRunner::class)
@@ -179,6 +180,8 @@ class UnifiedPushControllerTest {
             unregistered++
             return Outcome.Success(Unit)
         }
+
+        override suspend fun catchUp(within: Duration): Boolean = true
     }
 
     /** Keeps keys as they are: these tests read no private key. */
