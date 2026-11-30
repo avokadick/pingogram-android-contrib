@@ -66,28 +66,26 @@ import kotlin.math.roundToInt
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
- * FR-A1 (`docs/DESIGN_SYSTEM.md` §6 "Welcome", board 23): Pingogram's logo among chat avatars ([WelcomeIllustration]),
+ * FR-A1 (`docs/DESIGN_SYSTEM.md` §6 "Welcome", board 23 with ADR 0046): its hero picture ([WelcomeHero], scene 09),
  * the wordmark as the heading, what Pingogram is ("Your Telegram account, in Material 3 Expressive.") and an honest
  * note that it is not Telegram's own app (CLAUDE.md rule 3), "Start messaging", Telegram's terms of service and
- * privacy policy, and Pingogram's own privacy policy. The logo morphs while "Start messaging" is pressed. On wide
- * windows and in landscape the illustration and the wordmark are the start pane, the rest the end one.
+ * privacy policy, and Pingogram's own privacy policy. On wide windows and in landscape the picture and the wordmark are
+ * the start pane, the rest the end one.
  */
 @Composable
 fun WelcomeScreen(
     onEvent: (AuthEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val startInteractions = remember { MutableInteractionSource() }
-    val isStartPressed by startInteractions.collectIsPressedAsState()
     AuthPaneLayout(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         centerVertically = true,
         header = {
-            WelcomeIllustration(isMorphed = isStartPressed, onHold = { onEvent(AuthEvent.ShowDemoDialog) })
+            WelcomeHero(onHold = { onEvent(AuthEvent.ShowDemoDialog) })
             Wordmark()
         },
-        actions = { WelcomeActions(startInteractions = startInteractions, onEvent = onEvent) },
+        actions = { WelcomeActions(onEvent = onEvent) },
     ) {
         Text(
             text = stringResource(R.string.auth_welcome_tagline),
@@ -136,10 +134,7 @@ private fun Wordmark() {
  * accepts, and Pingogram's own privacy policy, each a button of its own.
  */
 @Composable
-private fun ColumnScope.WelcomeActions(
-    startInteractions: MutableInteractionSource,
-    onEvent: (AuthEvent) -> Unit,
-) {
+private fun ColumnScope.WelcomeActions(onEvent: (AuthEvent) -> Unit) {
     AuthPrimaryButton(
         text = stringResource(R.string.auth_start_messaging),
         onClick = { onEvent(AuthEvent.StartMessaging) },
@@ -147,7 +142,6 @@ private fun ColumnScope.WelcomeActions(
         inProgress = false,
         modifier = if (isCompactWidthWindow()) Modifier.fillMaxWidth() else Modifier,
         hero = true,
-        interactionSource = startInteractions,
         trailingIcon = R.drawable.ic_arrow_forward,
     )
     Text(

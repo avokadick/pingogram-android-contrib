@@ -47,6 +47,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.graphics.shapes.RoundedPolygon
+import dev.kyralabs.pingogram.core.ui.illustration.Illustration
+import dev.kyralabs.pingogram.core.ui.illustration.IllustrationScene
 import dev.kyralabs.pingogram.core.ui.theme.rememberMorphShape
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
@@ -63,21 +65,24 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
 internal val LocalAuthFloodWait = compositionLocalOf { false }
 
 /**
- * The layout of a login step in the adaptive [AuthPaneLayout]. Its header: a [MaterialShapes] badge with an icon
+ * The layout of a login step in the adaptive [AuthPaneLayout]. Its header: the step's [illustration] where it has one
+ * (`docs/adr/0046-illustrations.md`: phone number, code, password), else a [MaterialShapes] badge with an icon
  * ([badgeShape], [badgeIcon]; [AuthHeadlineBadge]), the title (`headlineMediumEmphasized`, `docs/DESIGN_SYSTEM.md`
  * §3.3) as a heading, an optional description and [explanation]. Then [content], the step's form, and its actions as
  * one row at the bottom, within thumb's reach ([AuthActionRow]): [primaryAction] at the end, [secondaryAction] at the
  * start. In two panes the header is the start pane, the form with its actions the end one.
  *
  * @param isError whether the step shows an error, e.g. a wrong code: the badge turns into an error badge, and so it
- *   does while Telegram asks to wait ([LocalAuthFloodWait]).
+ *   does while Telegram asks to wait ([LocalAuthFloodWait]). An illustration stays as it is: the field and the
+ *   waiting banner say it.
  */
 @Composable
 internal fun AuthStepLayout(
     title: String,
-    badgeShape: RoundedPolygon,
-    @DrawableRes badgeIcon: Int,
     modifier: Modifier = Modifier,
+    badgeShape: RoundedPolygon? = null,
+    @DrawableRes badgeIcon: Int? = null,
+    illustration: IllustrationScene? = null,
     description: String? = null,
     isError: Boolean = false,
     primaryAction: (@Composable () -> Unit)? = null,
@@ -88,11 +93,15 @@ internal fun AuthStepLayout(
     AuthPaneLayout(
         modifier = modifier,
         header = {
-            AuthHeadlineBadge(
-                shape = badgeShape,
-                icon = badgeIcon,
-                isError = isError || LocalAuthFloodWait.current,
-            )
+            if (illustration != null) {
+                Illustration(illustration)
+            } else if (badgeShape != null && badgeIcon != null) {
+                AuthHeadlineBadge(
+                    shape = badgeShape,
+                    icon = badgeIcon,
+                    isError = isError || LocalAuthFloodWait.current,
+                )
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineMediumEmphasized,

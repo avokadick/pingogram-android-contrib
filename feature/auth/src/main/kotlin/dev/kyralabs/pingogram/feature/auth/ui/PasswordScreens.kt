@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.bidiIsolated
 import dev.kyralabs.pingogram.core.ui.text.errorText
@@ -38,8 +39,7 @@ fun PasswordScreen(
 ) {
     AuthStepLayout(
         title = stringResource(R.string.auth_password_title),
-        badgeShape = MaterialShapes.Cookie12Sided,
-        badgeIcon = UiR.drawable.ic_lock,
+        illustration = Illustrations.s10c,
         description = stringResource(R.string.auth_password_description),
         isError = state.error != null,
         modifier = modifier,
