@@ -40,6 +40,9 @@ class MiniAppAccessibilityChecksTest {
     fun popup() = check(withPopup)
 
     @Test
+    fun asking() = check(previewAsking)
+
+    @Test
     fun closeQuestion() = check(previewContent.copy(chrome = previewContent.chrome.copy(asksToClose = true)))
 
     @Test

@@ -18,8 +18,9 @@ import org.robolectric.annotation.Config
 
 /**
  * Goldens of the Mini App screen (`docs/TESTING.md`) around an empty page: its buttons and the page's colors in light
- * and dark, full screen, the page's popup, the question whether to close, a failure, an insecure address, and the page
- * with buttons at 200% font scale. Brand colors.
+ * and dark, full screen, the page's popup, the question whether to close, asking before the first open (with and
+ * without a privacy policy, and at 200%), a failure, an insecure address, and the page with buttons at 200% font scale.
+ * Brand colors.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = COMPACT)
@@ -46,6 +47,20 @@ class MiniAppScreenshotTest {
     @Test
     fun closeQuestionDark() =
         capture(ThemeMode.Dark, previewContent.copy(chrome = previewContent.chrome.copy(asksToClose = true)))
+
+    @Test
+    fun askingLight() = capture(ThemeMode.Light, previewAsking)
+
+    @Test
+    fun askingWithoutPolicyDark() =
+        capture(
+            ThemeMode.Dark,
+            MiniAppUiState(MiniAppPage.Asking(MiniAppConsent("pizza.example.org", null, asksWriteAccess = false))),
+        )
+
+    @Test
+    @Config(fontScale = 2f)
+    fun askingFontScale200() = capture(ThemeMode.Light, previewAsking)
 
     /** At 200% font scale (`REQUIREMENTS.md` §6.3): the title ellipsizes, the buttons grow and never clip. */
     @Test

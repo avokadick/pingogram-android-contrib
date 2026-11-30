@@ -11,7 +11,7 @@ import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppButton
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageColor
 
-/** The Mini App screen's states: loading, the page with its buttons and colors, a failure, an insecure address. */
+/** The Mini App screen's states: loading, the page with its buttons, a failure, an insecure address, asking first. */
 internal class MiniAppPreviewStates : PreviewParameterProvider<MiniAppUiState> {
     override val values =
         sequenceOf(
@@ -19,8 +19,15 @@ internal class MiniAppPreviewStates : PreviewParameterProvider<MiniAppUiState> {
             previewContent,
             MiniAppUiState(MiniAppPage.Failed(DomainError.Network)),
             MiniAppUiState(MiniAppPage.Insecure),
+            previewAsking,
         )
 }
+
+/** Asked before the first open: the bot's privacy policy, and a link's bot asking to write to the user. */
+internal val previewAsking =
+    MiniAppUiState(
+        MiniAppPage.Asking(MiniAppConsent("pizza.example.org", "https://example.org/privacy", asksWriteAccess = true)),
+    )
 
 /** A page with a main and a secondary button, the theme's secondary background as its header and background. */
 internal val previewContent =
