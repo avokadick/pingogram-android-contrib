@@ -15,8 +15,8 @@ import org.robolectric.annotation.Config
 
 /**
  * Goldens of the recent actions page (`docs/TESTING.md`): the actions in light, dark, AMOLED, high contrast, right to
- * left, a 700 dp window and twice the font size; filtered while loading, an older page that failed, none, the error
- * and loading.
+ * left, a 700 dp window and twice the font size; an older page that failed, none, the error and loading. Filtered
+ * while loading is in [ProgressLineScreenshotTest].
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = COMPACT)
@@ -43,9 +43,6 @@ class RecentActionsScreenshotTest {
     @Test
     @Config(qualifiers = "w411dp-h1600dp-xxhdpi", fontScale = 2f)
     fun actionsFontScale200() = capture(ScreenshotVariant.Light, RecentActionsPreviewData.content)
-
-    @Test
-    fun filtering() = capture(ScreenshotVariant.Light, RecentActionsPreviewData.filtering)
 
     @Test
     fun pageError() = capture(ScreenshotVariant.Light, RecentActionsPreviewData.pageError)

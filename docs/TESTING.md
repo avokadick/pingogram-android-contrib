@@ -30,7 +30,9 @@
     not depend on a wallpaper. Example: `core/ui/.../ThemeShowcaseScreenshotTest.kt`.
   - A capture without a test clock draws whatever frame an animation has reached, which varies from run to run.
     Wrap such captures in `LocalIllustrationStill provides true` (`core:ui`), so illustrations record their still
-    frame (`docs/adr/0046-illustrations.md`); each feature's `ScreenshotTheme` does.
+    frame (`docs/adr/0046-illustrations.md`); each feature's `ScreenshotTheme` does. A screen with an indeterminate
+    indicator is captured on the paused test clock instead (`mainClock.autoAdvance = false`, then a fixed
+    `advanceTimeBy`), as `ProgressLineScreenshotTest` does. Never re-record around a moving frame.
   - Goldens: `src/test/snapshots/<package>.<TestClass>.<test>.png`. Record them with
     `./gradlew :<module>:recordRoborazziDebug` and commit them; `./gradlew check` fails on any
     difference (it runs `verifyRoborazziDebug`). A plain `testDebugUnitTest` skips the captures.

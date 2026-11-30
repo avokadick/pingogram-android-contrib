@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 /**
  * Goldens of a group's or channel's settings page (`docs/TESTING.md`): a channel in light, dark, AMOLED, high
  * contrast, right to left, a 700 dp window and twice the font size; a supergroup, a basic group and its upgrade
- * question, saving, the error, and the discussion picker.
+ * question, the error, and the discussion picker. Saving is in [ProgressLineScreenshotTest].
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
@@ -61,9 +61,6 @@ class ChatSettingsScreenshotTest {
     @Test
     @Config(qualifiers = COMPACT)
     fun upgradeDialog() = capture(ScreenshotVariant.Light, ChatSettingsPreviewData.upgradeDialog)
-
-    @Test
-    fun savingLight() = capture(ScreenshotVariant.Light, ChatSettingsPreviewData.saving)
 
     @Test
     @Config(qualifiers = COMPACT)
