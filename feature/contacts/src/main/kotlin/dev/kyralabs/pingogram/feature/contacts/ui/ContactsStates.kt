@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,13 +52,10 @@ internal fun NoContacts(
     modifier: Modifier = Modifier,
 ) {
     EmptyState(
-        illustration = MaterialShapes.Clover8Leaf,
-        icon = UiR.drawable.ic_contacts_filled,
+        scene = Illustrations.s04,
         title = stringResource(R.string.contacts_empty_title),
         body = stringResource(R.string.contacts_empty_body),
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
         action = {
             Button(onClick = onAddContact, shapes = ButtonDefaults.shapes()) {
                 Text(

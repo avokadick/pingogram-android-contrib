@@ -18,7 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -182,22 +181,13 @@ private fun LazyItemScope.PinnedState(
         }
 
         is PinnedPageContent.Empty -> {
-            if (content.filtered) {
-                EmptyState(
-                    scene = Illustrations.s03,
-                    title = stringResource(R.string.pinned_none_found_title),
-                    body = stringResource(R.string.pinned_none_found_body),
-                    modifier = modifier,
-                )
-            } else {
-                EmptyState(
-                    illustration = MaterialShapes.Cookie9Sided,
-                    icon = UiR.drawable.ic_push_pin,
-                    title = stringResource(R.string.pinned_empty_title),
-                    body = stringResource(R.string.pinned_empty_body),
-                    modifier = modifier,
-                )
-            }
+            val filtered = content.filtered
+            EmptyState(
+                scene = Illustrations.s03,
+                title = stringResource(if (filtered) R.string.pinned_none_found_title else R.string.pinned_empty_title),
+                body = stringResource(if (filtered) R.string.pinned_none_found_body else R.string.pinned_empty_body),
+                modifier = modifier,
+            )
         }
 
         is PinnedPageContent.Error -> {

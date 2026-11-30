@@ -28,7 +28,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SnackbarHostState
@@ -82,8 +81,8 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * info"): a settings-style page ([InfoPageScaffold]) titled by its filter, the search bar's input field on its
  * container (not for administrators), the filters as `FilterChip`s in a row that scrolls sideways where they do not
  * fit, then the members as one segmented group ([MemberRow]) under their count, more loading as the end comes near.
- * Loading is a delayed indicator; nobody found the no-results scene (s03) after a search, else an [EmptyState] on
- * `Cookie9Sided`; a failure the error scene (s06) with "Try again". Removing a member asks with an `AlertDialog`;
+ * Loading is a delayed indicator; nobody found the no-results scene (s03) after a search, else the contacts scene
+ * (s04); a failure the error scene (s06) with "Try again". Removing a member asks with an `AlertDialog`;
  * setting a tag opens [MemberTagSheet].
  */
 @Composable
@@ -349,8 +348,8 @@ private fun MoreFailed(
 }
 
 /**
- * Nobody matches: a search that found nothing shows the no-results scene (s03); no members at all an [EmptyState] on
- * `Cookie9Sided`.
+ * Nobody matches: a search that found nothing shows the no-results scene (s03); no members at all the contacts scene
+ * (s04).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -367,8 +366,7 @@ private fun MembersEmpty(state: ChatMembersUiState) {
         )
     } else {
         EmptyState(
-            illustration = MaterialShapes.Cookie9Sided,
-            icon = UiR.drawable.ic_contacts,
+            scene = Illustrations.s04,
             title = stringResource(R.string.chat_info_members_empty),
             body = stringResource(R.string.chat_info_members_empty_body),
         )

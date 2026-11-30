@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import dev.kyralabs.pingogram.core.ui.component.CheckSwitch
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.PingogramBottomSheet
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.theme.experimentalTypography
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
@@ -213,8 +214,7 @@ private fun DoneActions(
 @Composable
 internal fun CatchUpEmpty(onBack: () -> Unit) {
     EmptyState(
-        illustration = MaterialShapes.Cookie9Sided,
-        icon = UiR.drawable.ic_done_all,
+        scene = Illustrations.s11,
         title = stringResource(R.string.catch_up_empty_title),
         body = stringResource(R.string.catch_up_empty_body),
         action = {

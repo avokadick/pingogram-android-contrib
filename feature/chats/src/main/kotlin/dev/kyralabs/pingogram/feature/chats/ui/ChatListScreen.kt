@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Scaffold
@@ -534,20 +533,16 @@ internal fun ChatListEmpty(
     when {
         kind == ChatListKind.Archive -> {
             EmptyState(
-                illustration = MaterialShapes.Pill,
-                icon = UiR.drawable.ic_archive,
+                scene = Illustrations.s08,
                 title = stringResource(R.string.chat_list_archive_empty_title),
                 body = stringResource(R.string.chat_list_archive_empty_body),
                 modifier = modifier,
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                iconColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         }
 
         isFolder -> {
             EmptyState(
-                illustration = MaterialShapes.Clover4Leaf,
-                icon = UiR.drawable.ic_chat_filled,
+                scene = Illustrations.s07,
                 title = stringResource(R.string.chat_list_folder_empty_title),
                 body = stringResource(R.string.chat_list_folder_empty_body),
                 modifier = modifier,
@@ -556,8 +551,7 @@ internal fun ChatListEmpty(
 
         else -> {
             EmptyState(
-                illustration = MaterialShapes.Cookie9Sided,
-                icon = UiR.drawable.ic_chat_filled,
+                scene = Illustrations.s01,
                 title = stringResource(R.string.chat_list_empty_title),
                 body = stringResource(R.string.chat_list_empty_body),
                 modifier = modifier,

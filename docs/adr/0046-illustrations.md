@@ -75,11 +75,11 @@ The artwork has no text: titles stay in the app, translated.
    | Scene | Screen (title string) |
    |---|---|
    | 01 | Chats tab, no chats (`chat_list_empty_title`) |
-   | 02 | A conversation without messages (`chat_empty_title`); the chats' empty detail pane |
-   | 03 | No search results, a filter that leaves nothing, a search hint; the settings' empty detail pane |
-   | 04 | Contacts tab, no contacts (`contacts_empty_title`) |
+   | 02 | A conversation without messages (`chat_empty_title`); the chats' empty detail pane; a channel's direct messages with nobody writing (`direct_empty_title`) |
+   | 03 | No search results, a filter that leaves nothing, a search hint; the settings' empty detail pane; a chat that is not found (`chat_not_found_title`); no pinned messages (`pinned_empty_title`) |
+   | 04 | Contacts tab, no contacts (`contacts_empty_title`); a group without members to show (`chat_info_members_empty`) |
    | 05 | Waiting for network, where a screen shows it as its state |
-   | 06 | Every error state ("Something went wrong", with "Try again"): the dart against a soft `Cookie4Sided` |
+   | 06 | Every error state ("Something went wrong", with "Try again"): the dart against a soft `Cookie4Sided`; media that is no longer available (`media_unavailable_title`) |
    | 07 | An empty chat folder (`chat_list_folder_empty_title`) |
    | 08 | Empty archive (`chat_list_archive_empty_title`) |
    | 11 | Catch-up done (`catch_up_empty_title`); a finished chat export |
@@ -87,8 +87,9 @@ The artwork has no text: titles stay in the app, translated.
    | 13 | Drafts · 14 Unanswered · 15 Bookmarks · 16 Reminders · 17 Scheduled messages · 18 Birthdays |
    | 19 | Channel feed (`feed_empty_title`) · 20 Forum topics · 21 Snippets · 22 Keyword alerts · 23 Focus profiles |
    | 24 | Blocked users · 25 Notification exceptions · 26 Bookmark tags · 27 Recent calls |
-   | 28 | Stories: a profile's stories and an empty story album |
+   | 28 | Stories: a profile's stories and an empty story album; a story that cannot be shown (the story viewer's notices) |
    | 29 | The GIF and sticker panels, empty (`panel_gifs_empty_title`, `panel_stickers_empty_title`) |
+   | 41 | A chat that cannot be exported (`chat_export_not_allowed_title`), besides the secret chat intro (point 8) |
 
    `EmptyState` keeps its title, body and action, and takes a scene in place of the polygon, symbol and colors.
 8. **Welcome, sign-in and explainers.**

@@ -21,7 +21,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -57,7 +56,6 @@ import dev.kyralabs.pingogram.feature.chat.ui.ChatTopBar
 import dev.kyralabs.pingogram.feature.chat.ui.forward.ChatSearchField
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
-import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
  * A channel's direct messages as its administrators see them (the owner's board 7b, `docs/DESIGN_SYSTEM.md` §6
@@ -189,22 +187,17 @@ private fun DirectBodyContent(
         }
 
         is DirectContent.Empty -> {
-            if (content.isFiltered) {
-                EmptyState(
-                    scene = Illustrations.s03,
-                    title = stringResource(R.string.direct_empty_filtered_title),
-                    body = stringResource(R.string.direct_empty_filtered_body),
-                    modifier = modifier,
-                )
-            } else {
-                EmptyState(
-                    illustration = MaterialShapes.Cookie9Sided,
-                    icon = UiR.drawable.ic_mark_chat_unread,
-                    title = stringResource(R.string.direct_empty_title),
-                    body = stringResource(R.string.direct_empty_body),
-                    modifier = modifier,
-                )
-            }
+            val filtered = content.isFiltered
+            EmptyState(
+                scene = if (filtered) Illustrations.s03 else Illustrations.s02,
+                title =
+                    stringResource(
+                        if (filtered) R.string.direct_empty_filtered_title else R.string.direct_empty_title,
+                    ),
+                body =
+                    stringResource(if (filtered) R.string.direct_empty_filtered_body else R.string.direct_empty_body),
+                modifier = modifier,
+            )
         }
 
         is DirectContent.Failed -> {
