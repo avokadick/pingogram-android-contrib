@@ -41,7 +41,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Changed
 - Empty screens, errors, the Welcome screen and the sign-in steps show illustrations, animated briefly when they
-  appear. The store reviewers' demo now opens by pressing and holding that picture on the Welcome screen.
+  appear. The store reviewers' demo now opens by pressing and holding that picture on the Welcome screen. Muted
+  words, Cleanup suggestions, Proxy, Backup & restore, Passcode lock, Two-step verification and Devices open with a
+  picture of what they do, and a secret chat's opening card shows one in place of its lock.
 - Bot keyboards now also show in forum topics and threads, when the bot sent its keyboard there; what its buttons
   send goes into that topic or thread.
 - Cleanup suggestions go over your chat list off the main thread, so the page stays smooth on accounts with many

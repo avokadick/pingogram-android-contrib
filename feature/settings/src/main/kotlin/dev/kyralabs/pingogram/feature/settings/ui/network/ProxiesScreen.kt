@@ -30,6 +30,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.ProxyKind
 import dev.kyralabs.pingogram.core.domain.model.SavedProxy
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.core.ui.text.numericContent
@@ -38,6 +39,7 @@ import dev.kyralabs.pingogram.feature.settings.R
 import dev.kyralabs.pingogram.feature.settings.ui.DestructiveDialog
 import dev.kyralabs.pingogram.feature.settings.ui.DestructiveDialogTexts
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsError
+import dev.kyralabs.pingogram.feature.settings.ui.SettingsExplainer
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsGroup
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsHeroSwitch
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsListItem
@@ -143,6 +145,7 @@ private fun ProxiesContent(
     onAddProxy: () -> Unit,
     onEditProxy: (id: Int) -> Unit,
 ) {
+    SettingsExplainer(Illustrations.s36)
     if (state.proxies.isNotEmpty()) {
         SettingsHeroSwitch(
             title = stringResource(R.string.settings_proxy_use),

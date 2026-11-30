@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.AutoLock
 import dev.kyralabs.pingogram.core.domain.model.PasscodeType
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
@@ -28,6 +29,7 @@ import dev.kyralabs.pingogram.feature.settings.ui.DestructiveDialogTexts
 import dev.kyralabs.pingogram.feature.settings.ui.RadioItem
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsBody
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsContent
+import dev.kyralabs.pingogram.feature.settings.ui.SettingsExplainer
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsGroup
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsLoading
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsPageFrame
@@ -108,7 +110,10 @@ internal fun PasscodeLockScreen(
                 }
 
                 PasscodeLockUiState.Off -> {
-                    SettingsContent(innerPadding) { PasscodeOff(onSetPasscode) }
+                    SettingsContent(innerPadding) {
+                        SettingsExplainer(Illustrations.s42)
+                        PasscodeOff(onSetPasscode)
+                    }
                 }
 
                 is PasscodeLockUiState.Verify -> {
@@ -129,7 +134,10 @@ internal fun PasscodeLockScreen(
                 }
 
                 is PasscodeLockUiState.On -> {
-                    SettingsContent(innerPadding) { PasscodeOn(shown, onEvent, onSetPasscode) }
+                    SettingsContent(innerPadding) {
+                        SettingsExplainer(Illustrations.s42)
+                        PasscodeOn(shown, onEvent, onSetPasscode)
+                    }
                 }
             }
         }
