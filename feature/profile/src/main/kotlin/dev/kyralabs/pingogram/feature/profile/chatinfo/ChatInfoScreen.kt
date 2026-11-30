@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -50,6 +49,7 @@ import dev.kyralabs.pingogram.core.ui.component.rememberItemMotion
 import dev.kyralabs.pingogram.core.ui.component.topOnly
 import dev.kyralabs.pingogram.core.ui.component.windowMargin
 import dev.kyralabs.pingogram.core.ui.component.withTop
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.errorText
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
@@ -319,7 +319,7 @@ private fun LazyGridScope.fullWidth(
     }
 }
 
-/** Why the page cannot show: an [EmptyState] on `Cookie4Sided` in `errorContainer`, with "Try again". */
+/** Why the page cannot show: an [EmptyState] with the error scene (s06), with "Try again". */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ChatInfoError(
@@ -327,10 +327,8 @@ private fun ChatInfoError(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
     EmptyState(
-        illustration = MaterialShapes.Cookie4Sided,
-        icon = UiR.drawable.ic_error,
+        scene = Illustrations.s06,
         title = stringResource(R.string.chat_info_error_title),
         body =
             if (error == DomainError.NotFound) {
@@ -339,8 +337,6 @@ private fun ChatInfoError(
                 errorText(error)
             },
         modifier = modifier,
-        containerColor = colors.errorContainer,
-        iconColor = colors.onErrorContainer,
         action = {
             Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.profile_retry), style = MaterialTheme.typography.labelLargeEmphasized)

@@ -11,6 +11,7 @@ import com.github.takahirom.roborazzi.captureScreenRoboImage
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.ui.component.LoadingIndicatorDelay
+import dev.kyralabs.pingogram.core.ui.illustration.LocalIllustrationStill
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
 import dev.kyralabs.pingogram.feature.calls.ui.COMPACT
 import org.junit.Rule
@@ -156,7 +157,10 @@ class RecentCallsScreenshotTest {
     ) {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides layoutDirection,
+                LocalIllustrationStill provides true,
+            ) {
                 PingogramTheme(themeMode = themeMode, dynamicColor = false, amoled = amoled, contrast = contrast) {
                     RecentCallsScreen(state, onEvent = {}, onBack = {})
                 }

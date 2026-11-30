@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.errorText
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.feature.contacts.R
@@ -79,14 +80,11 @@ internal fun ContactsError(
     modifier: Modifier = Modifier,
 ) {
     EmptyState(
+        scene = Illustrations.s06,
         // A soft shape: errors are no alarm (`docs/DESIGN_SYSTEM.md` §4).
-        illustration = MaterialShapes.Cookie4Sided,
-        icon = UiR.drawable.ic_error,
         title = stringResource(R.string.contacts_error_title),
         body = errorText(content.error),
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        iconColor = MaterialTheme.colorScheme.onErrorContainer,
         action = {
             Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
                 Text(

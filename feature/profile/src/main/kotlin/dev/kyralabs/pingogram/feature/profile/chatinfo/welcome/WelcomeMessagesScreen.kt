@@ -26,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
@@ -56,6 +55,7 @@ import dev.kyralabs.pingogram.core.ui.component.animateItem
 import dev.kyralabs.pingogram.core.ui.component.plusBottom
 import dev.kyralabs.pingogram.core.ui.component.rememberItemMotion
 import dev.kyralabs.pingogram.core.ui.component.windowMargin
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.errorText
 import dev.kyralabs.pingogram.core.ui.text.rememberFormattedTextStyles
 import dev.kyralabs.pingogram.core.ui.text.toAnnotatedString
@@ -76,7 +76,7 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * settings-style page ([InfoPageScaffold], "Welcome message") with the main switch on a `primaryContainer` card,
  * then, while it is on, "Messages" with how many of the limit over a card per message ([WelcomeMessageCard]), "Add
  * message", a footer, and what new members see ([WelcomePreview]). The editor is a sheet ([WelcomeEditorSheet]).
- * Loading is a delayed indicator, a failure an [EmptyState] on `Cookie4Sided` with "Try again".
+ * Loading is a delayed indicator, a failure an [EmptyState] with the error scene (s06) with "Try again".
  */
 @Composable
 internal fun WelcomeMessagesScreen(
@@ -125,12 +125,9 @@ private fun WelcomeError(
     onEvent: (WelcomeMessagesEvent) -> Unit,
 ) {
     EmptyState(
-        illustration = MaterialShapes.Cookie4Sided,
-        icon = UiR.drawable.ic_error,
+        scene = Illustrations.s06,
         title = stringResource(R.string.welcome_error_title),
         body = errorText(state.error),
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        iconColor = MaterialTheme.colorScheme.onErrorContainer,
         action = {
             Button(onClick = { onEvent(WelcomeMessagesEvent.Retry) }, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.profile_retry), style = MaterialTheme.typography.labelLargeEmphasized)

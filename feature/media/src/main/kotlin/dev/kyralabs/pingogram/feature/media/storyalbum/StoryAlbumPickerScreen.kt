@@ -54,6 +54,7 @@ import dev.kyralabs.pingogram.core.ui.component.ContentSheet
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.windowMargin
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.errorText
 import dev.kyralabs.pingogram.core.ui.theme.pingogramColors
 import dev.kyralabs.pingogram.core.ui.theme.sizes
@@ -149,13 +150,10 @@ private fun PickerBody(
 
         is StoryAlbumPickerUiState.Error -> {
             EmptyState(
-                illustration = MaterialShapes.Cookie4Sided,
-                icon = UiR.drawable.ic_error,
+                scene = Illustrations.s06,
                 title = stringResource(R.string.story_album_picker_error),
                 body = errorText(state.error),
                 modifier = body,
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                iconColor = MaterialTheme.colorScheme.onErrorContainer,
                 action = {
                     Button(onClick = { onEvent(StoryAlbumPickerEvent.Retry) }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.story_album_try_again))

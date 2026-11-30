@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
@@ -45,6 +44,7 @@ import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.animateItem
 import dev.kyralabs.pingogram.core.ui.component.rememberItemMotion
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.bidiIsolated
@@ -140,25 +140,19 @@ internal fun FeedSearchResults(
     when {
         state.query.isEmpty() -> {
             EmptyState(
-                illustration = MaterialShapes.Cookie9Sided,
-                icon = UiR.drawable.ic_search,
+                scene = Illustrations.s03,
                 title = stringResource(R.string.feed_search_hint_title),
                 body = stringResource(R.string.feed_search_hint_body),
                 modifier = body,
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
             )
         }
 
         state.isEmpty -> {
             EmptyState(
-                illustration = MaterialShapes.Sunny,
-                icon = UiR.drawable.ic_search,
+                scene = Illustrations.s03,
                 title = stringResource(R.string.search_no_results_title, state.query.bidiIsolated()).bidiIsolated(),
                 body = stringResource(R.string.search_no_results_body),
                 modifier = body,
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                iconColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         }
 

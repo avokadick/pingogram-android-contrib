@@ -44,6 +44,7 @@ import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.rememberScrollingListState
 import dev.kyralabs.pingogram.core.ui.component.windowMargin
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.errorText
@@ -181,30 +182,30 @@ private fun LazyItemScope.PinnedState(
         }
 
         is PinnedPageContent.Empty -> {
-            EmptyState(
-                illustration = MaterialShapes.Cookie9Sided,
-                icon = UiR.drawable.ic_push_pin,
-                title =
-                    stringResource(
-                        if (content.filtered) R.string.pinned_none_found_title else R.string.pinned_empty_title,
-                    ),
-                body =
-                    stringResource(
-                        if (content.filtered) R.string.pinned_none_found_body else R.string.pinned_empty_body,
-                    ),
-                modifier = modifier,
-            )
+            if (content.filtered) {
+                EmptyState(
+                    scene = Illustrations.s03,
+                    title = stringResource(R.string.pinned_none_found_title),
+                    body = stringResource(R.string.pinned_none_found_body),
+                    modifier = modifier,
+                )
+            } else {
+                EmptyState(
+                    illustration = MaterialShapes.Cookie9Sided,
+                    icon = UiR.drawable.ic_push_pin,
+                    title = stringResource(R.string.pinned_empty_title),
+                    body = stringResource(R.string.pinned_empty_body),
+                    modifier = modifier,
+                )
+            }
         }
 
         is PinnedPageContent.Error -> {
             EmptyState(
-                illustration = MaterialShapes.Cookie4Sided,
-                icon = UiR.drawable.ic_error,
+                scene = Illustrations.s06,
                 title = stringResource(R.string.pinned_error_title),
                 body = errorText(content.error),
                 modifier = modifier,
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                iconColor = MaterialTheme.colorScheme.onErrorContainer,
                 action = {
                     Button(onClick = { onEvent(PinnedPageEvent.Retry) }, shapes = ButtonDefaults.shapes()) {
                         Text(
