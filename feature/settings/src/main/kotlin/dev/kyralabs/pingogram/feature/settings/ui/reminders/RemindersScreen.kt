@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SnackbarDuration
@@ -51,6 +50,7 @@ import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.LocalChatLauncher
 import dev.kyralabs.pingogram.core.ui.component.LocalMessageLauncher
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.core.ui.text.resolve
@@ -285,8 +285,7 @@ private fun RemindersEmpty() {
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         EmptyState(
-            illustration = MaterialShapes.Cookie12Sided,
-            icon = UiR.drawable.ic_alarm,
+            scene = Illustrations.s16,
             title = stringResource(R.string.reminders_empty_title),
             body = stringResource(R.string.reminders_empty_body),
         )

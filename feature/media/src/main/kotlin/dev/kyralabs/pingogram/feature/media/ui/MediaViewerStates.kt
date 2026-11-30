@@ -3,7 +3,6 @@ package dev.kyralabs.pingogram.feature.media.ui
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,12 +43,9 @@ internal fun ViewerError(
 @Composable
 internal fun ViewerUnavailable(modifier: Modifier = Modifier) {
     EmptyState(
-        illustration = MaterialShapes.Cookie9Sided,
-        icon = UiR.drawable.ic_image_filled,
+        scene = Illustrations.s06,
         title = stringResource(R.string.media_unavailable_title),
         body = stringResource(R.string.media_unavailable_body),
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
     )
 }

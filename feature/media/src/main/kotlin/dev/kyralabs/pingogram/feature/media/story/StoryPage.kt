@@ -5,7 +5,6 @@ import android.icu.text.MeasureFormat
 import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -48,7 +47,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -92,11 +90,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.graphics.shapes.RoundedPolygon
 import dev.kyralabs.pingogram.core.domain.model.ReactionType
 import dev.kyralabs.pingogram.core.ui.component.Avatar
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.LocalVoiceChats
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.bidiIsolated
 import dev.kyralabs.pingogram.core.ui.text.userContent
 import dev.kyralabs.pingogram.core.ui.theme.pingogramColors
@@ -110,7 +108,6 @@ import dev.kyralabs.pingogram.feature.media.ui.ViewerImage
 import dev.kyralabs.pingogram.feature.media.ui.coveredBy
 import dev.kyralabs.pingogram.feature.media.ui.rememberViewerImageAlpha
 import java.util.Locale
-import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
  * The page of the current chat: its story in a 9:16 frame with `large` corners, as large as the window allows inside
@@ -330,12 +327,7 @@ private fun StoryMediaContent(
             }
 
             StoryMedia.Unsupported -> {
-                StoryNotice(
-                    R.string.story_unsupported_title,
-                    R.string.story_unsupported_body,
-                    MaterialShapes.Cookie9Sided,
-                    UiR.drawable.ic_web_stories_filled,
-                )
+                StoryNotice(R.string.story_unsupported_title, R.string.story_unsupported_body)
             }
 
             StoryMedia.Unavailable -> {
@@ -343,8 +335,6 @@ private fun StoryMediaContent(
                 StoryNotice(
                     R.string.story_unavailable_title,
                     R.string.story_unavailable_body,
-                    MaterialShapes.Cookie12Sided,
-                    UiR.drawable.ic_web_stories_filled,
                     Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
@@ -356,23 +346,18 @@ private fun StoryMediaContent(
     }
 }
 
-/** What a story that cannot be shown says instead: [title] and [body] under [illustration] with [icon]. */
+/** What a story that cannot be shown says instead: [title] and [body] under the stories scene (s28). */
 @Composable
 private fun StoryNotice(
     @StringRes title: Int,
     @StringRes body: Int,
-    illustration: RoundedPolygon,
-    @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
 ) {
     EmptyState(
-        modifier = modifier,
-        illustration = illustration,
-        icon = icon,
+        scene = Illustrations.s28,
         title = stringResource(title),
         body = stringResource(body),
-        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        iconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = modifier,
     )
 }
 

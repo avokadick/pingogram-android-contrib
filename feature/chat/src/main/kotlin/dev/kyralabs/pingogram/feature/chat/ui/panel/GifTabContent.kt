@@ -30,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SearchBarDefaults
@@ -148,8 +147,7 @@ private fun SavedGifs(
 ) {
     if (saved.isEmpty()) {
         EmptyState(
-            illustration = MaterialShapes.Cookie9Sided,
-            icon = UiR.drawable.ic_image,
+            scene = Illustrations.s29,
             title = stringResource(R.string.panel_gifs_empty_title),
             body = stringResource(R.string.panel_gifs_empty_body),
         )

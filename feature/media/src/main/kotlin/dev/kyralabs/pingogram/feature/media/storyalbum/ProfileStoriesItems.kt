@@ -14,7 +14,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,8 +42,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.ItemMotion
 import dev.kyralabs.pingogram.core.ui.component.ListNotice
-import dev.kyralabs.pingogram.core.ui.component.NoticeBadge
 import dev.kyralabs.pingogram.core.ui.component.animateItem
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.errorText
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
@@ -216,15 +215,8 @@ private fun StoriesLoading() {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun StoriesEmpty() {
-    val colors = MaterialTheme.colorScheme
     ListNotice(
-        badge =
-            NoticeBadge(
-                MaterialShapes.Cookie9Sided,
-                UiR.drawable.ic_web_stories_filled,
-                colors.primaryContainer,
-                colors.onPrimaryContainer,
-            ),
+        scene = Illustrations.s28,
         title = stringResource(R.string.profile_stories_empty),
         body = stringResource(R.string.profile_stories_empty_body),
     )
@@ -236,15 +228,8 @@ private fun StoriesError(
     state: ProfileStoriesUiState.Error,
     actions: ProfileStoriesActions,
 ) {
-    val colors = MaterialTheme.colorScheme
     ListNotice(
-        badge =
-            NoticeBadge(
-                MaterialShapes.Cookie4Sided,
-                UiR.drawable.ic_error,
-                colors.errorContainer,
-                colors.onErrorContainer,
-            ),
+        scene = Illustrations.s06,
         title = stringResource(R.string.profile_stories_error),
         body = errorText(state.error),
         // A failure is announced at once, as the shared media tabs' are.

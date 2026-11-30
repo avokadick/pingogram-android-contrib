@@ -1570,7 +1570,6 @@
         <item quantity="other">%1$s, совпадений: %2$d, удалить</item>
     </plurals>
     <string name="settings_keyword_alerts_matching">Ищет слова целиком, в любом регистре, с учётом диакритики или без неё. Числа — это совпадения за эту неделю, которые вы ещё не прочитали; они считаются на этом телефоне.</string>
-    <string name="settings_keyword_alerts_sample">запуск</string>
     <string name="settings_keyword_alerts_empty_title">Слов для оповещений пока нет</string>
     <string name="settings_keyword_alerts_empty_body">Добавьте слово, и Pingogram сообщит вам, когда кто-то его упомянет. Проверка выполняется на этом телефоне. Ваши слова никуда не отправляются.</string>
     <string name="settings_keyword_alerts_try">Попробуйте</string>

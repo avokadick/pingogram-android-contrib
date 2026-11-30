@@ -30,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -99,8 +98,7 @@ internal fun StickerTabContent(
 
         StickerTab.Empty -> {
             EmptyState(
-                illustration = MaterialShapes.Cookie9Sided,
-                icon = UiR.drawable.ic_mood,
+                scene = Illustrations.s29,
                 title = stringResource(R.string.panel_stickers_empty_title),
                 body = stringResource(R.string.panel_stickers_empty_body),
             )

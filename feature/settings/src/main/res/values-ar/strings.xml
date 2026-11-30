@@ -1656,7 +1656,6 @@
         <item quantity="other">%1$s، %2$d مطابقة، إزالة</item>
     </plurals>
     <string name="settings_keyword_alerts_matching">تطابق الكلمات الكاملة، بأي حالة أحرف، مع التشكيل أو من دونه. الأرقام هي مطابقات هذا الأسبوع التي لم تقرأها بعد، وتُحتسب على هذا الهاتف.</string>
-    <string name="settings_keyword_alerts_sample">إطلاق</string>
     <string name="settings_keyword_alerts_empty_title">لا توجد كلمات تنبيه بعد</string>
     <string name="settings_keyword_alerts_empty_body">أضف كلمة وسيخبرك Pingogram عندما يذكرها أحد. تُفحص على هذا الهاتف. ولا تُرسل كلماتك إلى أي مكان.</string>
     <string name="settings_keyword_alerts_try">جرّب</string>

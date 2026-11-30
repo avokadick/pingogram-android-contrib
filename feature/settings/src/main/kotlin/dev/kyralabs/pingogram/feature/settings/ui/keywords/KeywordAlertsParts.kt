@@ -67,6 +67,8 @@ import dev.kyralabs.pingogram.core.domain.model.KeywordAlertSettings
 import dev.kyralabs.pingogram.core.domain.model.KeywordScope
 import dev.kyralabs.pingogram.core.notifications.PingogramChannel
 import dev.kyralabs.pingogram.core.ui.component.PingogramBottomSheet
+import dev.kyralabs.pingogram.core.ui.illustration.Illustration
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.bidiIsolated
 import dev.kyralabs.pingogram.core.ui.text.userContent
 import dev.kyralabs.pingogram.core.ui.theme.sizes
@@ -200,41 +202,14 @@ internal fun KeywordsEmpty(
 }
 
 /**
- * The bell on a `Cookie9Sided` in `primary` inside a `Cookie12Sided` in `primaryContainer`, a "launch" tag on its edge
- * (decorative), over "No alert words yet" (a heading, a polite live region) and what alerts do.
+ * The keyword alerts scene (s22, `docs/adr/0046-illustrations.md`) over "No alert words yet" (a heading, a polite live
+ * region) and what alerts do.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun EmptyHeading() {
     val colors = MaterialTheme.colorScheme
-    Box(Modifier.clearAndSetSemantics {}, contentAlignment = Alignment.BottomEnd) {
-        Box(
-            Modifier
-                .size(MaterialTheme.sizes.avatarProfile)
-                .clip(MaterialShapes.Cookie12Sided.toShape())
-                .background(colors.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                Modifier
-                    .size(MaterialTheme.sizes.headlineBadge)
-                    .clip(MaterialShapes.Cookie9Sided.toShape())
-                    .background(colors.primary),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(UiR.drawable.ic_notifications), contentDescription = null, tint = colors.onPrimary)
-            }
-        }
-        Text(
-            stringResource(R.string.settings_keyword_alerts_sample),
-            modifier =
-                Modifier
-                    .background(colors.tertiaryContainer, CircleShape)
-                    .padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.extraSmall),
-            color = colors.onTertiaryContainer,
-            style = MaterialTheme.typography.labelMediumEmphasized,
-        )
-    }
+    Illustration(Illustrations.s22)
     Column(
         modifier =
             Modifier.semantics(mergeDescendants = true) {

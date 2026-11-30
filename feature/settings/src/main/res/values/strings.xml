@@ -1865,7 +1865,6 @@
     </plurals>
     <string name="settings_keyword_alerts_matching">Matches whole words, in any letter case, with or without accents. The numbers are this week\'s matches you haven\'t read yet, counted on this phone.</string>
     <!-- The empty state's sample word on its illustration -->
-    <string name="settings_keyword_alerts_sample">launch</string>
     <string name="settings_keyword_alerts_empty_title">No alert words yet</string>
     <string name="settings_keyword_alerts_empty_body">Add a word and Pingogram will tell you when someone mentions it. Checked on this phone. Your words aren\'t sent anywhere.</string>
     <string name="settings_keyword_alerts_try">Try</string>

@@ -27,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -197,8 +196,7 @@ private fun AlbumBody(
         is StoryAlbumUiState.Content -> {
             if (state.stories.isEmpty() && state.endReached) {
                 EmptyState(
-                    illustration = MaterialShapes.Cookie9Sided,
-                    icon = UiR.drawable.ic_web_stories_filled,
+                    scene = Illustrations.s28,
                     title = stringResource(R.string.story_album_empty),
                     body = stringResource(R.string.story_album_empty_body),
                     modifier = bottom,

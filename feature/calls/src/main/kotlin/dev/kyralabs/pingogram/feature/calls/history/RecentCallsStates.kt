@@ -3,7 +3,6 @@ package dev.kyralabs.pingogram.feature.calls.history
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,8 +32,7 @@ internal fun NoCalls(
         )
     } else {
         EmptyState(
-            illustration = MaterialShapes.Cookie9Sided,
-            icon = UiR.drawable.ic_call,
+            scene = Illustrations.s27,
             title = stringResource(R.string.recent_calls_empty),
             body = stringResource(R.string.recent_calls_empty_body),
             modifier = modifier,

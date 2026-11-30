@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -165,8 +164,7 @@ private fun PickerBody(
         is StoryAlbumPickerUiState.Content -> {
             if (state.stories.isEmpty()) {
                 EmptyState(
-                    illustration = MaterialShapes.Cookie9Sided,
-                    icon = UiR.drawable.ic_web_stories_filled,
+                    scene = Illustrations.s28,
                     title = stringResource(R.string.story_album_picker_none),
                     body = stringResource(R.string.story_album_picker_none_body),
                     modifier = body,

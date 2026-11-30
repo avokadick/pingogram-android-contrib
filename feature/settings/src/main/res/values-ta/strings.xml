@@ -1484,7 +1484,6 @@
         <item quantity="other">%1$s, %2$d பொருத்தங்கள், அகற்று</item>
     </plurals>
     <string name="settings_keyword_alerts_matching">முழுச் சொற்களை, எந்த எழுத்து வடிவத்திலும், உச்சரிப்புக் குறிகளுடனோ இல்லாமலோ பொருத்தும். எண்கள் நீங்கள் இன்னும் படிக்காத இந்த வாரத்தின் பொருத்தங்கள், இந்த ஃபோனில் கணக்கிடப்பட்டவை.</string>
-    <string name="settings_keyword_alerts_sample">வெளியீடு</string>
     <string name="settings_keyword_alerts_empty_title">இன்னும் எச்சரிக்கைச் சொற்கள் இல்லை</string>
     <string name="settings_keyword_alerts_empty_body">ஒரு சொல்லைச் சேருங்கள், யாராவது அதைக் குறிப்பிடும்போது Pingogram உங்களுக்குச் சொல்லும். இந்த ஃபோனில் சரிபார்க்கப்படும். உங்கள் சொற்கள் எங்கும் அனுப்பப்படாது.</string>
     <string name="settings_keyword_alerts_try">முயற்சிக்க</string>

@@ -24,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -254,8 +253,7 @@ private fun MoreTopics(
 @Composable
 private fun TopicsEmpty(modifier: Modifier = Modifier) {
     EmptyState(
-        illustration = MaterialShapes.Cookie9Sided,
-        icon = UiR.drawable.ic_mode_comment_filled,
+        scene = Illustrations.s20,
         title = stringResource(R.string.topics_empty_title),
         body = stringResource(R.string.topics_empty_body),
         modifier = modifier,
