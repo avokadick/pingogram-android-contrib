@@ -8,6 +8,8 @@ import dagger.hilt.components.SingletonComponent
 import dev.kyralabs.pingogram.background.BackgroundConnection
 import dev.kyralabs.pingogram.background.KeepConnectedController
 import dev.kyralabs.pingogram.core.domain.model.PushDelivery
+import dev.kyralabs.pingogram.push.AndroidDistributorChannel
+import dev.kyralabs.pingogram.push.DistributorChannel
 import dev.kyralabs.pingogram.push.KeystorePrivateKeyCipher
 import dev.kyralabs.pingogram.push.PrivateKeyCipher
 
@@ -24,6 +26,10 @@ interface PushDeliveryModule {
     /** UnifiedPush's Web Push keys are kept encrypted by a Keystore key (`docs/adr/0043-unifiedpush-for-foss.md`). */
     @Binds
     fun privateKeyCipher(cipher: KeystorePrivateKeyCipher): PrivateKeyCipher
+
+    /** The distributor apps, through Android's broadcasts. */
+    @Binds
+    fun distributorChannel(channel: AndroidDistributorChannel): DistributorChannel
 
     companion object {
         @Provides
