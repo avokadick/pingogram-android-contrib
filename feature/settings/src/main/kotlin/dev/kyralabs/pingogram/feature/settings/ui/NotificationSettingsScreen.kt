@@ -48,6 +48,9 @@ import dev.kyralabs.pingogram.feature.settings.ui.notifications.DailyDigestGroup
 import dev.kyralabs.pingogram.feature.settings.ui.notifications.DailyDigestUiState
 import dev.kyralabs.pingogram.feature.settings.ui.notifications.DailyDigestViewModel
 import dev.kyralabs.pingogram.feature.settings.ui.preview.SettingsPreviewData
+import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.UnifiedPushSettingsEvent
+import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.UnifiedPushSettingsUiState
+import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.UnifiedPushSettingsViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import dev.kyralabs.pingogram.core.ui.R as UiR
@@ -65,9 +68,11 @@ internal fun NotificationSettingsRoute(
     modifier: Modifier = Modifier,
     viewModel: NotificationSettingsViewModel = hiltViewModel(),
     dailyDigestViewModel: DailyDigestViewModel = hiltViewModel(),
+    unifiedPushViewModel: UnifiedPushSettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dailyDigest by dailyDigestViewModel.uiState.collectAsStateWithLifecycle()
+    val unifiedPush by unifiedPushViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -124,6 +129,8 @@ internal fun NotificationSettingsRoute(
         snackbarHostState = snackbarHostState,
         dailyDigest = dailyDigest,
         onDailyDigestEvent = dailyDigestViewModel::onEvent,
+        unifiedPush = unifiedPush,
+        onUnifiedPushEvent = unifiedPushViewModel::onEvent,
     )
 }
 
@@ -172,7 +179,7 @@ private fun ScopeGroups(
  *   notification channels there), and the chats with settings of their own;
  * - "Daily digest", its switch and its time ([DailyDigestGroup], `REQUIREMENTS.md` FR-X23), once read;
  * - "Reactions", whom the account hears of reactions and poll votes from ([NotificationSettingsPage.Reactions]);
- * - "Keep connected", where the build offers it, with its cost in battery said under the switch;
+ * - "Background", where the build offers it: "Push through UnifiedPush" and "Keep connected" ([BackgroundGroup]);
  * - "Reset all notification settings", after a destructive confirmation.
  */
 @Composable
@@ -185,6 +192,8 @@ internal fun NotificationSettingsScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     dailyDigest: DailyDigestUiState = DailyDigestUiState(),
     onDailyDigestEvent: (DailyDigestEvent) -> Unit = {},
+    unifiedPush: UnifiedPushSettingsUiState = UnifiedPushSettingsUiState(),
+    onUnifiedPushEvent: (UnifiedPushSettingsEvent) -> Unit = {},
 ) {
     SettingsPageScaffold(
         title = stringResource(R.string.settings_notifications),
@@ -218,9 +227,11 @@ internal fun NotificationSettingsScreen(
         )
         // Not in the demo: the service would keep the real accounts' connection open (docs/adr/0034).
         if (state.isKeepConnectedOffered && !LocalIsDemo.current) {
-            KeepConnectedGroup(
-                enabled = state.keepConnected,
-                onCheckedChange = { onEvent(NotificationSettingsEvent.SetKeepConnected(it)) },
+            BackgroundGroup(
+                keepConnected = state.keepConnected,
+                onKeepConnectedChange = { onEvent(NotificationSettingsEvent.SetKeepConnected(it)) },
+                unifiedPush = unifiedPush,
+                onUnifiedPushEvent = onUnifiedPushEvent,
             )
         }
         SettingsGroup {
@@ -279,6 +290,36 @@ private fun NotificationSettingsScreenWithoutKeepConnectedPreview() {
             onEvent = {},
             onOpen = {},
             onBack = {},
+        )
+    }
+}
+
+/** Push through UnifiedPush on: its push app named, ntfy.sh's daily limit said, and Keep connected not needed. */
+@PingogramPreviews
+@Composable
+private fun NotificationSettingsScreenUnifiedPushPreview() {
+    PingogramPreview {
+        NotificationSettingsScreen(
+            state = SettingsPreviewData.notifications,
+            onEvent = {},
+            onOpen = {},
+            onBack = {},
+            unifiedPush = SettingsPreviewData.unifiedPushOnNtfySh,
+        )
+    }
+}
+
+/** No push app installed: the switch stays off, says why and links to ntfy on F-Droid. */
+@PingogramPreviews
+@Composable
+private fun NotificationSettingsScreenNeedsDistributorPreview() {
+    PingogramPreview {
+        NotificationSettingsScreen(
+            state = SettingsPreviewData.notifications,
+            onEvent = {},
+            onOpen = {},
+            onBack = {},
+            unifiedPush = UnifiedPushSettingsUiState(isOffered = true, needsDistributor = true),
         )
     }
 }

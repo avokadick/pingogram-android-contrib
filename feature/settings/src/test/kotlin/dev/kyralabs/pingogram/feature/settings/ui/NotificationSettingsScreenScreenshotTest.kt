@@ -8,6 +8,7 @@ import dev.kyralabs.pingogram.core.domain.model.ScopeNotificationSettings
 import dev.kyralabs.pingogram.core.domain.model.StoryNotifications
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.feature.settings.ui.preview.SettingsPreviewData
+import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.UnifiedPushSettingsUiState
 import kotlinx.collections.immutable.toImmutableMap
 import org.junit.Rule
 import org.junit.Test
@@ -175,6 +176,41 @@ class NotificationSettingsScreenScreenshotTest {
                 onBack = {},
             )
         }
+
+    // "Background" with Push through UnifiedPush (foss), near the top while the kinds of chats load.
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun unifiedPushLight() =
+        captureUnifiedPush("unifiedPushLight", ThemeMode.Light, SettingsPreviewData.unifiedPushOnNtfySh)
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun unifiedPushDark() =
+        captureUnifiedPush("unifiedPushDark", ThemeMode.Dark, SettingsPreviewData.unifiedPushOnNtfySh)
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun unifiedPushNeedsDistributorLight() =
+        captureUnifiedPush(
+            "unifiedPushNeedsDistributorLight",
+            ThemeMode.Light,
+            UnifiedPushSettingsUiState(isOffered = true, needsDistributor = true),
+        )
+
+    private fun captureUnifiedPush(
+        name: String,
+        themeMode: ThemeMode,
+        unifiedPush: UnifiedPushSettingsUiState,
+    ) = composeRule.captureScreen(javaClass, name, themeMode) {
+        NotificationSettingsScreen(
+            state = SettingsPreviewData.notifications.copy(scopes = ScopeSettingsState.Loading),
+            onEvent = {},
+            onOpen = {},
+            onBack = {},
+            unifiedPush = unifiedPush,
+        )
+    }
 
     private fun capture(
         name: String,
