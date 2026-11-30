@@ -132,6 +132,7 @@ dependencies {
     implementation(projects.feature.contacts)
     implementation(projects.feature.feedback)
     implementation(projects.feature.media)
+    implementation(projects.feature.miniapp)
     implementation(projects.feature.profile)
     implementation(projects.feature.scanner)
     implementation(projects.feature.settings)

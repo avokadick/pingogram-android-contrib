@@ -28,6 +28,7 @@ import dev.kyralabs.pingogram.core.notifications.StorageOptimization
 import dev.kyralabs.pingogram.core.tdlib.TdlibClient
 import dev.kyralabs.pingogram.core.ui.theme.warmUpGoogleSansFlex
 import dev.kyralabs.pingogram.feature.calls.Calls
+import dev.kyralabs.pingogram.feature.miniapp.web.MiniAppProfiles
 import dev.kyralabs.pingogram.startup.FirstFrameSettings
 import dev.kyralabs.pingogram.startup.StartupTrace
 import dev.kyralabs.pingogram.startup.asyncTraceSection
@@ -107,6 +108,10 @@ class PingogramApplication :
     /** Keeps the active account's chat wallpaper seeds for the app's colors (docs/adr/0045). */
     @Inject
     lateinit var chatWallpaperThemeSeeds: dagger.Lazy<ChatWallpaperThemeSeeds>
+
+    /** Deletes the Mini Apps' WebView profile of each account that leaves the device (docs/adr/0044 point 7). */
+    @Inject
+    lateinit var miniAppProfiles: dagger.Lazy<MiniAppProfiles>
 
     /** Has the chat list offer to restore a backup after each sign-in (docs/adr/0039-local-backup-and-restore.md). */
     @Inject
@@ -237,6 +242,8 @@ class PingogramApplication :
                 proxyAutoSwitch.get().start()
                 // Keeps the active account's chat wallpaper seeds, for the app's colors when they come from it.
                 chatWallpaperThemeSeeds.get().start()
+                // Deletes the Mini Apps' WebView profile of an account that left the device, and of each that leaves.
+                miniAppProfiles.get().start()
             }
         }
     }
