@@ -72,6 +72,7 @@ import dev.kyralabs.pingogram.core.domain.repository.MessageActionRepository
 import dev.kyralabs.pingogram.core.domain.repository.MessageInteractionRepository
 import dev.kyralabs.pingogram.core.domain.repository.MessageRepository
 import dev.kyralabs.pingogram.core.domain.repository.MessageThreadRepository
+import dev.kyralabs.pingogram.core.domain.repository.MiniAppConsentRepository
 import dev.kyralabs.pingogram.core.domain.repository.MiniAppRepository
 import dev.kyralabs.pingogram.core.domain.repository.NetworkUsageRepository
 import dev.kyralabs.pingogram.core.domain.repository.NotesAndNamesRepository
@@ -389,6 +390,10 @@ object ActiveAccountModule {
 
     @Provides
     fun miniAppRepository(accounts: Accounts): MiniAppRepository = accounts.active.miniAppRepository()
+
+    @Provides
+    fun miniAppConsentRepository(accounts: Accounts): MiniAppConsentRepository =
+        accounts.active.miniAppConsentRepository()
 
     @Provides
     fun secretChatRepository(accounts: Accounts): SecretChatRepository = accounts.active.secretChatRepository()

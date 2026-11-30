@@ -20,6 +20,7 @@ import dev.kyralabs.pingogram.core.data.repository.FileBirthdayReminderRepositor
 import dev.kyralabs.pingogram.core.data.repository.FileBookmarkRepository
 import dev.kyralabs.pingogram.core.data.repository.FileChatNoteRepository
 import dev.kyralabs.pingogram.core.data.repository.FileChatOpeningsRepository
+import dev.kyralabs.pingogram.core.data.repository.FileMiniAppConsentRepository
 import dev.kyralabs.pingogram.core.data.repository.FileReminderRepository
 import dev.kyralabs.pingogram.core.data.repository.FileSnippetRepository
 import dev.kyralabs.pingogram.core.data.repository.FileTranscriptRepository
@@ -202,6 +203,7 @@ import dev.kyralabs.pingogram.core.domain.repository.MessageActionRepository
 import dev.kyralabs.pingogram.core.domain.repository.MessageInteractionRepository
 import dev.kyralabs.pingogram.core.domain.repository.MessageRepository
 import dev.kyralabs.pingogram.core.domain.repository.MessageThreadRepository
+import dev.kyralabs.pingogram.core.domain.repository.MiniAppConsentRepository
 import dev.kyralabs.pingogram.core.domain.repository.MiniAppRepository
 import dev.kyralabs.pingogram.core.domain.repository.NetworkRepository
 import dev.kyralabs.pingogram.core.domain.repository.NetworkUsageRepository
@@ -507,6 +509,9 @@ interface RepositoryModule {
 
     @Binds
     fun miniAppRepository(repository: TdlibMiniAppRepository): MiniAppRepository
+
+    @Binds
+    fun miniAppConsentRepository(repository: FileMiniAppConsentRepository): MiniAppConsentRepository
 
     @Binds
     fun secretChatRepository(repository: TdlibSecretChatRepository): SecretChatRepository
