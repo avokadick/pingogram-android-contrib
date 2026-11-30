@@ -61,13 +61,17 @@ class MiniAppViewModelTest {
         }
 
     @Test
-    fun `waits for the screen's colors before asking for the address`() =
+    fun `asks for the address once the screen gives its colors, and only once`() =
         runTest {
             val viewModel = viewModel()
             runCurrent()
-
             assertEquals(MiniAppPage.Loading, viewModel.uiState.value.page)
             assertTrue(repository.opened.isEmpty())
+
+            repeat(2) { viewModel.onEvent(MiniAppScreenEvent.Start(THEME)) }
+            runCurrent()
+
+            assertEquals(1, repository.opened.size)
         }
 
     @Test
@@ -78,17 +82,6 @@ class MiniAppViewModelTest {
             assertEquals(listOf(BUTTON_URL), repository.opened)
             assertEquals(THEME, repository.lastOptions?.theme)
             assertEquals(MiniAppPage.Shown(MiniAppUrl(FakeMiniAppRepository.URL, true)), viewModel.uiState.value.page)
-        }
-
-    @Test
-    fun `the screen starting again keeps the page`() =
-        runTest {
-            val viewModel = started()
-
-            viewModel.onEvent(MiniAppScreenEvent.Start(THEME))
-            runCurrent()
-
-            assertEquals(1, repository.opened.size)
         }
 
     @Test
@@ -132,30 +125,22 @@ class MiniAppViewModelTest {
         }
 
     @Test
-    fun `closing ends the launch once and leaves the screen`() =
+    fun `closing ends the launch once and leaves the screen, and so does leaving it`() =
         runTest {
-            val viewModel = started()
-
-            viewModel.effects.test {
-                viewModel.onEvent(MiniAppScreenEvent.Close)
+            val closing = started()
+            closing.effects.test {
+                closing.onEvent(MiniAppScreenEvent.Close)
                 runCurrent()
-                clear(viewModel)
+                clear(closing)
                 runCurrent()
 
                 assertEquals(MiniAppEffect.Close, awaitItem())
             }
             assertEquals(listOf(FakeMiniAppRepository.LAUNCH_ID), repository.closed)
-        }
 
-    @Test
-    fun `leaving the screen ends the launch`() =
-        runTest {
-            val viewModel = started()
-
-            clear(viewModel)
+            clear(started())
             runCurrent()
-
-            assertEquals(listOf(FakeMiniAppRepository.LAUNCH_ID), repository.closed)
+            assertEquals(2, repository.closed.size)
         }
 
     @Test
