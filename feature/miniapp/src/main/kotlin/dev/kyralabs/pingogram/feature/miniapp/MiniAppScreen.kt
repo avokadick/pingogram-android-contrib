@@ -34,8 +34,9 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * A bot's Mini App on its own screen (`docs/adr/0044-mini-apps.md` point 4, `docs/DESIGN_SYSTEM.md` §6 "Mini App"): a
  * top bar with the bot's [title], close and a menu (Reload, the bot's settings where the page has them), the [page],
  * and the page's main and secondary buttons in a bottom bar. Full screen hides the top bar. The header, background and
- * bottom bar take the page's colors, with text that stands out on them. The page's popup and the question whether to
- * close, where the page asked for it, show as dialogs.
+ * bottom bar take the page's colors, with text that stands out on them. Before the first open of the bot's Mini App,
+ * the user is asked ([MiniAppConsentDialog]); the page's popup and the question whether to close, where the page asked
+ * for it, show as dialogs too.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,6 +90,14 @@ internal fun MiniAppScreen(
             MiniAppPageContent(shown, page, onRetry = { onEvent(MiniAppScreenEvent.Retry) })
         }
     }
+    (state.page as? MiniAppPage.Asking)?.let { asking ->
+        MiniAppConsentDialog(
+            botName = title,
+            consent = asking.consent,
+            onOpen = { onEvent(MiniAppScreenEvent.Agree(it)) },
+            onCancel = { onEvent(MiniAppScreenEvent.Close) },
+        )
+    }
     chrome.popup?.let { popup -> MiniAppPopupDialog(popup) { onEvent(MiniAppScreenEvent.PopupClosed(it)) } }
     if (chrome.asksToClose) {
         MiniAppCloseDialog(
@@ -108,7 +117,12 @@ private fun MiniAppPageContent(
     onRetry: () -> Unit,
 ) {
     when (shown) {
-        MiniAppPage.Loading, is MiniAppPage.Asking -> {
+        // Nothing loads while the user is asked: the dialog shows over the empty page.
+        is MiniAppPage.Asking -> {
+            Box(Modifier.fillMaxSize())
+        }
+
+        MiniAppPage.Loading -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { DelayedLoadingIndicator() }
         }
 
