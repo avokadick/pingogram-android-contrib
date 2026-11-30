@@ -10,10 +10,10 @@ import dev.kyralabs.pingogram.core.data.repository.FileBirthdayReminderRepositor
 import dev.kyralabs.pingogram.core.data.repository.FileBookmarkRepository
 import dev.kyralabs.pingogram.core.data.repository.FileChatNoteRepository
 import dev.kyralabs.pingogram.core.data.repository.FileChatOpeningsRepository
+import dev.kyralabs.pingogram.core.data.repository.FileMiniAppConsentRepository
 import dev.kyralabs.pingogram.core.data.repository.FileReminderRepository
 import dev.kyralabs.pingogram.core.data.repository.FileSnippetRepository
 import dev.kyralabs.pingogram.core.data.repository.FileTranscriptRepository
-import dev.kyralabs.pingogram.core.data.repository.FileMiniAppConsentRepository
 import dev.kyralabs.pingogram.core.data.repository.FileUnansweredDismissalRepository
 import dev.kyralabs.pingogram.core.data.repository.TdlibAccentColorRepository
 import dev.kyralabs.pingogram.core.data.repository.TdlibAccountFreezeRepository
