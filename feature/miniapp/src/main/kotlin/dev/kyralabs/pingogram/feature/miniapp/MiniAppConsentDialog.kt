@@ -2,6 +2,7 @@ package dev.kyralabs.pingogram.feature.miniapp
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -18,25 +19,20 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withLink
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 
 /**
  * Before the first open of a bot's Mini App on this account (`docs/adr/0044-mini-apps.md` point 3), an `AlertDialog`:
  * "Open Pizza Bot?", that it is the bot's own website ([MiniAppConsent.host]) made by its developer, not by Telegram
- * or Pingogram; what Telegram gives it and where its privacy policy is (or `/privacy`); Telegram's Mini Apps terms;
+ * or Pingogram; what Telegram gives it, and that its privacy policy says what it does with it (or to send `/privacy`
+ * to the bot without one); "Privacy policy" and Telegram's "Mini Apps terms" as buttons that open them in the browser;
  * for a link whose bot asks, "Allow Pizza Bot to send me messages" as a checkbox row, on at first as the login
  * button's dialog. "Cancel" closes the Mini App, "Open" opens it ([onOpen] with the checkbox).
  */
@@ -58,8 +54,16 @@ internal fun MiniAppConsentDialog(
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
             ) {
                 Text(stringResource(R.string.miniapp_consent_site, botName, consent.host))
-                Text(dataNotice(consent.privacyPolicyUrl))
-                Text(linked(R.string.miniapp_consent_terms, R.string.miniapp_consent_terms_link, TERMS_URL))
+                val data =
+                    if (consent.privacyPolicyUrl ==
+                        null
+                    ) {
+                        R.string.miniapp_consent_data_no_policy
+                    } else {
+                        R.string.miniapp_consent_data
+                    }
+                Text(stringResource(data))
+                ConsentLinks(consent.privacyPolicyUrl)
                 if (consent.asksWriteAccess) {
                     WriteAccessRow(botName, allowWriteAccess) { allowWriteAccess = it }
                 }
@@ -79,38 +83,23 @@ internal fun MiniAppConsentDialog(
     )
 }
 
-/** What Telegram gives the Mini App, and its privacy policy linked, or `/privacy` where the bot has none. */
-@Composable
-private fun dataNotice(privacyPolicyUrl: String?): AnnotatedString =
-    if (privacyPolicyUrl == null) {
-        val text = stringResource(R.string.miniapp_consent_data_no_policy)
-        remember(text) { AnnotatedString(text) }
-    } else {
-        linked(R.string.miniapp_consent_data, R.string.miniapp_consent_policy, privacyPolicyUrl)
-    }
+/** What Telegram gives the Mini App, and where it says what it does with it. */
+private fun dataNotice(hasPolicy: Boolean) =
+    if (hasPolicy) R.string.miniapp_consent_data else R.string.miniapp_consent_data_no_policy
 
-/** Sentence [sentence] with its `%1$s` as link text [link] that opens [url] in the browser. */
+/** The bot's privacy policy, where it has one, and Telegram's Mini Apps terms: buttons opening them in the browser. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun linked(
-    sentence: Int,
-    link: Int,
-    url: String,
-): AnnotatedString {
-    val linkText = stringResource(link)
-    val text = stringResource(sentence, linkText)
-    val color = MaterialTheme.colorScheme.primary
-    // Remembered: a new link string each composition would have the text's links composed again, without end.
-    return remember(text, linkText, url, color) {
-        val styles = TextLinkStyles(SpanStyle(color = color))
-        val start = text.indexOf(linkText)
-        buildAnnotatedString {
-            if (start < 0) {
-                append(text)
-            } else {
-                append(text.substring(0, start))
-                withLink(LinkAnnotation.Url(url, styles)) { append(linkText) }
-                append(text.substring(start + linkText.length))
+private fun ConsentLinks(privacyPolicyUrl: String?) {
+    val uriHandler = LocalUriHandler.current
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
+        if (privacyPolicyUrl != null) {
+            TextButton(onClick = { uriHandler.openUri(privacyPolicyUrl) }, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.miniapp_consent_policy))
             }
+        }
+        TextButton(onClick = { uriHandler.openUri(TERMS_URL) }, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(R.string.miniapp_consent_terms))
         }
     }
 }
