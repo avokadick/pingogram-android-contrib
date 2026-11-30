@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.miniapp
 
+import dev.kyralabs.pingogram.core.domain.model.LinkTarget
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppAnswer
 import dev.kyralabs.pingogram.feature.miniapp.bridge.Requested
@@ -26,4 +27,22 @@ sealed interface MiniAppEffect {
 
     /** The page tried to take a payment: a snackbar says Pingogram offers none (`REQUIREMENTS.md` §1.2). */
     data object NoPayments : MiniAppEffect
+
+    /** Open [url] (`https`, `http`) in the browser, only if the user just tapped in the page (`web_app_open_link`). */
+    data class OpenLink(
+        val url: String,
+    ) : MiniAppEffect {
+        override fun toString() = "OpenLink(…)"
+    }
+
+    /** A Telegram link the page opened leads to [target]: the app opens it above the Mini App, which stays open. */
+    data class OpenTarget(
+        val target: LinkTarget,
+    ) : MiniAppEffect
+
+    /**
+     * A Telegram link the page opened leads nowhere Pingogram goes (an invoice or Stars purchase, a kind it does not
+     * open, nothing), or could not be read: a snackbar, never a browser.
+     */
+    data object LinkUnavailable : MiniAppEffect
 }

@@ -12,7 +12,8 @@ import dev.kyralabs.pingogram.feature.miniapp.bridge.RequestAnswers
  * The screen after page event [event] (https://core.telegram.org/api/web-events). Whatever the page waits for is
  * answered: refusals with their documented answer, an invoice unpaid with a snackbar, no location (ADR 0044 point 6).
  * Until the user can decide them in Pingogram's own dialogs, write access and the phone number answer cancelled and
- * custom methods unsupported; links, data, inline queries and prepared messages do nothing yet.
+ * custom methods unsupported; data, inline queries and prepared messages do nothing yet. A web link opens only if it
+ * is `https` or `http`; a Telegram link is resolved by the view model.
  */
 internal fun MiniAppChrome.after(event: MiniAppEvent): PageUpdate =
     when (event) {
@@ -52,14 +53,23 @@ internal fun MiniAppChrome.after(event: MiniAppEvent): PageUpdate =
 
         is MiniAppEvent.InvokeCustomMethod -> refuseMethod(event.requestId)
 
+        is MiniAppEvent.OpenLink -> openWebLink(event.url)
+
         MiniAppEvent.Expand,
-        is MiniAppEvent.OpenLink,
         is MiniAppEvent.OpenTelegramLink,
         is MiniAppEvent.SendData,
         is MiniAppEvent.SwitchInlineQuery,
         is MiniAppEvent.SendPreparedMessage,
         -> PageUpdate(this)
     }
+
+/** A web address the browser may open, `https` or `http`, goes to the screen; any other scheme does nothing. */
+private fun MiniAppChrome.openWebLink(url: String): PageUpdate {
+    val web = WEB_SCHEMES.any { url.startsWith(it, ignoreCase = true) }
+    return if (web) sends(MiniAppEffect.OpenLink(url)) else PageUpdate(this)
+}
+
+private val WEB_SCHEMES = listOf("https://", "http://")
 
 /** A button the page set up, or null where it hides it: not visible, or without text. */
 private fun MiniAppButton.shown() = takeIf { it.isVisible && it.text.isNotBlank() }

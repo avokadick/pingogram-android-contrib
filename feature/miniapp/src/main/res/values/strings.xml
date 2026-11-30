@@ -18,4 +18,5 @@
     <string name="miniapp_close_confirm">Close</string>
     <string name="miniapp_close_keep">Cancel</string>
     <string name="miniapp_no_payments">Pingogram doesn\'t take payments, so this payment was cancelled.</string>
+    <string name="miniapp_link_unavailable">Pingogram can\'t open this link.</string>
 </resources>

@@ -7,11 +7,14 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.kyralabs.pingogram.core.common.ApplicationScope
 import dev.kyralabs.pingogram.core.common.result.Outcome
+import dev.kyralabs.pingogram.core.domain.model.LinkTarget
 import dev.kyralabs.pingogram.core.domain.model.MiniAppOptions
 import dev.kyralabs.pingogram.core.domain.model.MiniAppTheme
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
+import dev.kyralabs.pingogram.core.domain.repository.LinkRepository
 import dev.kyralabs.pingogram.core.domain.repository.MiniAppRepository
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
+import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -35,14 +38,16 @@ import javax.inject.Inject
 class MiniAppViewModel internal constructor(
     private val route: MiniAppRoute,
     private val repository: MiniAppRepository,
+    private val links: LinkRepository,
     private val applicationScope: CoroutineScope,
 ) : ViewModel() {
     @Inject
     internal constructor(
         savedStateHandle: SavedStateHandle,
         repository: MiniAppRepository,
+        links: LinkRepository,
         @ApplicationScope applicationScope: CoroutineScope,
-    ) : this(savedStateHandle.toRoute<MiniAppRoute>(), repository, applicationScope)
+    ) : this(savedStateHandle.toRoute<MiniAppRoute>(), repository, links, applicationScope)
 
     private val source =
         checkNotNull(MiniAppSource.entries.firstOrNull { it.name == route.source }) { "No source ${route.source}" }
@@ -71,7 +76,10 @@ class MiniAppViewModel internal constructor(
             MiniAppScreenEvent.Close -> apply(uiState.value.chrome.afterCloseRequest())
             MiniAppScreenEvent.ConfirmClose -> close()
             MiniAppScreenEvent.Back -> apply(uiState.value.chrome.afterBack())
-            is MiniAppScreenEvent.Page -> apply(uiState.value.chrome.after(event.event))
+            is MiniAppScreenEvent.Page -> {
+                val link = event.event as? MiniAppEvent.OpenTelegramLink
+                if (link != null) openTelegramLink(link.pathFull) else apply(uiState.value.chrome.after(event.event))
+            }
             is MiniAppScreenEvent.Press -> apply(uiState.value.chrome.afterPress(event.button))
             is MiniAppScreenEvent.PopupClosed -> apply(uiState.value.chrome.afterPopupClosed(event.buttonId))
         }
@@ -81,6 +89,24 @@ class MiniAppViewModel internal constructor(
         mutableUiState.update { it.copy(chrome = update.chrome) }
         update.effects.forEach(effectChannel::trySend)
         if (update.closes) close()
+    }
+
+    /**
+     * A Telegram link the page opened (`https://t.me` + [path]) is resolved with [LinkRepository.resolve], which only
+     * reads: a target the app opens goes above the Mini App; anything else, invoices and Stars purchases included, is
+     * a snackbar (ADR 0044 point 6).
+     */
+    private fun openTelegramLink(path: String) {
+        if (!path.startsWith("/")) return
+        viewModelScope.launch {
+            val target = (links.resolve(TELEGRAM + path) as? Outcome.Success)?.value
+            val effect =
+                when (target) {
+                    null, is LinkTarget.Unsupported, is LinkTarget.NotFound -> MiniAppEffect.LinkUnavailable
+                    else -> MiniAppEffect.OpenTarget(target)
+                }
+            effectChannel.trySend(effect)
+        }
     }
 
     private fun load(theme: MiniAppTheme) {
@@ -149,3 +175,6 @@ class MiniAppViewModel internal constructor(
 private val MiniAppPage.canRetry get() = this is MiniAppPage.Failed || this == MiniAppPage.Insecure
 
 private const val HTTPS = "https://"
+
+/** Where `web_app_open_tg_link`'s `path_full` leads. */
+private const val TELEGRAM = "https://t.me"

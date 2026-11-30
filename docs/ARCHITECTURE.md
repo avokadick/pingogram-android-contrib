@@ -960,7 +960,10 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   JavaScript and DOM storage are on; file and content access, geolocation and mixed content off; camera, microphone
   and location prompts refused. `MiniAppScreenRoute` hosts the WebView (`MiniAppWebView`, `AndroidView`, destroyed
   on release) in `MiniAppScreen`, hands the view model's answers to the page, measures the viewport and sends the
-  theme again when either changes; `miniAppScreen` / `navigateToMiniApp` put it in `:app`'s graph, full screen. `MiniAppProfiles` keeps one WebView profile per account (`miniapps-<slot>`), deleted
+  theme again when either changes; `miniAppScreen` / `navigateToMiniApp` put it in `:app`'s graph, full screen. The
+  page's links: a web link (`https`, `http`) opens in the browser only within a second of the user's tap in the page;
+  a Telegram link is resolved (`LinkRepository.resolve`) and its target opened above the Mini App, which stays open,
+  anything it does not open (invoices and Stars purchases included) a snackbar, never a browser. `MiniAppProfiles` keeps one WebView profile per account (`miniapps-<slot>`), deleted
   when the account leaves the device (started with `:app`'s other starters); without profiles, cookies and storage are
   cleared when a Mini App closes.
 - **Inline bots** (FR-C5, "@gif cats"): `core:domain`'s `InlineBotRepository` (`TdlibInlineBotRepository`, `core:data`,
