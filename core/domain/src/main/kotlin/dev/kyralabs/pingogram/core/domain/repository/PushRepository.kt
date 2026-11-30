@@ -2,6 +2,7 @@ package dev.kyralabs.pingogram.core.domain.repository
 
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.time.Duration
 
 /**
  * Push notifications for one account (`REQUIREMENTS.md` FR-N3, `docs/adr/0004-push-delivery.md`): the device's push
@@ -44,6 +45,13 @@ interface PushRepository {
 
     /** Tells Telegram to send this account's pushes nowhere any more: `deviceTokenWebPush` with an empty endpoint. */
     suspend fun unregisterWebPush(): Outcome<Unit>
+
+    /**
+     * Waits until this account's TDLib is connected and holds no notification back, for at most [within]: a
+     * UnifiedPush push only wakes the account (`docs/adr/0043-unifiedpush-for-foss.md`), and TDLib then fetches what
+     * is new and posts its notifications by itself. True once it has, false when [within] ran out first.
+     */
+    suspend fun catchUp(within: Duration): Boolean
 
     /**
      * Hands a received push to TDLib: its [data] fields as the push service delivered them, the time Telegram sent it

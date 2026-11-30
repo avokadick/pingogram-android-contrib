@@ -34,6 +34,7 @@ import java.util.Optional
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import kotlin.jvm.optionals.getOrNull
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -155,6 +156,12 @@ class TdlibPushRepository
 
         override suspend fun unregisterWebPush(): Outcome<Unit> =
             registerDevice(TdApi.DeviceTokenWebPush("", "", ""), otherUsers = null)
+
+        override suspend fun catchUp(within: Duration): Boolean =
+            withTimeoutOrNull(within) {
+                client.connectionState.first { it == ConnectionState.Ready }
+                notificationRepository.hasPendingNotifications.first { !it }
+            } != null
 
         private suspend fun register(
             token: String,

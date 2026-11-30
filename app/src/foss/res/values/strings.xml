@@ -8,4 +8,10 @@
     <string name="keep_connected_notification_text">Pingogram stays connected in the background, so messages arrive at once</string>
     <!-- The notification's action that turns "Keep connected" off. -->
     <string name="keep_connected_turn_off">Turn off</string>
+    <!-- UnifiedPush (foss builds, docs/adr/0043-unifiedpush-for-foss.md): the push app ended or refused Pingogram's
+         registration, and push turned off. -->
+    <string name="unified_push_lost_title">Push notifications stopped</string>
+    <string name="unified_push_lost_text">Your push app ended Pingogram\'s registration. Turn push on again in Settings → Notifications, or use Keep connected.</string>
+    <!-- Shown only before Android 12, while Pingogram checks for new messages after a push. -->
+    <string name="unified_push_checking">Checking for new messages</string>
 </resources>

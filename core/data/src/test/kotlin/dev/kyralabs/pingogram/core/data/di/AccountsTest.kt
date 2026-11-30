@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.lang.reflect.Proxy
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -339,6 +340,8 @@ class AccountsTest {
         ): Outcome<Unit> = Outcome.Success(Unit)
 
         override suspend fun unregisterWebPush(): Outcome<Unit> = Outcome.Success(Unit)
+
+        override suspend fun catchUp(within: Duration): Boolean = true
     }
 
     @Test
