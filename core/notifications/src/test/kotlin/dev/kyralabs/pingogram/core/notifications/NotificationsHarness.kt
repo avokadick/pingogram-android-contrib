@@ -74,6 +74,9 @@ internal class NotificationsHarness(
     val chatNotes = FakeChatNoteRepository()
     val notesAndNames = FakeNotesAndNamesRepository()
     val mutedWords = FakeMutedWordsRepository()
+
+    /** The swipes kept on this device, in the file the renderer reads, as [NotificationActionReceiver] records them. */
+    val dismissed = DismissedGroups(context)
     val account = NotificationAccount(slot, notifications, auth, chatLock, chats, users, groups, files, chatNotes)
 
     /** The device's accounts the renderer follows: this one; tests add others ([NotificationsHarness.account]). */

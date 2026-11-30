@@ -32,6 +32,7 @@ import dev.kyralabs.pingogram.core.testing.TdApiFixtures.user
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.drinkless.tdlib.TdApi
@@ -597,6 +598,81 @@ class NotificationRendererTest {
             firstFrame.open()
             runCurrent()
             assertNotSame(shown, next.posted(7))
+        }
+
+    @Test
+    fun `groups swiped away stay away at a cold start, though TDLib restores them before it hears of the swipe`() =
+        runTest {
+            // The user swiped the summary away while no process ran: Android started one for the swipes, whose
+            // receiver kept them before their work began to wait for TDLib.
+            val harness = NotificationsHarness(this)
+            harness.dismissed.record(slot = 0, groupId = 7, maxNotificationId = 1)
+            harness.dismissed.record(slot = 0, groupId = 8, maxNotificationId = 2)
+            started(harness)
+
+            // TDLib, started for the work, restores every group it still counts as active.
+            harness.client.emit(
+                updateActiveNotifications(
+                    notificationGroup(groupId = 7, chatId = 100, notifications = listOf(messageNotification(id = 1))),
+                    notificationGroup(groupId = 8, chatId = 300, notifications = listOf(messageNotification(id = 2))),
+                ),
+            )
+            runCurrent()
+
+            assertNull(harness.posted(7))
+            assertNull(harness.posted(8))
+            assertNull(harness.summary())
+
+            // The swipes reach TDLib, which removes the groups: nothing showed, and nothing is held back any more.
+            harness.client.emit(updateNotificationGroup(groupId = 7, chatId = 100, removed = listOf(1)))
+            harness.client.emit(updateNotificationGroup(groupId = 8, chatId = 300, removed = listOf(2)))
+            runCurrent()
+
+            assertEquals(0, harness.count())
+            assertFalse(harness.dismissed.has(slot = 0, groupId = 7))
+            assertFalse(harness.dismissed.has(slot = 0, groupId = 8))
+        }
+
+    @Test
+    fun `a swiped group shows again with a newer notification`() =
+        runTest {
+            val harness = NotificationsHarness(this)
+            harness.dismissed.record(slot = 0, groupId = 7, maxNotificationId = 1)
+            started(harness)
+            harness.client.emit(
+                updateActiveNotifications(
+                    notificationGroup(groupId = 7, chatId = 100, notifications = listOf(messageNotification(id = 1))),
+                ),
+            )
+            runCurrent()
+            assertNull(harness.posted(7))
+
+            harness.client.emit(
+                updateNotificationGroup(groupId = 7, chatId = 100, added = listOf(messageNotification(id = 3))),
+            )
+            runCurrent()
+
+            assertNotNull(harness.posted(7))
+            assertFalse(harness.dismissed.has(slot = 0, groupId = 7))
+        }
+
+    @Test
+    fun `restored groups Android no longer shows are posted apart, not all at once`() =
+        runTest {
+            val harness = started()
+            harness.client.emit(
+                updateActiveNotifications(
+                    notificationGroup(groupId = 7, chatId = 100, notifications = listOf(messageNotification(id = 1))),
+                    notificationGroup(groupId = 8, chatId = 300, notifications = listOf(messageNotification(id = 2))),
+                ),
+            )
+            runCurrent()
+            assertEquals(1, listOfNotNull(harness.posted(7), harness.posted(8)).size)
+
+            advanceTimeBy(AccountNotificationRenderer.RESTORED_POST_SPACING)
+            runCurrent()
+            assertNotNull(harness.posted(7))
+            assertNotNull(harness.posted(8))
         }
 
     @Test

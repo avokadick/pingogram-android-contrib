@@ -79,6 +79,21 @@ class NotificationActionReceiverTest {
     }
 
     @Test
+    fun `a swipe is kept at once, before its work waits for TDLib`() {
+        val dismiss = shadowOf(NotificationAction.dismissIntent(context, conversation())).savedIntent
+
+        NotificationActionReceiver().onReceive(context, dismiss)
+
+        assertTrue(DismissedGroups(context).has(slot = 0, groupId = 7))
+        assertEquals(
+            listOf(NotificationAction.Dismiss(7, 2)),
+            received.map { (_, data) ->
+                NotificationAction.fromData(data)
+            },
+        )
+    }
+
+    @Test
     fun `an intent of no action enqueues nothing`() {
         NotificationActionReceiver().onReceive(context, Intent(context, NotificationActionReceiver::class.java))
 

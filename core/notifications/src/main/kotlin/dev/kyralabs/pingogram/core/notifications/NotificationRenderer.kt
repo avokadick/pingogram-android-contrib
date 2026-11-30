@@ -41,6 +41,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -60,6 +61,7 @@ import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Shows TDLib's notifications (`docs/ARCHITECTURE.md`, Notifications) of every account on the device
@@ -269,7 +271,10 @@ internal class AccountNotificationParts
  * - Once TDLib has restored the notifications of the last run, notifications of this account that it no longer knows
  *   are cancelled (they belong to a previous process). A restored group that Android still shows as it is, posted by
  *   the previous process ([GroupFingerprint]), is not posted again: at a cold start that would build every avatar and
- *   shortcut anew (`docs/PERFORMANCE.md` §2).
+ *   shortcut anew (`docs/PERFORMANCE.md` §2). The others are posted [RESTORED_POST_SPACING] apart, as Android drops
+ *   posts that come faster.
+ * - A group the user swiped away up to a notification ([DismissedGroups]) is not posted again until it has a newer
+ *   one, though TDLib, which hears of the swipe only once [NotificationActionWorker] has waited for it, still has it.
  * - Logging out, or a start without a logged-in account, cancels the account's notifications and removes its
  *   conversation shortcuts.
  * - While several accounts are signed in, every notification names the account (its first name); a change of that
@@ -286,6 +291,7 @@ internal class AccountNotificationRenderer(
     private val builder = parts.builder
     private val focus = parts.focus
     private val firstFrame = parts.firstFrame
+    private val dismissed = DismissedGroups(context)
     private val shortcuts = parts.shortcuts.of(account.slot)
     private val localNames = localNamesOf(account, parts)
     private val factory =
@@ -320,6 +326,9 @@ internal class AccountNotificationRenderer(
     /** What shows again after being hidden was seen before: it does not alert ([render]). */
     private var quiet = false
 
+    /** How many restored groups this render has posted so far, each [RESTORED_POST_SPACING] after the one before. */
+    private var restoredPosts = 0
+
     /** What an earlier process posted and Android still shows. */
     private val earlier = EarlierGroups(manager, groupTag)
 
@@ -334,12 +343,17 @@ internal class AccountNotificationRenderer(
         account.notifications.notifications,
         account.chatLock.lockedChatIds,
         accountNames.distinctUntilChanged(),
-        combine(account.auth.authStep, show) { step, shows -> step.isSignedOut() || !shows }.distinctUntilChanged(),
+        combine(
+            account.auth.authStep,
+            show,
+        ) { step, shows -> Hidden(step.isSignedOut(), !shows) }.distinctUntilChanged(),
         localNames?.names?.distinctUntilChanged() ?: flowOf(emptyMap()),
     ) { active, locked, name, hidden, names -> Rendering(active, locked, name, hidden, names) }
         .collect {
-            if (it.hidden) {
+            if (it.hidden.any) {
                 clear()
+                // A new login counts its groups afresh: what was swiped away before must not hold any back.
+                if (it.hidden.signedOut) dismissed.forgetAllBut(account.slot)
                 quiet = true
             } else {
                 render(it)
@@ -351,9 +365,17 @@ internal class AccountNotificationRenderer(
         val active: ActiveNotifications,
         val locked: Set<Long>,
         val name: String?,
-        val hidden: Boolean,
+        val hidden: Hidden,
         val names: Map<Long, String>,
     )
+
+    /** Why nothing shows: the account is [signedOut], or it does not show its notifications ([notShown]). */
+    private data class Hidden(
+        val signedOut: Boolean,
+        val notShown: Boolean,
+    ) {
+        val any get() = signedOut || notShown
+    }
 
     /**
      * Posts group [groupId] again, silently, as it is: after an action on it failed, so its notification stops
@@ -386,7 +408,11 @@ internal class AccountNotificationRenderer(
             (shown.keys - active.groups.keys).forEach { groupId ->
                 if (shown.remove(groupId)?.locked == true) change += LockedChange(changed = true)
                 manager.cancel(groupTag, groupId)
+                dismissed.forget(account.slot, groupId)
             }
+            // Swipes of groups TDLib no longer has, after a run that ended before it said so.
+            if (active.isRestored && !staleCancelled) dismissed.forgetAllBut(account.slot, active.groups.keys)
+            restoredPosts = 0
             for (group in active.groups.values.sortedBy { it.notifications.last().date }) {
                 change += render(group, active.openChatIds, locked, renamed || group.chatId in relabeled)
             }
@@ -419,7 +445,10 @@ internal class AccountNotificationRenderer(
     ): LockedChange {
         val calls = group.type == NotificationGroupType.Calls
         val isLocked = !calls && group.chatId in locked
-        val visible = !calls && !isLocked && group.chatId !in openChatIds
+        // Swiped away with all it shows: it stays away until it has a newer notification.
+        val swiped = dismissed.covers(account.slot, group)
+        if (!swiped) dismissed.forget(account.slot, group.id)
+        val visible = !calls && !isLocked && !swiped && group.chatId !in openChatIds
         val previous = shown[group.id]
         val now = Shown(group, visible, isLocked)
         if (previous == now && !(renamed && now.visible)) return LockedChange()
@@ -451,7 +480,16 @@ internal class AccountNotificationRenderer(
             }
 
             now.visible -> {
-                if (restored) firstFrame.await()
+                if (restored) {
+                    firstFrame.await()
+                    // Android drops posts that come too fast; a cold start restores every group at once.
+                    if (restoredPosts++ > 0) delay(RESTORED_POST_SPACING)
+                    // A swipe may have been kept while this waited.
+                    if (dismissed.covers(account.slot, group)) {
+                        shown[group.id] = now.copy(visible = false)
+                        return
+                    }
+                }
                 post(group, alert)
             }
 
@@ -553,6 +591,12 @@ internal class AccountNotificationRenderer(
         const val SUMMARY_ID = 0
         const val LOCKED_ID = 0
         const val LOCKED_TAG = "locked"
+
+        /**
+         * How far apart restored groups are posted: Android sheds a package's posts beyond five a second, and the
+         * summary posts too.
+         */
+        val RESTORED_POST_SPACING = 250.milliseconds
 
         /** The account in [slot]'s [tag]: the first account's as before there were several. */
         fun tagFor(
