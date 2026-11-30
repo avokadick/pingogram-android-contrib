@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- A bot's Mini App (REQUIREMENTS.md FR-X30, docs/adr/0044-mini-apps.md). -->
+    <string name="miniapp_close">Close</string>
     <string name="miniapp_more_options">More options</string>
     <string name="miniapp_reload">Reload</string>
     <string name="miniapp_settings">Settings</string>
+    <string name="miniapp_failed_title">Couldn\'t open the app</string>
+    <string name="miniapp_failed_body">Check your connection and try again.</string>
+    <string name="miniapp_try_again">Try again</string>
+    <string name="miniapp_insecure_title">Not a secure page</string>
+    <string name="miniapp_insecure_body">This Mini App\'s address isn\'t secure (HTTPS), so Pingogram doesn\'t open it.</string>
 </resources>

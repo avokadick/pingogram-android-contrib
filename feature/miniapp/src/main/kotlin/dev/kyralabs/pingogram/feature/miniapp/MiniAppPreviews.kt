@@ -1,0 +1,48 @@
+package dev.kyralabs.pingogram.feature.miniapp
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import dev.kyralabs.pingogram.core.common.result.DomainError
+import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
+import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
+import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
+import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppButton
+import dev.kyralabs.pingogram.feature.miniapp.bridge.PageColor
+
+/** The Mini App screen's states: loading, the page with its buttons and colors, a failure, an insecure address. */
+internal class MiniAppStates : PreviewParameterProvider<MiniAppUiState> {
+    override val values =
+        sequenceOf(
+            MiniAppUiState(MiniAppPage.Loading),
+            previewContent,
+            MiniAppUiState(MiniAppPage.Failed(DomainError.Network)),
+            MiniAppUiState(MiniAppPage.Insecure),
+        )
+}
+
+/** A page with a main and a secondary button, the theme's secondary background as its header and background. */
+internal val previewContent =
+    MiniAppUiState(
+        page = MiniAppPage.Shown(MiniAppUrl("https://example.org/app", requireSameOrigin = true)),
+        chrome =
+            MiniAppChrome(
+                isReady = true,
+                mainButton = MiniAppButton(true, true, "Checkout", null, null, false, hasShineEffect = false),
+                secondaryButton = MiniAppButton(true, true, "Add more", null, null, false, hasShineEffect = false),
+                showsSettingsButton = true,
+                headerColor = PageColor.ThemeSecondaryBackground,
+                backgroundColor = PageColor.ThemeSecondaryBackground,
+            ),
+    )
+
+@PingogramPreviews
+@Composable
+private fun MiniAppScreenPreview(
+    @PreviewParameter(MiniAppStates::class) state: MiniAppUiState,
+) {
+    PingogramPreview {
+        MiniAppScreen(state, title = "Pizza Bot", onEvent = {}, onReload = {}, page = { Box(it) })
+    }
+}
