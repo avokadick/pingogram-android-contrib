@@ -53,16 +53,8 @@ internal fun MiniAppConsentDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
             ) {
-                Text(stringResource(R.string.miniapp_consent_site, botName, consent.host))
-                val data =
-                    if (consent.privacyPolicyUrl ==
-                        null
-                    ) {
-                        R.string.miniapp_consent_data_no_policy
-                    } else {
-                        R.string.miniapp_consent_data
-                    }
-                Text(stringResource(data))
+                Text(stringResource(R.string.miniapp_consent_site, consent.host))
+                Text(stringResource(dataNotice(hasPolicy = consent.privacyPolicyUrl != null)))
                 ConsentLinks(consent.privacyPolicyUrl)
                 if (consent.asksWriteAccess) {
                     WriteAccessRow(botName, allowWriteAccess) { allowWriteAccess = it }

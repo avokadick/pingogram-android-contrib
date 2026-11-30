@@ -20,7 +20,7 @@
     <string name="miniapp_no_payments">Pingogram doesn\'t take payments, so this payment was cancelled.</string>
     <string name="miniapp_link_unavailable">Pingogram can\'t open this link.</string>
     <string name="miniapp_consent_title">Open %1$s?</string>
-    <string name="miniapp_consent_site">%1$s is the bot\'s own website, %2$s, made by its developer, not by Telegram or Pingogram.</string>
+    <string name="miniapp_consent_site">It opens %1$s, the bot\'s own website, made by its developer, not by Telegram or Pingogram.</string>
     <string name="miniapp_consent_data">Telegram gives it your name, username, photo, language and Telegram ID. What it does with them is up to the bot and its privacy policy.</string>
     <string name="miniapp_consent_data_no_policy">Telegram gives it your name, username, photo, language and Telegram ID. What it does with them is up to the bot: send /privacy to the bot to read how it uses them.</string>
     <string name="miniapp_consent_policy">Privacy policy</string>
