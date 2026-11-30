@@ -72,6 +72,7 @@ import dev.kyralabs.pingogram.feature.chat.ui.bot.BotCommandsSheet
 import dev.kyralabs.pingogram.feature.chat.ui.bot.BotStartInbox
 import dev.kyralabs.pingogram.feature.chat.ui.bot.ChatBotCommands
 import dev.kyralabs.pingogram.feature.chat.ui.bot.CommandSuggestions
+import dev.kyralabs.pingogram.feature.chat.ui.bot.MiniAppOpener
 import dev.kyralabs.pingogram.feature.chat.ui.bot.SlashSources
 import dev.kyralabs.pingogram.feature.chat.ui.bot.withBots
 import dev.kyralabs.pingogram.feature.chat.ui.bots.BotButtonDialog
@@ -711,6 +712,9 @@ class ChatViewModel internal constructor(
     /** The commands suggested above the composer while one is typed; null while none is. Kept out of [uiState]. */
     val commandSuggestions: StateFlow<CommandSuggestions?> get() = bots.suggestions
 
+    /** What a bot's Mini App button in this chat opens, for the reply keyboard and the inline results' button. */
+    private val miniAppOpener = MiniAppOpener(chatId, slashSources.miniApps, chatRepository, userRepository)
+
     private val inlineBots =
         ChatInlineBots(
             chatId = chatId,
@@ -720,6 +724,7 @@ class ChatViewModel internal constructor(
             scope = viewModelScope,
             onEffect = { effectChannel.trySend(it) },
             log = log,
+            miniApps = miniAppOpener,
         )
 
     /** The inline bot and its results while the field holds an inline query; null while not. Kept out of [uiState]. */
@@ -1008,6 +1013,7 @@ class ChatViewModel internal constructor(
             scope = viewModelScope,
             dispatcher = dispatcher,
             onEffect = { effectChannel.trySend(it) },
+            miniApps = miniAppOpener,
         )
 
     /** The bot's keyboard in the composer, and its field's hint. Kept out of [uiState]: only the composer shows it. */

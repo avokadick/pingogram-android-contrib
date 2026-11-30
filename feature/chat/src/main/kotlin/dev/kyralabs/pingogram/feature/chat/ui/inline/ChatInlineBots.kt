@@ -12,9 +12,11 @@ import dev.kyralabs.pingogram.core.domain.model.InlineResultsButtonType
 import dev.kyralabs.pingogram.core.domain.model.Location
 import dev.kyralabs.pingogram.core.domain.model.LocationAccess
 import dev.kyralabs.pingogram.core.domain.repository.InlineBotRepository
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.feature.chat.ui.ChatEffect
 import dev.kyralabs.pingogram.feature.chat.ui.ChatLog
 import dev.kyralabs.pingogram.feature.chat.ui.InlineBotEvent
+import dev.kyralabs.pingogram.feature.chat.ui.bot.MiniAppOpener
 import dev.kyralabs.pingogram.feature.chat.ui.composer.ChatComposer
 import dev.kyralabs.pingogram.feature.chat.ui.composer.ComposerMode
 import kotlinx.collections.immutable.PersistentList
@@ -69,8 +71,9 @@ import kotlin.time.Duration.Companion.seconds
  *   [bots]), replying where the composer replies, with the result's own send options; the field clears, and comes
  *   back with its reply if Telegram refuses. A game is not sent ([ChatEffect.GamesUnsupported]).
  * - **The bot's button** ([InlineBotEvent.OpenButton]): "Start" hands its parameter to the bot's chat
- *   ([InlineBotRepositories.starts]) and opens it, where "Start" waits for the user's tap; a Mini App's button says
- *   Pingogram cannot open Mini Apps yet ([ChatEffect.MiniAppsUnsupported]).
+ *   ([InlineBotRepositories.starts]) and opens it, where "Start" waits for the user's tap; a Mini App's button opens
+ *   the bot's Mini App, with the button's text ([miniApps]: the Mini App screen, or a snackbar while Settings' "Mini
+ *   Apps" is off, the chat is secret or the bot is restricted).
  *
  * Runs in [scope], the view model's, on the main thread, as the text field. Nothing typed or found is logged.
  */
@@ -84,6 +87,7 @@ internal class ChatInlineBots(
     private val scope: CoroutineScope,
     private val onEffect: (ChatEffect) -> Unit,
     private val log: ChatLog,
+    private val miniApps: MiniAppOpener,
     private val debounce: Duration = QUERY_DEBOUNCE,
 ) {
     /** The bots looked up, by lower-case username; null for a username that names no inline bot. */
@@ -315,8 +319,10 @@ internal class ChatInlineBots(
                 if (bot.chatId != chatId) onEffect(ChatEffect.OpenChat(bot.chatId))
             }
 
-            InlineResultsButtonType.WebApp -> {
-                onEffect(ChatEffect.MiniAppsUnsupported)
+            is InlineResultsButtonType.WebApp -> {
+                scope.launch {
+                    onEffect(miniApps.open(bot.userId, MiniAppRoute.SOURCE_KEYBOARD, type.url, button.text))
+                }
             }
         }
     }

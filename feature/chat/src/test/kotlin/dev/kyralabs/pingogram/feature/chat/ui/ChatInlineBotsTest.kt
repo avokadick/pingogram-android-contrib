@@ -20,6 +20,7 @@ import dev.kyralabs.pingogram.core.domain.model.MessageTopic
 import dev.kyralabs.pingogram.core.domain.model.SendOptions
 import dev.kyralabs.pingogram.core.domain.model.Sticker
 import dev.kyralabs.pingogram.core.domain.model.StickerFormat
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.chat
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.history
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.message
@@ -482,17 +483,24 @@ class ChatInlineBotsTest : ChatViewModelHarness() {
             }
 
         @Test
-        fun `a Mini App's button says Mini Apps are not supported yet`() =
+        fun `a Mini App's button opens the bot's Mini App while Mini Apps are on, and says they are off otherwise`() =
             runViewModelTest {
-                val button = InlineResultsButton("Open", InlineResultsButtonType.WebApp)
+                val button = InlineResultsButton("Open", InlineResultsButtonType.WebApp("https://app.example"))
                 inlineBots.onResults = { page(5, animation("a"), button = button) }
                 val viewModel = conversation()
                 query(viewModel, "@gif cat")
 
                 viewModel.effects.test {
                     send(viewModel, InlineBotEvent.OpenButton)
-
                     assertEquals(ChatEffect.MiniAppsUnsupported, awaitItem())
+
+                    miniAppSettings.setEnabled(true)
+                    send(viewModel, InlineBotEvent.OpenButton)
+                    val opened = (awaitItem() as ChatEffect.OpenMiniApp).route
+                    assertEquals(
+                        listOf(GIF_BOT, MiniAppRoute.SOURCE_KEYBOARD, "https://app.example", "Open"),
+                        listOf(opened.botUserId, opened.source, opened.url, opened.buttonText),
+                    )
                 }
             }
     }

@@ -199,7 +199,7 @@ class TdlibInlineBotRepositoryTest {
             assertEquals(Location(1.0, 2.0), (page.results[3] as InlineResult.Location).location)
             assertEquals("cats.pdf", (page.results[4] as InlineResult.Document).document.fileName)
             assertEquals("Chess", (page.results[5] as InlineResult.Game).title)
-            assertEquals(InlineResultsButtonType.WebApp, page.button?.type)
+            assertEquals(InlineResultsButtonType.WebApp("https://x"), page.button?.type)
         }
 
     @Test

@@ -122,6 +122,11 @@ sealed interface ChatEffect {
      */
     data object MiniAppsUnsupported : ChatEffect
 
+    /** A bot's Mini App is restricted for the user: a snackbar shows Telegram's [reason], nothing opens. */
+    data class MiniAppRestricted(
+        val reason: String,
+    ) : ChatEffect
+
     /** A bot's button opens its Mini App ([route], `docs/adr/0044-mini-apps.md`): the app shows it full screen. */
     data class OpenMiniApp(
         val route: MiniAppRoute,

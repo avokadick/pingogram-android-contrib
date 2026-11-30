@@ -16,6 +16,7 @@ import dev.kyralabs.pingogram.core.domain.model.MessageThread
 import dev.kyralabs.pingogram.core.domain.model.MessageTopic
 import dev.kyralabs.pingogram.core.domain.model.ReplyMarkup
 import dev.kyralabs.pingogram.core.domain.model.UserType
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.text.UiText
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.ADA
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.BASIC_GROUP_ID
@@ -382,24 +383,47 @@ class ChatBotKeyboardTest : ChatViewModelHarness() {
             }
 
         @Test
-        fun `the location opens the attach menu's sheet, and a Mini App says it is not supported`() =
+        fun `the location opens the attach menu's sheet`() =
             runViewModelTest {
-                val viewModel =
-                    botConversation(
-                        keyboard(
-                            button("Here", KeyboardButtonType.RequestLocation),
-                            button("App", KeyboardButtonType.WebApp("https://example.org")),
-                        ),
-                    )
+                val viewModel = botConversation(keyboard(button("Here", KeyboardButtonType.RequestLocation)))
 
                 viewModel.effects.test {
                     press(viewModel)
                     assertEquals(BotKeyboardEffect.ShareLocation, awaitItem())
-
-                    press(viewModel, row = 1)
-                    assertEquals(ChatEffect.MiniAppsUnsupported, awaitItem())
                 }
                 assertTrue(attachments.sentLocations.isEmpty())
+            }
+
+        @Test
+        fun `a Mini App opens with the button's text while Mini Apps are on, and says they are off otherwise`() =
+            runViewModelTest {
+                val viewModel = botConversation(keyboard(button("App", KeyboardButtonType.WebApp(APP))))
+
+                viewModel.effects.test {
+                    press(viewModel)
+                    assertEquals(ChatEffect.MiniAppsUnsupported, awaitItem())
+
+                    miniAppSettings.setEnabled(true)
+                    press(viewModel)
+                    val opened = (awaitItem() as ChatEffect.OpenMiniApp).route
+                    val expected =
+                        MiniAppRoute(BOT, BOT, MiniAppRoute.SOURCE_KEYBOARD, APP, "App", botName = "Shop Bot")
+                    assertEquals(expected, opened)
+                }
+            }
+
+        @Test
+        fun `a bot restricted for the user shows Telegram's reason and opens nothing`() =
+            runViewModelTest {
+                val viewModel = botConversation(keyboard(button("App", KeyboardButtonType.WebApp(APP))))
+                users.setUsers(me, bot.copy(restrictionReason = "Not available in your country"))
+                miniAppSettings.setEnabled(true)
+
+                viewModel.effects.test {
+                    press(viewModel)
+
+                    assertEquals(ChatEffect.MiniAppRestricted("Not available in your country"), awaitItem())
+                }
             }
 
         @Test
@@ -629,6 +653,7 @@ class ChatBotKeyboardTest : ChatViewModelHarness() {
 
     private companion object {
         const val BOT = 500L
+        const val APP = "https://example.org"
         const val OTHER_BOT = 501L
         const val OTHER_USER = 502L
         const val CHANNEL = -1_000_000_000_200L

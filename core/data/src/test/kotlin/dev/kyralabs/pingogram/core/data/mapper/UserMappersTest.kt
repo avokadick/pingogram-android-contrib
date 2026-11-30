@@ -72,6 +72,22 @@ class UserMappersTest {
     }
 
     @Test
+    fun `maps the reason access to the user is restricted, empty without one`() {
+        val restricted =
+            TdApiFixtures.user().apply { restrictionInfo = TdApi.RestrictionInfo("Not available here", false) }
+
+        assertEquals("Not available here", restricted.toUser().restrictionReason)
+        assertEquals(
+            "",
+            TdApiFixtures
+                .user()
+                .apply { restrictionInfo = null }
+                .toUser()
+                .restrictionReason,
+        )
+    }
+
+    @Test
     fun `maps the profile photo's files and minithumbnail`() {
         val photo =
             TdApiFixtures.profilePhoto(
