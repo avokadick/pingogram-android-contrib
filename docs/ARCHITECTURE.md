@@ -941,7 +941,9 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   keyboard's and inline results' Mini App buttons open it through `feature:chat`'s `MiniAppOpener`
   (`ChatEffect.OpenMiniApp`, which `:app` navigates with `navigateToMiniApp`), only while the switch is on and never
   in a secret chat; otherwise a snackbar says Pingogram does not open it. A bot restricted for the user
-  (`User.restrictionReason`) shows Telegram's reason instead, without asking TDLib for the Mini App. `MiniAppRoute.SOURCE_…` name the `MiniAppSource`s for modules that do not depend on the feature.
+  (`User.restrictionReason`) shows Telegram's reason instead, without asking TDLib for the Mini App. Links
+  (`t.me/bot/app`, `t.me/bot?startapp`) resolve in `LinkRepository` (`MiniAppLinks`: the bot, its restriction,
+  `searchWebApp`) to `LinkTarget.MiniApp`, which `:app` opens in no chat while the switch is on. `MiniAppRoute.SOURCE_…` name the `MiniAppSource`s for modules that do not depend on the feature.
   `MiniAppRepository` (`TdlibMiniAppRepository`, `core:data`, no cache: each address is Telegram's for one open, with
   the user's data in its fragment, so `MiniAppUrl` is never logged) gives each entry point its address: `openWebApp`
   for inline keyboard and menu buttons (a launch TDLib keeps alive until `closeWebApp`, which every close calls;

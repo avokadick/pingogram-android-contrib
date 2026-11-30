@@ -136,6 +136,28 @@ sealed interface LinkTarget {
     ) : LinkTarget
 
     /**
+     * Bot [botUserId]'s Mini App (`docs/adr/0044-mini-apps.md`), the bot named [botName]: the one a `t.me/bot/app` link
+     * names ([shortName]), or the bot's main one for a `t.me/bot?startapp` link (empty [shortName]), with the link's
+     * [startParameter]. [requestsWriteAccess]: the bot asks to send the user messages (`foundWebApp`). Its screen asks
+     * before anything opens, and only while Settings' "Mini Apps" is on.
+     */
+    data class MiniApp(
+        val botUserId: Long,
+        val botName: String,
+        val shortName: String = "",
+        val startParameter: String = "",
+        val requestsWriteAccess: Boolean = false,
+    ) : LinkTarget {
+        // A start parameter may carry what the link's author put there.
+        override fun toString() = "MiniApp(botUserId=$botUserId, shortName=$shortName)"
+    }
+
+    /** What the link names is restricted for the user, for [reason] in Telegram's words: nothing opens. */
+    data class Restricted(
+        val reason: String,
+    ) : LinkTarget
+
+    /**
      * A conference call's link (`t.me/call/…`, `docs/adr/0025-conference-calls.md`): its screen asks before it joins.
      */
     data class GroupCall(
@@ -225,4 +247,7 @@ enum class LinkSubject {
 
     /** `t.me/boost?c=123`: the channel or group is gone, or the user cannot see it. */
     Chat,
+
+    /** `t.me/bot/app`: the bot has no Mini App of that name. */
+    MiniApp,
 }

@@ -31,6 +31,7 @@ import javax.inject.Inject
  *   is there. A message in a topic or a thread opens in the chat itself, as `ChatRoute` has no topic yet.
  * - **Boosts** (`getChatBoostLinkInfo`): the chat whose boosts the link shows.
  * - **Saved Messages** (`getMe`, `createPrivateChat`), and the pages of the app a link names.
+ * - **Mini Apps** (`t.me/bot/app`, `t.me/bot?startapp`): as [MiniAppLinks] finds them.
  *
  * A lookup that finds nothing (`USERNAME_NOT_OCCUPIED`, any other 400, or a 404) is [LinkTarget.NotFound]; network
  * errors and `FLOOD_WAIT` are failures. A link `getInternalLinkType` refuses is no internal link at all:
@@ -42,6 +43,8 @@ class TdlibLinkRepository
     constructor(
         private val client: TdlibClient,
     ) : LinkRepository {
+        private val miniApps = MiniAppLinks(client)
+
         override suspend fun resolve(link: String): Outcome<LinkTarget> {
             val type =
                 when (val found = client.request(TdApi.GetInternalLinkType(link))) {
@@ -86,7 +89,7 @@ class TdlibLinkRepository
                 }
 
                 else -> {
-                    Outcome.Success(type.toTarget(link))
+                    miniApps.resolveOr(link, type) { type.toTarget(link) }
                 }
             }
         }
@@ -344,7 +347,7 @@ private fun DomainError.isTransient(): Boolean =
  * or a 400 such as `USERNAME_NOT_OCCUPIED`, `USERNAME_INVALID`, `PHONE_NOT_OCCUPIED`, `CHANNEL_PRIVATE`); else the
  * failure.
  */
-private fun Outcome.Failure.orNotFound(subject: LinkSubject): Outcome<LinkTarget> {
+internal fun Outcome.Failure.orNotFound(subject: LinkSubject): Outcome<LinkTarget> {
     val error = error
     val isUnknown =
         error == DomainError.NotFound ||

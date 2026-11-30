@@ -84,6 +84,15 @@ class AppLinksTest {
     }
 
     @Test
+    fun `says Mini Apps are off`() {
+        setContent()
+
+        links.send(LinkEffect.Notice(LinkNotice.MiniAppsOff))
+
+        composeRule.onNodeWithText(string(R.string.link_mini_apps_off)).assertExists()
+    }
+
+    @Test
     fun `warns about login codes`() {
         setContent()
 

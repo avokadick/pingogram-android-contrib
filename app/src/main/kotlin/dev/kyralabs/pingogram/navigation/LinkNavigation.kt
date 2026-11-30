@@ -24,6 +24,7 @@ import dev.kyralabs.pingogram.core.navigation.ChatRoute
 import dev.kyralabs.pingogram.core.navigation.DataStorageRoute
 import dev.kyralabs.pingogram.core.navigation.EditProfileRoute
 import dev.kyralabs.pingogram.core.navigation.LanguageRoute
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.navigation.MyQrCodeRoute
 import dev.kyralabs.pingogram.core.navigation.NewChatRoute
 import dev.kyralabs.pingogram.core.navigation.NotificationSettingsRoute
@@ -34,6 +35,7 @@ import dev.kyralabs.pingogram.core.navigation.QrLoginRoute
 import dev.kyralabs.pingogram.core.navigation.StickerSetRoute
 import dev.kyralabs.pingogram.core.navigation.TextStyleRoute
 import dev.kyralabs.pingogram.feature.media.navigation.navigateToMediaViewer
+import dev.kyralabs.pingogram.feature.miniapp.navigation.navigateToMiniApp
 
 /**
  * Hands [link], a Telegram link another app opened Pingogram with, to [onOpen] once the main graph shows, after
@@ -85,6 +87,8 @@ internal fun OpenLinkEffect(
  *   goes to, never sent by itself.
  * - A **group call's** link (`t.me/call/…`) opens the voice chat's screen through [onJoinGroupCall], which asks before
  *   it joins (`docs/adr/0025-conference-calls.md`).
+ * - A bot's **Mini App** (`t.me/bot/app`, `t.me/bot?startapp`) opens its screen (`navigateToMiniApp`), which asks
+ *   before anything loads (`docs/adr/0044-mini-apps.md`); opened by a link, it is in no chat.
  */
 @Suppress("CyclomaticComplexMethod") // One branch per kind of target, each a single navigation.
 internal fun NavHostController.openLinkTarget(
@@ -115,6 +119,7 @@ internal fun NavHostController.openLinkTarget(
         is LinkTarget.ProxyServer -> navigate(target.proxy.linkRoute()) { launchSingleTop = true }
         is LinkTarget.OauthLogin -> navigate(OauthLoginRoute(target.url)) { launchSingleTop = true }
         is LinkTarget.MessageDraft -> onShare(SharedContent(text = target.text))
+        is LinkTarget.MiniApp -> navigateToMiniApp(target.route())
         else -> return target is LinkTarget.GroupCall && onJoinGroupCall?.invoke(target.link) != null
     }
     return true
@@ -180,3 +185,15 @@ private fun NavHostController.openSettings(page: SettingsPage?) {
         }
     navigate(route) { launchSingleTop = true }
 }
+
+/** The Mini App screen of a link: the bot's main Mini App where it names none, in no chat (TDLib's `chat_id` 0). */
+private fun LinkTarget.MiniApp.route() =
+    MiniAppRoute(
+        botUserId = botUserId,
+        chatId = 0,
+        source = if (shortName.isEmpty()) MiniAppRoute.SOURCE_MAIN else MiniAppRoute.SOURCE_LINK,
+        shortName = shortName,
+        startParameter = startParameter,
+        requestsWriteAccess = requestsWriteAccess,
+        botName = botName,
+    )
