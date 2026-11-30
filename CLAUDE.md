@@ -115,9 +115,14 @@ when you open a matching file. Hooks in `.claude/hooks/` enforce the git rules b
   Anthropic or an AI tool as the author.
 - This covers commit messages, the squash-merge message, PR titles and descriptions, PR and
   issue comments, review replies, code comments, KDoc, `CHANGELOG.md`, docs and release notes.
+- One exception: the footer that the cloud environment's GitHub proxy appends to every PR
+  description, comment and review reply it posts. A session cannot remove it, so it stays. Do not
+  write it yourself, do not try to strip it, and never copy it into a commit or the squash-merge
+  message: the history on `main` carries only the sign-off.
 - Never sign off or commit as "Claude" or with an `@anthropic.com` address.
 - Before pushing, run `git log origin/main..HEAD --format=%B` and remove any such line.
-  Before opening or merging a PR, reread its description for the same.
+  Before opening or merging a PR, reread its title and description: nothing but that footer may
+  name an AI tool.
 
 ### Branches
 
