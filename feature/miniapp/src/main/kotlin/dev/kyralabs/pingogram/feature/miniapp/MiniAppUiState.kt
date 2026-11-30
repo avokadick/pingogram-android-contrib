@@ -22,6 +22,11 @@ sealed interface MiniAppPage {
         val url: MiniAppUrl,
     ) : MiniAppPage
 
+    /** Before the first open of this bot's Mini App on this account: the user is asked first ([consent]). */
+    data class Asking(
+        val consent: MiniAppConsent,
+    ) : MiniAppPage
+
     /** The address is not HTTPS: Pingogram does not load it. */
     data object Insecure : MiniAppPage
 
@@ -30,3 +35,15 @@ sealed interface MiniAppPage {
         val error: DomainError,
     ) : MiniAppPage
 }
+
+/**
+ * What the user is asked before a bot's Mini App opens (`docs/adr/0044-mini-apps.md` point 3): the site it loads
+ * ([host]), the bot's [privacyPolicyUrl] (null: sending `/privacy` to the bot), and whether the bot asks to send them
+ * messages ([asksWriteAccess], a link's checkbox).
+ */
+@Immutable
+data class MiniAppConsent(
+    val host: String,
+    val privacyPolicyUrl: String?,
+    val asksWriteAccess: Boolean,
+)

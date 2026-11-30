@@ -934,6 +934,10 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   `MiniAppConsentRepository` (`FileMiniAppConsentRepository`, `core:data`) keeps the bots each account agreed to open
   (`miniapp_bots.txt` in the account's TDLib directory, as the Unanswered page's dismissals: never in backups, deleted
   at logout, the demo's in memory); a file of another format or with a line that is not an id agrees to none.
+  `MiniAppViewModel` asks before the first open of each bot's Mini App on the account (`MiniAppAsking`, the state
+  `MiniAppPage.Asking`): the site's host (a button's own address, or one Telegram gives without write access), the
+  bot's privacy policy (`BotInfo.privacyPolicyUrl`) and, for a link whose bot asks to write to the user, its
+  checkbox; nothing is opened before "Open".
   `MiniAppRepository` (`TdlibMiniAppRepository`, `core:data`, no cache: each address is Telegram's for one open, with
   the user's data in its fragment, so `MiniAppUrl` is never logged) gives each entry point its address: `openWebApp`
   for inline keyboard and menu buttons (a launch TDLib keeps alive until `closeWebApp`, which every close calls;

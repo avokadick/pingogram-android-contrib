@@ -8,17 +8,24 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import app.cash.turbine.test
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
+import dev.kyralabs.pingogram.core.domain.model.BotInfo
+import dev.kyralabs.pingogram.core.domain.model.ChatBots
 import dev.kyralabs.pingogram.core.domain.model.LinkTarget
 import dev.kyralabs.pingogram.core.domain.model.MiniAppTheme
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
+import dev.kyralabs.pingogram.core.domain.repository.BotInfoRepository
 import dev.kyralabs.pingogram.core.domain.repository.LinkRepository
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
+import dev.kyralabs.pingogram.core.testing.FakeMiniAppConsentRepository
 import dev.kyralabs.pingogram.core.testing.FakeMiniAppRepository
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -40,6 +47,10 @@ import kotlin.reflect.cast
 class MiniAppViewModelTest {
     private val repository = FakeMiniAppRepository()
     private val links = FakeLinkRepository()
+
+    /** Agreed to already, so the other tests open at once; the asking tests forget it. */
+    private val consents = FakeMiniAppConsentRepository().apply { confirmed += BOT }
+    private val bots = FakeBotInfoRepository()
     private val created = mutableListOf<MiniAppViewModel>()
 
     @BeforeEach
@@ -56,7 +67,8 @@ class MiniAppViewModelTest {
     private fun TestScope.viewModel(
         source: MiniAppSource = MiniAppSource.Button,
         appScope: CoroutineScope = backgroundScope,
-    ) = MiniAppViewModel(MiniAppRoute(BOT, CHAT, source.name, url = BUTTON_URL), repository, links, appScope)
+        route: MiniAppRoute = MiniAppRoute(BOT, CHAT, source.name, url = BUTTON_URL),
+    ) = MiniAppViewModel(route, repository, links, consents, bots, appScope)
         .also { created += it }
 
     private fun TestScope.started(source: MiniAppSource = MiniAppSource.Button) =
@@ -200,7 +212,7 @@ class MiniAppViewModelTest {
         runTest {
             val route = MiniAppRoute(BOT, CHAT, MiniAppSource.Main.name, botName = "Pizza Bot")
 
-            val viewModel = MiniAppViewModel(route, repository, links, backgroundScope).also { created += it }
+            val viewModel = viewModel(route = route)
 
             assertEquals("Pizza Bot", viewModel.title)
         }
@@ -241,6 +253,59 @@ class MiniAppViewModelTest {
                 expectNoEvents()
             }
         }
+
+    @Test
+    fun `the first open of a bot's Mini App asks first, and opens nothing until the user agrees`() =
+        runTest {
+            consents.confirmed.clear()
+            bots.privacyPolicyUrl = "https://example.org/privacy"
+            val viewModel = started()
+
+            val asked = MiniAppConsent("example.org", "https://example.org/privacy", asksWriteAccess = false)
+            assertEquals(MiniAppPage.Asking(asked), viewModel.uiState.value.page)
+            assertTrue(repository.opened.isEmpty())
+
+            viewModel.onEvent(MiniAppScreenEvent.Agree(allowWriteAccess = false))
+            runCurrent()
+
+            assertEquals(listOf(BUTTON_URL), repository.opened)
+            assertTrue(BOT in consents.confirmed)
+            assertTrue(viewModel.uiState.value.page is MiniAppPage.Shown)
+        }
+
+    @Test
+    fun `a main Mini App or a link shows the host of the address Telegram gives, a link its write access`() =
+        runTest {
+            consents.confirmed.clear()
+            val main = started(MiniAppSource.Main).uiState.value.page
+            val linkRoute =
+                MiniAppRoute(BOT, CHAT, MiniAppSource.Link.name, shortName = "game", requestsWriteAccess = true)
+            consents.confirmed += BOT
+            val link =
+                viewModel(route = linkRoute).apply {
+                    onEvent(MiniAppScreenEvent.Start(THEME))
+                    runCurrent()
+                }.uiState.value.page
+
+            assertEquals(MiniAppPage.Asking(MiniAppConsent("example.org", null, asksWriteAccess = false)), main)
+            assertEquals(MiniAppPage.Asking(MiniAppConsent("example.org", null, asksWriteAccess = true)), link)
+        }
+
+    /** A bot's chat whose privacy policy is [privacyPolicyUrl]. */
+    private class FakeBotInfoRepository : BotInfoRepository {
+        var privacyPolicyUrl: String? = null
+
+        override fun chatBots(chatId: Long): Flow<Outcome<ChatBots>> {
+            val bot = BotInfo(chatId, "", null, null, null, privacyPolicyUrl)
+            return flowOf(Outcome.Success(ChatBots(persistentListOf(), bot)))
+        }
+
+        override suspend fun sendStartMessage(
+            botUserId: Long,
+            chatId: Long,
+            parameter: String,
+        ): Outcome<Unit> = error("Not used by Mini Apps")
+    }
 
     /** Telegram links resolve to [target], or fail with [failure]; [resolved] holds what was asked. */
     private class FakeLinkRepository : LinkRepository {

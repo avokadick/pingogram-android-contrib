@@ -25,7 +25,8 @@ data class ChatBots(
 /**
  * What bot [botUserId] shows in its private chat (td_api.tl `botInfo`): [description], "What can this bot do?", shown
  * in the empty chat with its [photo] or [animation] (null without); [menuButton], the button the bot puts in place of
- * its commands' menu, null where the menu is its commands.
+ * its commands' menu, null where the menu is its commands; [privacyPolicyUrl], its privacy policy, null without one
+ * (then sending `/privacy` to the bot is its policy).
  *
  * `toString()` leaves the description out.
  */
@@ -35,6 +36,7 @@ data class BotInfo(
     val photo: Photo?,
     val animation: Animation?,
     val menuButton: BotMenuButton?,
+    val privacyPolicyUrl: String? = null,
 ) {
     override fun toString() = "BotInfo(botUserId=$botUserId, hasMenuButton=${menuButton != null}, …)"
 }
@@ -51,7 +53,7 @@ data class BotCommand(
 
 /**
  * The button a bot shows in place of its commands' menu (td_api.tl `botMenuButton`): its [text], and the [url] of the
- * Mini App (Web App) it opens, which Pingogram does not open yet.
+ * Mini App (Web App) it opens.
  *
  * `toString()` leaves the address out.
  */

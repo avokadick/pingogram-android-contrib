@@ -11,7 +11,9 @@ import dev.kyralabs.pingogram.core.domain.model.LinkTarget
 import dev.kyralabs.pingogram.core.domain.model.MiniAppOptions
 import dev.kyralabs.pingogram.core.domain.model.MiniAppTheme
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
+import dev.kyralabs.pingogram.core.domain.repository.BotInfoRepository
 import dev.kyralabs.pingogram.core.domain.repository.LinkRepository
+import dev.kyralabs.pingogram.core.domain.repository.MiniAppConsentRepository
 import dev.kyralabs.pingogram.core.domain.repository.MiniAppRepository
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppEvent
@@ -29,7 +31,8 @@ import javax.inject.Inject
 
 /**
  * A bot's Mini App (`REQUIREMENTS.md` FR-X30, `docs/adr/0044-mini-apps.md`), opened as [route] says: the address is
- * asked for once the screen gives the app's colors, and only an HTTPS page shows. A launch from a button
+ * asked for once the screen gives the app's colors, after asking the user the first time for this bot and account
+ * ([MiniAppAsking], `docs/adr/0044-mini-apps.md` point 3), and only an HTTPS page shows. A launch from a button
  * ([MiniAppSource.Button]) is closed with `closeWebApp` however the screen ends: closed by the user, after the page
  * sent its message, or left (the view model cleared), on [applicationScope] so that leaving does not cancel it. What
  * the page posts and the user presses change the screen around it ([after], [afterBack]) and answer the page.
@@ -39,6 +42,8 @@ class MiniAppViewModel internal constructor(
     private val route: MiniAppRoute,
     private val repository: MiniAppRepository,
     private val links: LinkRepository,
+    private val consents: MiniAppConsentRepository,
+    bots: BotInfoRepository,
     private val applicationScope: CoroutineScope,
 ) : ViewModel() {
     @Inject
@@ -46,11 +51,19 @@ class MiniAppViewModel internal constructor(
         savedStateHandle: SavedStateHandle,
         repository: MiniAppRepository,
         links: LinkRepository,
+        consents: MiniAppConsentRepository,
+        bots: BotInfoRepository,
         @ApplicationScope applicationScope: CoroutineScope,
-    ) : this(savedStateHandle.toRoute<MiniAppRoute>(), repository, links, applicationScope)
+    ) : this(savedStateHandle.toRoute<MiniAppRoute>(), repository, links, consents, bots, applicationScope)
 
     private val source =
         checkNotNull(MiniAppSource.entries.firstOrNull { it.name == route.source }) { "No source ${route.source}" }
+
+    private val asking = MiniAppAsking(route, source, repository, consents, bots)
+
+    /** Whether the user agreed in this screen, and let the bot write to them ([allowsWriteAccess]). */
+    private var agreed = false
+    private var allowsWriteAccess = false
 
     /** The bot's name, the screen's title. */
     val title: String = route.botName
@@ -73,6 +86,10 @@ class MiniAppViewModel internal constructor(
         when (event) {
             is MiniAppScreenEvent.Start -> {
                 if (theme == null) load(event.theme)
+            }
+
+            is MiniAppScreenEvent.Agree -> {
+                agree(event.allowWriteAccess)
             }
 
             MiniAppScreenEvent.Retry -> {
@@ -136,10 +153,14 @@ class MiniAppViewModel internal constructor(
         mutableUiState.update { it.copy(page = MiniAppPage.Loading) }
         loading =
             viewModelScope.launch {
+                val options = MiniAppOptions(theme)
+                val consent = if (agreed) Outcome.Success(null) else asking.consent(options)
+                val asked = (consent as? Outcome.Success)?.value
                 val page =
-                    when (val address = address(MiniAppOptions(theme))) {
-                        is Outcome.Success -> page(address.value)
-                        is Outcome.Failure -> MiniAppPage.Failed(address.error)
+                    when {
+                        consent is Outcome.Failure -> MiniAppPage.Failed(consent.error)
+                        asked != null -> MiniAppPage.Asking(asked)
+                        else -> address(options).toPage()
                     }
                 mutableUiState.update { it.copy(page = page) }
             }
@@ -167,16 +188,26 @@ class MiniAppViewModel internal constructor(
 
             MiniAppSource.Link -> {
                 with(route) {
-                    repository.linkUrl(chatId, botUserId, shortName, options, startParameter, allowWriteAccess)
+                    repository.linkUrl(chatId, botUserId, shortName, options, startParameter, allowsWriteAccess)
                 }
             }
         }
 
-    /** The page at [url]; an address that is not HTTPS ends its launch instead (ADR 0044 point 5). */
-    private fun page(url: MiniAppUrl): MiniAppPage {
-        if (url.url.startsWith(HTTPS, ignoreCase = true)) return MiniAppPage.Shown(url)
-        endLaunch()
-        return MiniAppPage.Insecure
+    /** The page Telegram's answer leads to; an address that is not HTTPS ends its launch instead (ADR 0044 point 5). */
+    private fun Outcome<MiniAppUrl>.toPage(): MiniAppPage =
+        when {
+            this is Outcome.Failure -> MiniAppPage.Failed(error)
+            this is Outcome.Success && value.url.startsWith(HTTPS, ignoreCase = true) -> MiniAppPage.Shown(value)
+            else -> MiniAppPage.Insecure.also { endLaunch() }
+        }
+
+    /** The user agreed to open the Mini App: kept for the bot and account (asked again if not saved), then it opens. */
+    private fun agree(allowWriteAccess: Boolean) {
+        if (uiState.value.page !is MiniAppPage.Asking) return
+        agreed = true
+        allowsWriteAccess = allowWriteAccess
+        viewModelScope.launch { consents.confirm(route.botUserId) }
+        theme?.let(::load)
     }
 
     private fun close() {

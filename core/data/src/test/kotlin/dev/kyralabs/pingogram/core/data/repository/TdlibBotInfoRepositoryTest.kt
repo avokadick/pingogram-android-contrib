@@ -43,11 +43,13 @@ class TdlibBotInfoRepositoryTest {
         commands: Array<TdApi.BotCommand> = arrayOf(command("start"), command("help")),
         menuButton: TdApi.BotMenuButton? = null,
         photo: TdApi.Photo? = null,
+        privacyPolicyUrl: String = "",
     ) = TdApi.BotInfo().also {
         it.description = description
         it.commands = commands
         it.menuButton = menuButton
         it.photo = photo
+        it.privacyPolicyUrl = privacyPolicyUrl
     }
 
     private fun fullInfo(botInfo: TdApi.BotInfo?) = TdApi.UserFullInfo().also { it.botInfo = botInfo }
@@ -61,14 +63,14 @@ class TdlibBotInfoRepositoryTest {
         client.on(TdApi.GetChat::class, TdResult.Success(chat(id = GROUP, type = type)))
 
     @Test
-    fun `a bot's chat has its commands, description, photo and menu button`() =
+    fun `a bot's chat has its commands, description, photo, menu button and privacy policy`() =
         runTest {
             botChat()
             val photo = TdApi.Photo(false, null, arrayOf(photoSize("x", 640, 360)))
             val menu = TdApi.BotMenuButton("Open app", "https://example.org/app")
             client.on(
                 TdApi.GetUserFullInfo::class,
-                TdResult.Success(fullInfo(botInfo(menuButton = menu, photo = photo))),
+                TdResult.Success(fullInfo(botInfo(menuButton = menu, photo = photo, privacyPolicyUrl = POLICY))),
             )
 
             repository().chatBots(BOT).test {
@@ -89,6 +91,7 @@ class TdlibBotInfoRepositoryTest {
                 )
                 assertNull(bot.animation)
                 assertEquals(BotMenuButton("Open app", "https://example.org/app"), bot.menuButton)
+                assertEquals(POLICY, bot.privacyPolicyUrl)
                 cancelAndIgnoreRemainingEvents()
             }
             assertEquals(BOT, client.sentOf<TdApi.GetUserFullInfo>().single().userId)
@@ -245,6 +248,7 @@ class TdlibBotInfoRepositoryTest {
 
     private companion object {
         const val BOT = 42L
+        const val POLICY = "https://example.org/privacy"
         const val OTHER_BOT = 43L
         const val PERSON = 7L
         const val GROUP = -100L
