@@ -133,13 +133,12 @@ private fun PageActionButton(
     if (isMain) {
         val defaults = ButtonDefaults.buttonColors()
         val colors = defaults.copy(pageColor ?: defaults.containerColor, pageText ?: defaults.contentColor)
-        Button(onClick, modifier, enabled = button.isActive, shapes = ButtonDefaults.shapes(), colors = colors) {
-            label()
-        }
+        val shapes = ButtonDefaults.shapes()
+        Button(onClick, shapes, modifier, enabled = button.isActive, colors = colors) { label() }
     } else {
         val defaults = ButtonDefaults.filledTonalButtonColors()
         val colors = defaults.copy(pageColor ?: defaults.containerColor, pageText ?: defaults.contentColor)
         val shapes = ButtonDefaults.shapes()
-        FilledTonalButton(onClick, modifier, enabled = button.isActive, shapes = shapes, colors = colors) { label() }
+        FilledTonalButton(onClick, shapes, modifier, enabled = button.isActive, colors = colors) { label() }
     }
 }

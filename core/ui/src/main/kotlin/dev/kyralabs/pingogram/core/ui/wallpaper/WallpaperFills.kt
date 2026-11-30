@@ -40,4 +40,3 @@ private fun rotatedGradient(
     val center = Offset(size.width / 2, size.height / 2)
     return Brush.linearGradient(colors, center - direction * half, center + direction * half)
 }
-
