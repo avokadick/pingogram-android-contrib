@@ -7,6 +7,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.Contrast
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
+import dev.kyralabs.pingogram.core.ui.illustration.LocalIllustrationStill
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
 import dev.kyralabs.pingogram.feature.media.ui.COMPACT
 import org.junit.Test
@@ -53,7 +54,7 @@ class ProfileStoriesScreenshotTest {
         contrast: Contrast = Contrast.Standard,
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
     ) = captureRoboImage {
-        CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+        CompositionLocalProvider(LocalLayoutDirection provides layoutDirection, LocalIllustrationStill provides true) {
             PingogramTheme(
                 themeMode = themeMode,
                 dynamicColor = false,
