@@ -456,6 +456,83 @@ class TdlibLinkRepositoryTest {
             )
         }
 
+    /** Bot [USER], "Helper", whose username is helper_bot, of [type]; [restriction] where it is restricted. */
+    private fun helperBot(
+        type: TdApi.UserTypeBot = TdApi.UserTypeBot(),
+        restriction: String? = null,
+    ) {
+        client.on(TdApi.SearchPublicChat::class, TdResult.Success(chat(id = USER, type = TdApi.ChatTypePrivate(USER))))
+        val bot = user(id = USER, firstName = "Helper", type = type)
+        bot.restrictionInfo = restriction?.let { TdApi.RestrictionInfo(it, false) }
+        client.on(TdApi.GetUser::class, TdResult.Success(bot))
+    }
+
+    @Test
+    fun `a main Mini App's link opens it with the start parameter, or the chat of a bot without one`() =
+        runTest {
+            linkType(TdApi.InternalLinkTypeMainWebApp("helper_bot", "ref42", null))
+            helperBot(TdApi.UserTypeBot().apply { hasMainWebApp = true })
+
+            assertEquals(
+                Outcome.Success(LinkTarget.MiniApp(USER, "Helper", startParameter = "ref42")),
+                repository.resolve("https://t.me/helper_bot?startapp=ref42"),
+            )
+            assertEquals("helper_bot", client.sentOf<TdApi.SearchPublicChat>().single().username)
+
+            helperBot()
+            assertEquals(Outcome.Success(LinkTarget.Chat(USER)), repository.resolve("https://t.me/helper_bot?startapp"))
+        }
+
+    @Test
+    fun `a named Mini App's link opens it, asking for write access where the bot does`() =
+        runTest {
+            linkType(TdApi.InternalLinkTypeWebApp("helper_bot", "game", "", null))
+            helperBot()
+            client.on(TdApi.SearchWebApp::class, TdResult.Success(TdApi.FoundWebApp(TdApi.WebApp(), true, false)))
+
+            assertEquals(
+                Outcome.Success(LinkTarget.MiniApp(USER, "Helper", "game", requestsWriteAccess = true)),
+                repository.resolve("https://t.me/helper_bot/game"),
+            )
+            val search = client.sentOf<TdApi.SearchWebApp>().single()
+            assertEquals(USER to "game", search.botUserId to search.webAppShortName)
+        }
+
+    @Test
+    fun `a Mini App the bot does not have, or no bot, is not found`() =
+        runTest {
+            linkType(TdApi.InternalLinkTypeWebApp("helper_bot", "gone", "", null))
+            helperBot()
+            client.on(TdApi.SearchWebApp::class, TdResult.Failure(TdError(404, "Not Found")))
+
+            assertEquals(
+                Outcome.Success(LinkTarget.NotFound(LinkSubject.MiniApp)),
+                repository.resolve("https://t.me/helper_bot/gone"),
+            )
+
+            client.on(TdApi.GetUser::class, TdResult.Success(user(id = USER)))
+            assertEquals(
+                Outcome.Success(LinkTarget.NotFound(LinkSubject.Username)),
+                repository.resolve("https://t.me/ada/gone"),
+            )
+        }
+
+    @Test
+    fun `a bot restricted for the user shows why, and one to add to the attachment menu does not open yet`() =
+        runTest {
+            linkType(TdApi.InternalLinkTypeWebApp("helper_bot", "game", "", null))
+            helperBot(restriction = "Not available in your country")
+
+            assertEquals(
+                Outcome.Success(LinkTarget.Restricted("Not available in your country")),
+                repository.resolve("https://t.me/helper_bot/game"),
+            )
+
+            helperBot(TdApi.UserTypeBot().apply { canBeAddedToAttachmentMenu = true })
+            assertEquals(Outcome.Success(LinkTarget.Unsupported(LINK)), repository.resolve(LINK))
+            assertTrue(client.sentOf<TdApi.SearchWebApp>().isEmpty())
+        }
+
     @Test
     fun `a session that is not ready fails`() =
         runTest {
@@ -575,7 +652,6 @@ class TdlibLinkRepositoryTest {
                 TdApi.InternalLinkTypeLanguagePack(),
                 TdApi.InternalLinkTypeTheme(),
                 TdApi.InternalLinkTypeBackground(),
-                TdApi.InternalLinkTypeWebApp(),
                 TdApi.InternalLinkTypeInvoice(),
                 TdApi.InternalLinkTypePassportDataRequest(),
                 TdApi.InternalLinkTypeStory(),

@@ -8,6 +8,7 @@ import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.LinkTarget
 import dev.kyralabs.pingogram.core.domain.model.isWebLink
 import dev.kyralabs.pingogram.core.domain.repository.LinkRepository
+import dev.kyralabs.pingogram.core.domain.repository.MiniAppSettingsRepository
 import dev.kyralabs.pingogram.core.domain.repository.OauthLoginRepository
 import dev.kyralabs.pingogram.feature.chat.ui.bot.BotStartInbox
 import kotlinx.coroutines.Job
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -56,7 +58,8 @@ interface LinkDispatcher {
  * sent, joined or confirmed here. Scoped to the activity, so a link being looked up survives rotation; nothing to
  * restore after process death, as the link is gone with the screen that tapped it (an intent is not handled again
  * then). A "Log in with Telegram" request Telegram announces ([OauthLoginRepository.requests]: the user started it on a
- * website in this phone's browser) opens its sheet as a link from another app would.
+ * website in this phone's browser) opens its sheet as a link from another app would. A Mini App's link opens its screen
+ * only while Settings' "Mini Apps" is on ([MiniAppSettingsRepository]); a snackbar says so otherwise.
  */
 @HiltViewModel
 class LinkViewModel
@@ -65,6 +68,7 @@ class LinkViewModel
         private val linkRepository: LinkRepository,
         private val botStarts: BotStartInbox,
         oauthLogins: OauthLoginRepository,
+        private val miniAppSettings: MiniAppSettingsRepository,
     ) : ViewModel(),
         LinkDispatcher {
         private val resolving = MutableStateFlow(false)
@@ -133,6 +137,14 @@ class LinkViewModel
 
                 target == LinkTarget.LoginCode -> {
                     LinkEffect.Notice(LinkNotice.LoginCode)
+                }
+
+                target is LinkTarget.Restricted -> {
+                    LinkEffect.Notice(LinkNotice.Restricted(target.reason))
+                }
+
+                target is LinkTarget.MiniApp && !miniAppSettings.enabled.first() -> {
+                    LinkEffect.Notice(LinkNotice.MiniAppsOff)
                 }
 
                 target is LinkTarget.Unsupported -> {

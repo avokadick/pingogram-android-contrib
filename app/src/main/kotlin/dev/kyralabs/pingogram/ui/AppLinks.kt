@@ -169,6 +169,14 @@ internal fun noticeText(
             resources.getString(R.string.link_login_code)
         }
 
+        LinkNotice.MiniAppsOff -> {
+            resources.getString(R.string.link_mini_apps_off)
+        }
+
+        is LinkNotice.Restricted -> {
+            notice.reason
+        }
+
         is LinkNotice.NotFound -> {
             resources.getString(
                 when (notice.subject) {
@@ -177,6 +185,7 @@ internal fun noticeText(
                     LinkSubject.UserToken -> R.string.link_not_found_user_token
                     LinkSubject.Message -> R.string.link_not_found_message
                     LinkSubject.Chat -> R.string.link_not_found_chat
+                    LinkSubject.MiniApp -> R.string.link_not_found_mini_app
                 },
             )
         }

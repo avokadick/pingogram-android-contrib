@@ -9,6 +9,7 @@ import dev.kyralabs.pingogram.core.domain.model.LinkTarget
 import dev.kyralabs.pingogram.core.domain.model.NewChatKind
 import dev.kyralabs.pingogram.core.tdlib.TdError
 import dev.kyralabs.pingogram.core.tdlib.TdResult
+import dev.kyralabs.pingogram.core.testing.FakeMiniAppSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeTdlibClient
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures.chat
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures.user
@@ -38,11 +39,17 @@ import org.junit.jupiter.api.Test
 class LinkViewModelTest {
     private val client = FakeTdlibClient()
     private val botStarts = BotStartInbox()
+    private val miniAppSettings = FakeMiniAppSettingsRepository()
 
     /** The account's scope, which the router of [client] runs in; updates reach it as they are emitted. */
     private val accountScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val viewModel by lazy {
-        LinkViewModel(TdlibLinkRepository(client), botStarts, TdlibOauthLoginRepository(client, accountScope))
+        LinkViewModel(
+            TdlibLinkRepository(client),
+            botStarts,
+            TdlibOauthLoginRepository(client, accountScope),
+            miniAppSettings,
+        )
     }
 
     @BeforeEach
@@ -357,6 +364,24 @@ class LinkViewModelTest {
                 assertEquals(LinkEffect.Notice(LinkNotice.LoginCode), awaitItem())
             }
             assertEquals(emptyList<Any>(), client.sent)
+        }
+
+    @Test
+    fun `a Mini App's link opens its screen while Mini Apps are on, and says they are off otherwise`() =
+        runTest {
+            val app = LinkTarget.MiniApp(USER, "Helper", "game")
+
+            viewModel.effects.test {
+                viewModel.show(app)
+                assertEquals(LinkEffect.Notice(LinkNotice.MiniAppsOff), awaitItem())
+
+                miniAppSettings.setEnabled(true)
+                viewModel.show(app)
+                assertEquals(LinkEffect.Open(app, fromOutside = false), awaitItem())
+
+                viewModel.show(LinkTarget.Restricted("Not available in your country"))
+                assertEquals(LinkEffect.Notice(LinkNotice.Restricted("Not available in your country")), awaitItem())
+            }
         }
 
     @Test
