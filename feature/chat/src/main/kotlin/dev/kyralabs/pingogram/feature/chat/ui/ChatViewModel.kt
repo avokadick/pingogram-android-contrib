@@ -746,6 +746,7 @@ class ChatViewModel internal constructor(
             scope = viewModelScope,
             dispatcher = dispatcher,
             onEffect = { effectChannel.trySend(it) },
+            miniAppSettings = slashSources.miniApps,
         )
 
     /** The alert or question after a bot's button was tapped; null while none shows. Kept out of [uiState]. */

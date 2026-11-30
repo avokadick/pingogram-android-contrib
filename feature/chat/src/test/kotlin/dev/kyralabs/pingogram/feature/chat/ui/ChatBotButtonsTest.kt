@@ -16,6 +16,7 @@ import dev.kyralabs.pingogram.core.domain.model.MessageSender
 import dev.kyralabs.pingogram.core.domain.model.ReplyMarkup
 import dev.kyralabs.pingogram.core.domain.model.SwitchInlineTarget
 import dev.kyralabs.pingogram.core.domain.model.UserType
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.text.UiText
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.ADA
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.BASIC_GROUP_ID
@@ -472,21 +473,36 @@ class ChatBotButtonsTest : ChatViewModelHarness() {
                     botConversation(
                         button("Code", InlineKeyboardButtonType.CopyText("PROMO")),
                         button("Author", InlineKeyboardButtonType.User(ADA)),
-                        button("App", InlineKeyboardButtonType.WebApp("https://app.example")),
                         button("Play", InlineKeyboardButtonType.CallbackGame),
                         button("Pay", InlineKeyboardButtonType.Buy),
                     )
 
                 viewModel.effects.test {
-                    (0..4).forEach { press(viewModel, row = it) }
+                    (0..3).forEach { press(viewModel, row = it) }
 
                     assertEquals(ChatEffect.CopyText("PROMO"), awaitItem())
                     assertEquals(ChatEffect.OpenProfile(ADA), awaitItem())
-                    assertEquals(BotButtonEffect.Unsupported(UnsupportedButton.MiniApp), awaitItem())
                     assertEquals(BotButtonEffect.Unsupported(UnsupportedButton.Game), awaitItem())
                     assertEquals(BotButtonEffect.Unsupported(UnsupportedButton.Payment), awaitItem())
                 }
                 assertTrue(botButtons.answered.isEmpty())
+            }
+
+        @Test
+        fun `a Mini App button opens the bot's Mini App while Mini Apps are on, and says they are off otherwise`() =
+            runViewModelTest {
+                val viewModel = botConversation(button("App", InlineKeyboardButtonType.WebApp("https://app.example")))
+
+                viewModel.effects.test {
+                    press(viewModel)
+                    assertEquals(ChatEffect.MiniAppsUnsupported, awaitItem())
+
+                    miniAppSettings.setEnabled(true)
+                    press(viewModel)
+                    val opened = (awaitItem() as ChatEffect.OpenMiniApp).route
+                    assertEquals(MiniAppRoute.SOURCE_BUTTON, opened.source)
+                    assertEquals("https://app.example", opened.url)
+                }
             }
 
         @Test

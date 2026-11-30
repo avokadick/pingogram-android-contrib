@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.window.core.layout.WindowSizeClass
 import dev.kyralabs.pingogram.R
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.component.ContentSheet
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.ExtraPaneDragHandle
@@ -101,7 +102,7 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  *   Selection mode in the list handles back first, and never changes the chat shown.
  * - **Media**: a photo, video or GIF tapped in the conversation opens through [onOpenMedia], which pushes the media
  *   viewer full screen above the whole layout, whichever pane it was tapped in. So do the chat's scheduled messages,
- *   from the conversation's bar ([onOpenScheduledMessages]).
+ *   from the conversation's bar ([onOpenScheduledMessages]), and a bot's Mini App ([onOpenMiniApp]).
  * - **Containers**: with two panes or more, each is its own rounded container on the window's `surfaceContainer`
  *   ([paneContainer], `core:ui`). A drag handle between the list and the conversation resizes the list
  *   ([PaneDragHandle]) between Material's fixed widths and an even split; with three panes, another between the
@@ -146,6 +147,7 @@ internal fun ChatsListDetail(
     chatToShow: ChatToShow? = null,
     onChatShown: () -> Unit = {},
     onOpenScheduledMessages: (chatId: Long) -> Unit = {},
+    onOpenMiniApp: ((MiniAppRoute) -> Unit)? = null,
     headerActions: ChatListHeaderActions? = null,
     onOpenTopic: (chatId: Long, topicId: Int) -> Unit = { chatId, _ -> onOpenChat(chatId, null) },
     onForward: (chatId: Long, messageIds: List<Long>) -> Unit = { _, _ -> },
@@ -263,6 +265,7 @@ internal fun ChatsListDetail(
                             modifier = Modifier.escapeToList(keyboard, enabled = listVisible),
                             focusComposer = keyboard.focusesComposerOf(chatId),
                             onOpenScheduledMessages = onOpenScheduledMessages,
+                            onOpenMiniApp = onOpenMiniApp,
                         )
                     } else {
                         NoChatSelected()

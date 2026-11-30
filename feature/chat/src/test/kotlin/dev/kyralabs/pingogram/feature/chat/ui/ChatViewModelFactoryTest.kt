@@ -8,6 +8,7 @@ import dev.kyralabs.pingogram.core.testing.FakeCustomEmojiRepository
 import dev.kyralabs.pingogram.core.testing.FakeDeviceLanguageDetector
 import dev.kyralabs.pingogram.core.testing.FakeDeviceTextFinder
 import dev.kyralabs.pingogram.core.testing.FakeDirectMessagesTopicRepository
+import dev.kyralabs.pingogram.core.testing.FakeMiniAppSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakePlaybackSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeSavedMessagesTopicRepository
 import dev.kyralabs.pingogram.core.testing.FakeShownChatListRepository
@@ -118,7 +119,7 @@ class ChatViewModelFactoryTest : ChatViewModelHarness() {
                 threadRepositories = threadRepositories(),
                 shareInbox = ShareInbox(),
                 botButtonRepository = FakeBotButtonRepository(),
-                slashSources = SlashSources(FakeBotInfoRepository(), FakeSnippetRepository()),
+                slashSources = slashSources(),
                 botStartInbox = BotStartInbox(),
                 inlineBotRepositories = inlineBotRepositories(),
                 translationRepositories = translationRepositories(),
@@ -141,6 +142,9 @@ class ChatViewModelFactoryTest : ChatViewModelHarness() {
         runCurrent()
         return viewModel
     }
+
+    private fun slashSources() =
+        SlashSources(FakeBotInfoRepository(), FakeSnippetRepository(), FakeMiniAppSettingsRepository())
 
     private fun threadRepositories() =
         ThreadRepositories(

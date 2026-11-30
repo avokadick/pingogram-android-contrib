@@ -64,7 +64,6 @@ sealed interface BotButtonEffect : ChatEffect {
 
 /** What a button opens that Pingogram does not offer yet (`docs/ROADMAP.md`, Backlog). */
 enum class UnsupportedButton {
-    MiniApp,
     Game,
     Payment,
 

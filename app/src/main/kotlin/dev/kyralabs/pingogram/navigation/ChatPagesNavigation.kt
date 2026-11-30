@@ -10,6 +10,7 @@ import dev.kyralabs.pingogram.feature.chat.navigation.navigateToBookmarkTags
 import dev.kyralabs.pingogram.feature.chat.navigation.navigateToScheduledMessages
 import dev.kyralabs.pingogram.feature.chat.navigation.pinnedMessagesScreen
 import dev.kyralabs.pingogram.feature.chat.navigation.scheduledMessagesScreen
+import dev.kyralabs.pingogram.feature.miniapp.navigation.navigateToMiniApp
 import dev.kyralabs.pingogram.feature.settings.navigation.chatWallpaperScreen
 
 /**
@@ -36,6 +37,7 @@ internal fun NavGraphBuilder.chatScreens(
         onOpenNextChat = { navController.navigateToChatInPlace(it) },
         onOpenNextTopic = { navController.navigateToChatInPlace(it) },
         onOpenMessage = { chatId, messageId -> navController.navigate(ChatRoute(chatId, messageId = messageId)) },
+        onOpenMiniApp = navController::navigateToMiniApp,
     )
     chatExportScreen(onBack = { navController.popBackStack() })
     chatWallpaperScreen(onBack = { navController.popBackStack() })

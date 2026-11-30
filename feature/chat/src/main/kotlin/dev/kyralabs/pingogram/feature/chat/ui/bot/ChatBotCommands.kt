@@ -12,6 +12,7 @@ import dev.kyralabs.pingogram.core.domain.model.User
 import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.MessageRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.text.UiText
 import dev.kyralabs.pingogram.core.ui.text.fullName
 import dev.kyralabs.pingogram.feature.chat.ui.BotEvent
@@ -66,7 +67,8 @@ import kotlinx.coroutines.launch
  *   link opened ([BotStartInbox], its parameter kept in [savedState] across process death), shows "Start" in the
  *   composer's place ([withBots]); a tap sends `sendBotStartMessage`, once at a time, with the parameter. Never by
  *   itself.
- * - **Mini Apps** are in the backlog: the menu button says so ([ChatEffect.MiniAppsUnsupported]), never a WebView.
+ * - **Mini Apps**: a bot's menu button opens its Mini App ([MiniAppOpener]: the Mini App screen, or a snackbar while
+ *   Settings' "Mini Apps" is off or the chat is secret).
  *
  * Runs in [scope], the view model's, on the main thread, as the text field.
  */
@@ -86,6 +88,8 @@ internal class ChatBotCommands(
     confirmsCommands: Flow<Boolean> = flowOf(false),
 ) {
     private val confirms = confirmsCommands.stateIn(scope, SharingStarted.Eagerly, false)
+
+    private val miniApps = MiniAppOpener(chatId, sources.miniApps, chats, users)
 
     /** The command waiting for "Send" in its question; null while none is. */
     val commandToConfirm: StateFlow<String?> = savedState.getStateFlow(KEY_COMMAND_TO_CONFIRM, null)
@@ -268,9 +272,17 @@ internal class ChatBotCommands(
     private fun openMenu() {
         scope.launch {
             val bots = chatBots.first()
+            val bot = bots.bot
+            val menu = bot?.menuButton
             when {
-                bots.bot?.menuButton != null -> onEffect(ChatEffect.MiniAppsUnsupported)
-                bots.commands.isNotEmpty() -> sheetOpen.value = true
+                // The menu button opens the bot's Mini App (`openWebApp`, as an inline keyboard button).
+                bot != null && menu != null -> {
+                    onEffect(miniApps.open(bot.botUserId, MiniAppRoute.SOURCE_BUTTON, menu.url))
+                }
+
+                bots.commands.isNotEmpty() -> {
+                    sheetOpen.value = true
+                }
             }
         }
     }

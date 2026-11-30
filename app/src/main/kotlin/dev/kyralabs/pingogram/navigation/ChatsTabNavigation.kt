@@ -17,6 +17,7 @@ import dev.kyralabs.pingogram.feature.chats.navigation.GlobalSearchState
 import dev.kyralabs.pingogram.feature.contacts.navigation.navigateToEditContact
 import dev.kyralabs.pingogram.feature.media.navigation.navigateToNewStory
 import dev.kyralabs.pingogram.feature.media.navigation.navigateToStoryViewer
+import dev.kyralabs.pingogram.feature.miniapp.navigation.navigateToMiniApp
 import dev.kyralabs.pingogram.ui.ChatsListDetail
 
 /**
@@ -57,6 +58,7 @@ internal fun NavGraphBuilder.chatsTab(
                 chatToShow = request.toChatToShow(),
                 onChatShown = { entry.savedStateHandle.chatShown() },
                 onOpenScheduledMessages = navController::navigateToScheduledMessages,
+                onOpenMiniApp = navController::navigateToMiniApp,
                 onOpenTopic = navController::navigateToTopic,
                 onForward = { chatId, messageIds ->
                     navController.navigate(ForwardRoute(chatId, messageIds)) { launchSingleTop = true }

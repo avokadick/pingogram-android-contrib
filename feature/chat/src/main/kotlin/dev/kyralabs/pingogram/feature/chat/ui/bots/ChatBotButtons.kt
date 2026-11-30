@@ -24,14 +24,17 @@ import dev.kyralabs.pingogram.core.domain.model.isTelegramLink
 import dev.kyralabs.pingogram.core.domain.repository.BotButtonRepository
 import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.GroupRepository
+import dev.kyralabs.pingogram.core.domain.repository.MiniAppSettingsRepository
 import dev.kyralabs.pingogram.core.domain.repository.SearchRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.text.UiText
 import dev.kyralabs.pingogram.core.ui.text.fullName
 import dev.kyralabs.pingogram.feature.chat.ui.BotButtonEffect
 import dev.kyralabs.pingogram.feature.chat.ui.BotButtonEvent
 import dev.kyralabs.pingogram.feature.chat.ui.ChatEffect
 import dev.kyralabs.pingogram.feature.chat.ui.UnsupportedButton
+import dev.kyralabs.pingogram.feature.chat.ui.bot.MiniAppOpener
 import dev.kyralabs.pingogram.feature.chat.ui.composer.ChatComposer
 import dev.kyralabs.pingogram.feature.chat.ui.forward.ChatTargets
 import dev.kyralabs.pingogram.feature.chat.ui.share.ShareInbox
@@ -100,7 +103,10 @@ internal class ChatBotButtons(
     private val scope: CoroutineScope,
     dispatcher: CoroutineDispatcher,
     private val onEffect: (ChatEffect) -> Unit,
+    miniAppSettings: MiniAppSettingsRepository,
 ) {
+    private val miniApps = MiniAppOpener(chatId, miniAppSettings, chats, users)
+
     private val pendingButtons =
         MutableStateFlow<PersistentMap<Long, PersistentSet<BotButtonPosition>>>(persistentMapOf())
 
@@ -182,6 +188,7 @@ internal class ChatBotButtons(
             is InlineKeyboardButtonType.Callback -> callback(target, type.data)
             is InlineKeyboardButtonType.CallbackWithPassword -> askPassword(target, type.data)
             is InlineKeyboardButtonType.SwitchInline -> switchInline(target.message, type)
+            is InlineKeyboardButtonType.WebApp -> openMiniApp(target.message, type.url)
             else -> effectOf(type)?.let(onEffect)
         }
     }
@@ -453,6 +460,15 @@ internal class ChatBotButtons(
         ) : Asking
     }
 
+    /** A Mini App button: the bot's Mini App at [url] ([MiniAppOpener]), the bot the message came from or through. */
+    private fun openMiniApp(
+        message: Message,
+        url: String,
+    ) {
+        val botUserId = message.botUserId ?: return
+        scope.launch { onEffect(miniApps.open(botUserId, MiniAppRoute.SOURCE_BUTTON, url)) }
+    }
+
     /** The open chat picker: [text] for the composer of the chat picked among those [target] allows. */
     private class PickerRequest(
         val text: String,
@@ -483,7 +499,6 @@ private fun effectOf(type: InlineKeyboardButtonType): ChatEffect? =
     when (type) {
         is InlineKeyboardButtonType.CopyText -> ChatEffect.CopyText(type.text)
         is InlineKeyboardButtonType.User -> ChatEffect.OpenProfile(type.userId)
-        is InlineKeyboardButtonType.WebApp -> BotButtonEffect.Unsupported(UnsupportedButton.MiniApp)
         InlineKeyboardButtonType.CallbackGame -> BotButtonEffect.Unsupported(UnsupportedButton.Game)
         InlineKeyboardButtonType.Buy -> BotButtonEffect.Unsupported(UnsupportedButton.Payment)
         else -> null
