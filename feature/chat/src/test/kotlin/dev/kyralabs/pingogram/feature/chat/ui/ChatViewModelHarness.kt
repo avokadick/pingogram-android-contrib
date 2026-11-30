@@ -17,10 +17,10 @@ import dev.kyralabs.pingogram.core.testing.FakeCustomEmojiRepository
 import dev.kyralabs.pingogram.core.testing.FakeDeviceLanguageDetector
 import dev.kyralabs.pingogram.core.testing.FakeDeviceTextFinder
 import dev.kyralabs.pingogram.core.testing.FakeDirectMessagesTopicRepository
+import dev.kyralabs.pingogram.core.testing.FakeMiniAppSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakePlaybackSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeSavedMessagesTopicRepository
 import dev.kyralabs.pingogram.core.testing.FakeShownChatListRepository
-import dev.kyralabs.pingogram.core.testing.FakeMiniAppSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeSnippetRepository
 import dev.kyralabs.pingogram.core.testing.FakeSponsoredMessageRepository
 import dev.kyralabs.pingogram.core.testing.FakeTranscriptRepository

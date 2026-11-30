@@ -1,6 +1,5 @@
 package dev.kyralabs.pingogram.ui
 
-import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.window.core.layout.WindowSizeClass
 import dev.kyralabs.pingogram.R
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.component.ContentSheet
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.ExtraPaneDragHandle

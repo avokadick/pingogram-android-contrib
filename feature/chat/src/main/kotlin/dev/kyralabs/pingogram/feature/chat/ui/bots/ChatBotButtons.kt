@@ -1,8 +1,5 @@
 package dev.kyralabs.pingogram.feature.chat.ui.bots
 
-import dev.kyralabs.pingogram.core.domain.repository.MiniAppSettingsRepository
-import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
-import dev.kyralabs.pingogram.feature.chat.ui.bot.MiniAppOpener
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import dev.kyralabs.pingogram.core.common.result.Outcome
@@ -27,14 +24,17 @@ import dev.kyralabs.pingogram.core.domain.model.isTelegramLink
 import dev.kyralabs.pingogram.core.domain.repository.BotButtonRepository
 import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.GroupRepository
+import dev.kyralabs.pingogram.core.domain.repository.MiniAppSettingsRepository
 import dev.kyralabs.pingogram.core.domain.repository.SearchRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.text.UiText
 import dev.kyralabs.pingogram.core.ui.text.fullName
 import dev.kyralabs.pingogram.feature.chat.ui.BotButtonEffect
 import dev.kyralabs.pingogram.feature.chat.ui.BotButtonEvent
 import dev.kyralabs.pingogram.feature.chat.ui.ChatEffect
 import dev.kyralabs.pingogram.feature.chat.ui.UnsupportedButton
+import dev.kyralabs.pingogram.feature.chat.ui.bot.MiniAppOpener
 import dev.kyralabs.pingogram.feature.chat.ui.composer.ChatComposer
 import dev.kyralabs.pingogram.feature.chat.ui.forward.ChatTargets
 import dev.kyralabs.pingogram.feature.chat.ui.share.ShareInbox

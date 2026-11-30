@@ -1,7 +1,5 @@
 package dev.kyralabs.pingogram.feature.chat.ui.bot
 
-import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
-import dev.kyralabs.pingogram.core.domain.model.BotInfo
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import dev.kyralabs.pingogram.core.common.result.Outcome
@@ -14,6 +12,7 @@ import dev.kyralabs.pingogram.core.domain.model.User
 import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.MessageRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.text.UiText
 import dev.kyralabs.pingogram.core.ui.text.fullName
 import dev.kyralabs.pingogram.feature.chat.ui.BotEvent
@@ -273,17 +272,19 @@ internal class ChatBotCommands(
     private fun openMenu() {
         scope.launch {
             val bots = chatBots.first()
+            val bot = bots.bot
+            val menu = bot?.menuButton
             when {
-                bots.bot?.menuButton != null -> openMiniApp(bots.bot)
-                bots.commands.isNotEmpty() -> sheetOpen.value = true
+                // The menu button opens the bot's Mini App (`openWebApp`, as an inline keyboard button).
+                bot != null && menu != null -> {
+                    onEffect(miniApps.open(bot.botUserId, MiniAppRoute.SOURCE_BUTTON, menu.url))
+                }
+
+                bots.commands.isNotEmpty() -> {
+                    sheetOpen.value = true
+                }
             }
         }
-    }
-
-    /** The bot's menu button opens its Mini App (`openWebApp`, as an inline keyboard button). */
-    private suspend fun openMiniApp(bot: BotInfo) {
-        val url = bot.menuButton?.url ?: return
-        onEffect(miniApps.open(bot.botUserId, MiniAppRoute.SOURCE_BUTTON, url))
     }
 
     private fun send(text: String) {

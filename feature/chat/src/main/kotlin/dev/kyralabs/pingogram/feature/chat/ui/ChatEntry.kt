@@ -7,6 +7,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.MessageTopic
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.component.LocalLockedChatGate
 import dev.kyralabs.pingogram.feature.chat.ui.directmessages.DirectMessagesRoute
 import dev.kyralabs.pingogram.feature.chat.ui.saved.SavedMessagesConversation
@@ -27,7 +28,8 @@ import dev.kyralabs.pingogram.feature.chat.ui.topics.ForumTopicsRoute
  * The next unread channel, which a read channel offers, opens through [onOpenNextChat] in this chat's place, or
  * through [onOpenChat] without it; the next unread forum topic, which a read topic offers, through [onOpenNextTopic]
  * in this topic's place, or as any topic without it. The original of a post forwarded from a channel opens through
- * [onOpenMessage], or its chat through [onOpenChat] without it.
+ * [onOpenMessage], or its chat through [onOpenChat] without it. A bot's Mini App opens through [onOpenMiniApp], or
+ * says Pingogram can't open it without it.
  *
  * A locked chat (`docs/adr/0029-locked-chats.md`) shows the passcode entry in its place until it is opened, through
  * `core:ui`'s `LocalLockedChatGate`, which `:app` provides.
@@ -50,6 +52,7 @@ internal fun ChatRoute(
     onOpenNextChat: ((chatId: Long) -> Unit)? = null,
     onOpenNextTopic: ((chatId: Long, topicId: Int) -> Unit)? = null,
     onOpenMessage: ((chatId: Long, messageId: Long) -> Unit)? = null,
+    onOpenMiniApp: ((MiniAppRoute) -> Unit)? = null,
 ) {
     LocalLockedChatGate.current(chatId) {
         OpenedChat(
@@ -68,6 +71,7 @@ internal fun ChatRoute(
             onOpenNextChat = onOpenNextChat,
             onOpenNextTopic = onOpenNextTopic,
             onOpenMessage = onOpenMessage,
+            onOpenMiniApp = onOpenMiniApp,
         )
     }
 }
@@ -91,6 +95,7 @@ private fun OpenedChat(
     onOpenNextChat: ((chatId: Long) -> Unit)? = null,
     onOpenNextTopic: ((chatId: Long, topicId: Int) -> Unit)? = null,
     onOpenMessage: ((chatId: Long, messageId: Long) -> Unit)? = null,
+    onOpenMiniApp: ((MiniAppRoute) -> Unit)? = null,
 ) {
     val conversationAt: @Composable (MessageTopic?, Long?) -> Unit = { shown, at ->
         ConversationRoute(
@@ -109,6 +114,7 @@ private fun OpenedChat(
             onOpenNextChat = onOpenNextChat,
             onOpenNextTopic = onOpenNextTopic ?: { chat, topicId -> onOpenThread(chat, MessageTopic.Forum(topicId)) },
             onOpenMessage = onOpenMessage,
+            onOpenMiniApp = onOpenMiniApp,
         )
     }
     val conversation: @Composable (MessageTopic?) -> Unit = { shown -> conversationAt(shown, messageId) }
@@ -135,12 +141,7 @@ private fun OpenedChat(
         }
 
         ChatOpening.Topics -> {
-            ForumTopicsRoute(
-                chatId = chatId,
-                onBack = onBack,
-                onOpenTopic = { topicId -> onOpenThread(chatId, MessageTopic.Forum(topicId)) },
-                modifier = modifier,
-            )
+            ForumTopicsRoute(chatId, onBack, { topicId -> onOpenThread(chatId, MessageTopic.Forum(topicId)) }, modifier)
         }
 
         is ChatOpening.Topic -> {

@@ -1,6 +1,5 @@
 package dev.kyralabs.pingogram.navigation
 
-import dev.kyralabs.pingogram.feature.miniapp.navigation.navigateToMiniApp
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import dev.kyralabs.pingogram.core.navigation.ChatRoute
@@ -11,6 +10,7 @@ import dev.kyralabs.pingogram.feature.chat.navigation.navigateToBookmarkTags
 import dev.kyralabs.pingogram.feature.chat.navigation.navigateToScheduledMessages
 import dev.kyralabs.pingogram.feature.chat.navigation.pinnedMessagesScreen
 import dev.kyralabs.pingogram.feature.chat.navigation.scheduledMessagesScreen
+import dev.kyralabs.pingogram.feature.miniapp.navigation.navigateToMiniApp
 import dev.kyralabs.pingogram.feature.settings.navigation.chatWallpaperScreen
 
 /**

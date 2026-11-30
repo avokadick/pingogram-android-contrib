@@ -1,6 +1,5 @@
 package dev.kyralabs.pingogram.feature.chat.ui
 
-import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -26,6 +25,7 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.MessageTopic
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.component.LocalPollStatisticsLauncher
 import dev.kyralabs.pingogram.core.ui.component.SecureWindow
 import dev.kyralabs.pingogram.core.ui.file.ExternalFileResult
@@ -311,7 +311,6 @@ internal fun ConversationRoute(
     val currentOnOpenNextChat by rememberUpdatedState(onOpenNextChat ?: onOpenChat)
     val currentOnOpenNextTopic by rememberUpdatedState(onOpenNextTopic)
     val currentOnOpenMessage by rememberUpdatedState(onOpenMessage)
-    val currentOnOpenMiniApp by rememberUpdatedState(onOpenMiniApp)
     val launchers = rememberAttachLaunchers(viewModel::onEvent, snackbarHostState)
     val attach =
         rememberAttachInputs(
@@ -333,7 +332,7 @@ internal fun ConversationRoute(
         onOpenNextChat = { currentOnOpenNextChat(it) },
         onOpenNextTopic = { chat, topic -> currentOnOpenNextTopic(chat, topic) },
         onOpenMessage = { chat, message -> currentOnOpenMessage?.invoke(chat, message) ?: currentOnOpenChat(chat) },
-        onOpenMiniApp = onOpenMiniApp?.let { { route -> currentOnOpenMiniApp?.invoke(route) } },
+        onOpenMiniApp = onOpenMiniApp,
         composerFocus = composerFocus,
         onEvent = viewModel::onEvent,
         onShareLocation = { attach.onPick(AttachOption.Location) },
@@ -518,6 +517,7 @@ internal fun ChatEffects(
     val haptics = LocalHapticFeedback.current
     val openPollStatistics by rememberUpdatedState(LocalPollStatisticsLauncher.current)
     val openPinnedMessages by rememberUpdatedState(LocalPinnedMessagesLauncher.current)
+    val openMiniApp by rememberUpdatedState(onOpenMiniApp)
     LaunchedEffect(effects) {
         var snackbar: Job? = null
         effects.collect { effect ->
@@ -569,7 +569,7 @@ internal fun ChatEffects(
 
                     // Where the app has no Mini App screen to open (a preview), as while they are off.
                     is ChatEffect.OpenMiniApp -> {
-                        onOpenMiniApp?.invoke(effect.route)?.let { "" }
+                        openMiniApp?.invoke(effect.route)?.let { "" }
                             ?: resources.getString(R.string.bot_mini_apps_unsupported)
                     }
 
