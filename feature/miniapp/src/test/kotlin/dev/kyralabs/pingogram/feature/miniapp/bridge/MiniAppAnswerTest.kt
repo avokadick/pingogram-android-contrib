@@ -102,9 +102,21 @@ class MiniAppAnswerTest {
         /** https://core.telegram.org/bots/webapps#themeparams */
         val THEME_KEYS =
             setOf(
-                "bg_color", "text_color", "hint_color", "link_color", "button_color", "button_text_color",
-                "secondary_bg_color", "header_bg_color", "bottom_bar_bg_color", "accent_text_color", "section_bg_color",
-                "section_header_text_color", "section_separator_color", "subtitle_text_color", "destructive_text_color",
+                "bg_color",
+                "text_color",
+                "hint_color",
+                "link_color",
+                "button_color",
+                "button_text_color",
+                "secondary_bg_color",
+                "header_bg_color",
+                "bottom_bar_bg_color",
+                "accent_text_color",
+                "section_bg_color",
+                "section_header_text_color",
+                "section_separator_color",
+                "subtitle_text_color",
+                "destructive_text_color",
             )
     }
 }
