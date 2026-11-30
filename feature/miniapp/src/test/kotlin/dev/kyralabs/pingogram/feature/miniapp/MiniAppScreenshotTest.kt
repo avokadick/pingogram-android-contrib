@@ -5,6 +5,10 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
+import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppPopup
+import dev.kyralabs.pingogram.feature.miniapp.bridge.PopupButton
+import dev.kyralabs.pingogram.feature.miniapp.bridge.PopupButtonType
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -12,7 +16,8 @@ import org.robolectric.annotation.Config
 
 /**
  * Goldens of the Mini App screen (`docs/TESTING.md`) around an empty page: its buttons and the page's colors in light
- * and dark, full screen, a failure, an insecure address, and the page with buttons at 200% font scale. Brand colors.
+ * and dark, full screen, the page's popup, the question whether to close, a failure, an insecure address, and the page
+ * with buttons at 200% font scale. Brand colors.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = COMPACT)
@@ -33,6 +38,13 @@ class MiniAppScreenshotTest {
     @Test
     fun insecureDark() = capture(ThemeMode.Dark, MiniAppUiState(MiniAppPage.Insecure))
 
+    @Test
+    fun popupLight() = capture(ThemeMode.Light, withPopup)
+
+    @Test
+    fun closeQuestionDark() =
+        capture(ThemeMode.Dark, previewContent.copy(chrome = previewContent.chrome.copy(asksToClose = true)))
+
     /** At 200% font scale (`REQUIREMENTS.md` §6.3): the title ellipsizes, the buttons grow and never clip. */
     @Test
     @Config(fontScale = 2f)
@@ -47,6 +59,23 @@ class MiniAppScreenshotTest {
         }
     }
 }
+
+/** The page's popup with a destructive button, one the app names, and a title. */
+internal val withPopup =
+    previewContent.copy(
+        chrome =
+            previewContent.chrome.copy(
+                popup =
+                    MiniAppPopup(
+                        "Empty the cart?",
+                        "All 3 pizzas will be removed.",
+                        persistentListOf(
+                            PopupButton("empty", PopupButtonType.Destructive, "Empty cart"),
+                            PopupButton("keep", PopupButtonType.Cancel, null),
+                        ),
+                    ),
+            ),
+    )
 
 /** A compact phone in portrait (`docs/TESTING.md`). */
 const val COMPACT = "w411dp-h891dp-xxhdpi"

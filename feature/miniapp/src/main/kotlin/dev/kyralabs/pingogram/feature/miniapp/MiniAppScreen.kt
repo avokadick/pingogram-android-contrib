@@ -31,7 +31,8 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * A bot's Mini App on its own screen (`docs/adr/0044-mini-apps.md` point 4, `docs/DESIGN_SYSTEM.md` §6 "Mini App"): a
  * top bar with the bot's [title], close and a menu (Reload, the bot's settings where the page has them), the [page],
  * and the page's main and secondary buttons in a bottom bar. Full screen hides the top bar. The header, background and
- * bottom bar take the page's colors, with text that stands out on them.
+ * bottom bar take the page's colors, with text that stands out on them. The page's popup and the question whether to
+ * close, where the page asked for it, show as dialogs.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,6 +83,14 @@ internal fun MiniAppScreen(
         StateCrossfade(state.page, Modifier.fillMaxSize().padding(padding), contentKey = { it::class }) { shown ->
             MiniAppPageContent(shown, page, onRetry = { onEvent(MiniAppScreenEvent.Retry) })
         }
+    }
+    chrome.popup?.let { popup -> MiniAppPopupDialog(popup) { onEvent(MiniAppScreenEvent.PopupClosed(it)) } }
+    if (chrome.asksToClose) {
+        MiniAppCloseDialog(
+            title = title,
+            onClose = { onEvent(MiniAppScreenEvent.ConfirmClose) },
+            onKeep = { onEvent(MiniAppScreenEvent.Back) },
+        )
     }
 }
 
