@@ -11,8 +11,8 @@ import dev.kyralabs.pingogram.feature.miniapp.bridge.PageButton
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageColor
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PopupButton
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PopupButtonType
-import dev.kyralabs.pingogram.feature.miniapp.bridge.Requested
 import dev.kyralabs.pingogram.feature.miniapp.bridge.RequestAnswers
+import dev.kyralabs.pingogram.feature.miniapp.bridge.Requested
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -56,7 +56,12 @@ class MiniAppChromeTest {
         val asking = confirming.afterBack()
         assertTrue(asking.chrome.asksToClose)
         assertEquals(false, asking.closes)
-        assertEquals(false, asking.chrome.afterBack().chrome.asksToClose)
+        assertEquals(
+            false,
+            asking.chrome
+                .afterBack()
+                .chrome.asksToClose,
+        )
         assertTrue(asking.chrome.afterCloseRequest().closes)
     }
 

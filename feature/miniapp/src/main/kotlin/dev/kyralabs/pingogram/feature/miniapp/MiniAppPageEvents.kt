@@ -8,13 +8,6 @@ import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppRefusals
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageAnswers
 import dev.kyralabs.pingogram.feature.miniapp.bridge.RequestAnswers
 
-/** What a page event changes: the [chrome], what is sent or done ([effects]), and whether the Mini App [closes]. */
-internal data class PageUpdate(
-    val chrome: MiniAppChrome,
-    val effects: List<MiniAppEffect> = emptyList(),
-    val closes: Boolean = false,
-)
-
 /**
  * The screen after page event [event] (https://core.telegram.org/api/web-events). Whatever the page waits for is
  * answered: refusals with their documented answer, an invoice unpaid with a snackbar, no location (ADR 0044 point 6).
@@ -24,23 +17,41 @@ internal data class PageUpdate(
 internal fun MiniAppChrome.after(event: MiniAppEvent): PageUpdate =
     when (event) {
         MiniAppEvent.Close -> PageUpdate(this, closes = true)
+
         MiniAppEvent.Ready -> PageUpdate(copy(isReady = true))
+
         is MiniAppEvent.Request -> sends(MiniAppEffect.Measure(event.what))
+
         is MiniAppEvent.OpenPopup -> PageUpdate(if (popup == null) copy(popup = event.popup) else this)
+
         is MiniAppEvent.SetupMainButton -> PageUpdate(copy(mainButton = event.button.shown()))
+
         is MiniAppEvent.SetupSecondaryButton -> PageUpdate(withSecondary(event))
+
         is MiniAppEvent.SetupBackButton -> PageUpdate(copy(showsBackButton = event.isVisible))
+
         is MiniAppEvent.SetupSettingsButton -> PageUpdate(copy(showsSettingsButton = event.isVisible))
+
         is MiniAppEvent.SetupClosingBehavior -> PageUpdate(copy(confirmsClosing = event.needsConfirmation))
+
         is MiniAppEvent.SetColor -> PageUpdate(withColor(event))
+
         is MiniAppEvent.Haptic -> sends(MiniAppEffect.Haptic(event.feedback))
+
         is MiniAppEvent.Fullscreen -> fullscreen(event.isFullscreen)
+
         is MiniAppEvent.OpenInvoice -> refuseInvoice(event.slug)
+
         is MiniAppEvent.Location -> sends(answer(MiniAppRefusals.locationUnavailable(event.request)))
+
         is MiniAppEvent.Unsupported -> event.answer?.let { sends(answer(it)) } ?: PageUpdate(this)
+
         MiniAppEvent.RequestWriteAccess -> sends(answer(RequestAnswers.writeAccessRequested(allowed = false)))
+
         MiniAppEvent.RequestPhone -> sends(answer(RequestAnswers.phoneRequested(sent = false)))
+
         is MiniAppEvent.InvokeCustomMethod -> refuseMethod(event.requestId)
+
         MiniAppEvent.Expand,
         is MiniAppEvent.OpenLink,
         is MiniAppEvent.OpenTelegramLink,
