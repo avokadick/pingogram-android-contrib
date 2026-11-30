@@ -294,36 +294,6 @@ private fun NotificationSettingsScreenWithoutKeepConnectedPreview() {
     }
 }
 
-/** Push through UnifiedPush on: its push app named, ntfy.sh's daily limit said, and Keep connected not needed. */
-@PingogramPreviews
-@Composable
-private fun NotificationSettingsScreenUnifiedPushPreview() {
-    PingogramPreview {
-        NotificationSettingsScreen(
-            state = SettingsPreviewData.notifications,
-            onEvent = {},
-            onOpen = {},
-            onBack = {},
-            unifiedPush = SettingsPreviewData.unifiedPushOnNtfySh,
-        )
-    }
-}
-
-/** No push app installed: the switch stays off, says why and links to ntfy on F-Droid. */
-@PingogramPreviews
-@Composable
-private fun NotificationSettingsScreenNeedsDistributorPreview() {
-    PingogramPreview {
-        NotificationSettingsScreen(
-            state = SettingsPreviewData.notifications,
-            onEvent = {},
-            onOpen = {},
-            onBack = {},
-            unifiedPush = UnifiedPushSettingsUiState(isOffered = true, needsDistributor = true),
-        )
-    }
-}
-
 @PingogramPreviews
 @Composable
 private fun NotificationSettingsScreenLoadingPreview() {

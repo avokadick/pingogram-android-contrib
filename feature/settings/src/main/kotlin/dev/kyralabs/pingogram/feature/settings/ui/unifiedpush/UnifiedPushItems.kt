@@ -12,11 +12,15 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
+import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.feature.settings.R
+import dev.kyralabs.pingogram.feature.settings.ui.NotificationSettingsScreen
 import dev.kyralabs.pingogram.feature.settings.ui.RadioItem
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsGroupScope
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsListItem
 import dev.kyralabs.pingogram.feature.settings.ui.SwitchItem
+import dev.kyralabs.pingogram.feature.settings.ui.preview.SettingsPreviewData
 
 /**
  * Whether the build offers "Push through UnifiedPush" (`foss`, `docs/adr/0043-unifiedpush-for-foss.md`): settings
@@ -107,6 +111,36 @@ internal fun UnifiedPushChoices(
             }
         },
     )
+}
+
+/** Push through UnifiedPush on: its push app named, ntfy.sh's daily limit said, and Keep connected not needed. */
+@PingogramPreviews
+@Composable
+private fun NotificationSettingsScreenUnifiedPushPreview() {
+    PingogramPreview {
+        NotificationSettingsScreen(
+            state = SettingsPreviewData.notifications,
+            onEvent = {},
+            onOpen = {},
+            onBack = {},
+            unifiedPush = SettingsPreviewData.unifiedPushOnNtfySh,
+        )
+    }
+}
+
+/** No push app installed: the switch stays off, says why and links to ntfy on F-Droid. */
+@PingogramPreviews
+@Composable
+private fun NotificationSettingsScreenNeedsDistributorPreview() {
+    PingogramPreview {
+        NotificationSettingsScreen(
+            state = SettingsPreviewData.notifications,
+            onEvent = {},
+            onOpen = {},
+            onBack = {},
+            unifiedPush = UnifiedPushSettingsUiState(isOffered = true, needsDistributor = true),
+        )
+    }
 }
 
 private const val SWITCH = "unified_push"
