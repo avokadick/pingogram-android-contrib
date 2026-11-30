@@ -9,7 +9,9 @@ import dev.kyralabs.pingogram.background.BackgroundConnection
 import dev.kyralabs.pingogram.background.FossBackgroundConnection
 import dev.kyralabs.pingogram.background.KeepConnectedController
 import dev.kyralabs.pingogram.core.domain.model.PushDelivery
+import dev.kyralabs.pingogram.core.domain.repository.PushDistributors
 import dev.kyralabs.pingogram.push.AndroidDistributorChannel
+import dev.kyralabs.pingogram.push.AndroidPushDistributors
 import dev.kyralabs.pingogram.push.DistributorChannel
 import dev.kyralabs.pingogram.push.KeystorePrivateKeyCipher
 import dev.kyralabs.pingogram.push.PrivateKeyCipher
@@ -32,6 +34,10 @@ interface PushDeliveryModule {
     /** The distributor apps, through Android's broadcasts. */
     @Binds
     fun distributorChannel(channel: AndroidDistributorChannel): DistributorChannel
+
+    /** The distributors the switch in Settings → Notifications offers. */
+    @Binds
+    fun pushDistributors(distributors: AndroidPushDistributors): PushDistributors
 
     companion object {
         @Provides
