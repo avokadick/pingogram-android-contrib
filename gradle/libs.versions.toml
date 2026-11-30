@@ -41,7 +41,7 @@ assertj = "3.27.7"
 # Google-free; frames are decoded on the device by ZXing and never leave it. The same artifacts, and camera-video's
 # VideoCapture and Recorder, record round video messages in feature:chat (approved by the owner 2026-10-23;
 # docs/adr/0032-round-video-messages.md): first-party, no network code; the video goes only into the message sent.
-camerax = "1.6.2"
+camerax = "1.7.0"
 # Coil 3 image loading, without any coil-network-* artifact: images come only from TDLib's local files
 # (core:ui TdlibFileFetcher), so Coil makes no network calls of its own (REQUIREMENTS.md §6.2).
 coil = "3.6.3"
