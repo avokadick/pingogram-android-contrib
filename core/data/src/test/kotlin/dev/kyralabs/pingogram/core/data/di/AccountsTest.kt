@@ -331,6 +331,14 @@ class AccountsTest {
             processed++
             return Outcome.Success(Unit)
         }
+
+        override suspend fun registerWebPush(
+            endpoint: String,
+            publicKey: String,
+            authSecret: String,
+        ): Outcome<Unit> = Outcome.Success(Unit)
+
+        override suspend fun unregisterWebPush(): Outcome<Unit> = Outcome.Success(Unit)
     }
 
     @Test

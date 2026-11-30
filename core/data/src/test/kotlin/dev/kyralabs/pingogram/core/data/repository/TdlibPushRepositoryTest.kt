@@ -371,6 +371,53 @@ class TdlibPushRepositoryTest {
         }
 
     @Test
+    fun `a UnifiedPush endpoint is registered as Web Push, without a push service and without other accounts`() =
+        runTest {
+            registerAnswers()
+            signedIn.value = mapOf(0 to 1L, 1 to 2L)
+            val repository = repository(source = null)
+
+            val outcome = repository.registerWebPush("https://ntfy.sh/up1", "public", "secret")
+
+            assertEquals(Outcome.Success(Unit), outcome)
+            val function = client.sentOf<TdApi.RegisterDevice>().single()
+            val token = function.deviceToken as TdApi.DeviceTokenWebPush
+            assertEquals(
+                listOf("https://ntfy.sh/up1", "public", "secret"),
+                listOf(token.endpoint, token.p256dhBase64url, token.authBase64url),
+            )
+            assertEquals(0, function.otherUserIds.size)
+        }
+
+    @Test
+    fun `unregistering Web Push sends an empty endpoint, and a flood wait is waited out`() =
+        runTest {
+            registerAnswers(TdResult.Failure(TdError(429, "Too Many Requests: retry after 30")))
+            val repository = repository(source = null)
+
+            val outcome = async { repository.unregisterWebPush() }
+            runCurrent()
+            assertEquals(1, client.sentOf<TdApi.RegisterDevice>().size)
+            advanceTimeBy(31.seconds)
+            runCurrent()
+
+            assertEquals(Outcome.Success(Unit), outcome.await())
+            val tokens = client.sentOf<TdApi.RegisterDevice>().map { it.deviceToken as TdApi.DeviceTokenWebPush }
+            assertEquals(listOf("", ""), tokens.map { it.endpoint })
+        }
+
+    @Test
+    fun `a refused Web Push registration fails without retrying`() =
+        runTest {
+            registerAnswers(TdResult.Failure(TdError(400, "WEBPUSH_TOKEN_INVALID")))
+
+            val outcome = repository(source = null).registerWebPush("https://ntfy.sh/up1", "public", "secret")
+
+            assertTrue(outcome is Outcome.Failure)
+            assertEquals(1, client.sentOf<TdApi.RegisterDevice>().size)
+        }
+
+    @Test
     fun `the receiver id of a push comes from TDLib`() =
         runTest {
             client.on(TdApi.GetPushReceiverId::class) { TdResult.Success(TdApi.PushReceiverId(5)) }

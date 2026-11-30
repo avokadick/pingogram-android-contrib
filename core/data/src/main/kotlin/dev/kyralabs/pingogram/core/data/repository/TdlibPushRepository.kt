@@ -55,6 +55,8 @@ import kotlin.time.Duration.Companion.seconds
  *   even so.
  * - **A push** ([processPush]) goes to `processPushNotification` as JSON ([PushPayload]), which TDLib accepts before
  *   it is fully started (it waits for its database) and answers once its notification updates are out.
+ * - **UnifiedPush** (`foss`, `docs/adr/0043-unifiedpush-for-foss.md`): the account's endpoint and Web Push key go to
+ *   `registerDevice` as `deviceTokenWebPush` when asked ([registerWebPush]), with no push service needed.
  */
 @AccountScoped
 class TdlibPushRepository
@@ -145,16 +147,39 @@ class TdlibPushRepository
                 .getOrNull()
                 ?.id
 
+        override suspend fun registerWebPush(
+            endpoint: String,
+            publicKey: String,
+            authSecret: String,
+        ): Outcome<Unit> = registerDevice(TdApi.DeviceTokenWebPush(endpoint, publicKey, authSecret), otherUsers = null)
+
+        override suspend fun unregisterWebPush(): Outcome<Unit> =
+            registerDevice(TdApi.DeviceTokenWebPush("", "", ""), otherUsers = null)
+
         private suspend fun register(
             token: String,
             otherUsers: List<Long>,
         ) {
-            val deviceToken = TdApi.DeviceTokenFirebaseCloudMessaging(token, true)
-            repeat(MAX_ATTEMPTS) {
-                val outcome = client.request(TdApi.RegisterDevice(deviceToken, otherUsers.toLongArray()))
+            registerDevice(TdApi.DeviceTokenFirebaseCloudMessaging(token, true), otherUsers)
+        }
+
+        /**
+         * `registerDevice` with [deviceToken], naming [otherUsers] (none when null), keeping the receiver id Telegram
+         * answers; a `FLOOD_WAIT` is waited out, up to [MAX_ATTEMPTS] times.
+         */
+        private suspend fun registerDevice(
+            deviceToken: TdApi.DeviceToken,
+            otherUsers: List<Long>?,
+        ): Outcome<Unit> {
+            val request = TdApi.RegisterDevice(deviceToken, otherUsers.orEmpty().toLongArray())
+            var attempt = 1
+            while (true) {
+                val outcome = client.request(request)
                 if (outcome is Outcome.Success) mutableReceiverId.value = outcome.value.id
-                val floodWait = (outcome as? Outcome.Failure)?.error as? DomainError.FloodWait ?: return
+                val floodWait = (outcome as? Outcome.Failure)?.error as? DomainError.FloodWait
+                if (floodWait == null || attempt == MAX_ATTEMPTS) return outcome.map {}
                 delay(floodWait.seconds.seconds)
+                attempt++
             }
         }
 
