@@ -901,8 +901,9 @@ data object BookmarkTagsRoute
 
 /**
  * Bot [botUserId]'s Mini App opened in chat [chatId] (`docs/adr/0044-mini-apps.md`), `:feature:miniapp`: full window
- * above the screen it is opened from. [source] names a `MiniAppSource` (which this module does not depend on): a
- * button's [url] and [buttonText], or a link's [shortName], [startParameter] and [allowWriteAccess].
+ * above the screen it is opened from, titled with the bot's name ([botName]). [source] names a `MiniAppSource` (which
+ * this module does not depend on): a button's [url] and [buttonText], or a link's [shortName], [startParameter] and
+ * [allowWriteAccess].
  */
 @Serializable
 data class MiniAppRoute(
@@ -914,6 +915,7 @@ data class MiniAppRoute(
     val shortName: String = "",
     val startParameter: String = "",
     val allowWriteAccess: Boolean = false,
+    val botName: String = "",
 ) {
     // A start parameter may carry what the link's author put there.
     override fun toString() = "MiniAppRoute(botUserId=$botUserId, chatId=$chatId, source=$source)"

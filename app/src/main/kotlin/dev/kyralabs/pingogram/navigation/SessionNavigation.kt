@@ -19,6 +19,7 @@ import dev.kyralabs.pingogram.core.navigation.ChatRoute
 import dev.kyralabs.pingogram.core.navigation.MainGraph
 import dev.kyralabs.pingogram.core.navigation.MakeStickerRoute
 import dev.kyralabs.pingogram.core.navigation.MediaViewerRoute
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.navigation.NewStoryRoute
 import dev.kyralabs.pingogram.core.navigation.QrScannerRoute
 import dev.kyralabs.pingogram.core.navigation.StoryViewerRoute
@@ -30,7 +31,7 @@ internal fun NavDestination?.isInMainGraph(): Boolean = this?.hierarchy?.any { i
 /**
  * Whether this destination of the signed-in app takes the whole window, without the navigation bar or rail: the media
  * viewer, [MediaViewerRoute], the stories viewer, [StoryViewerRoute], posting a story, [NewStoryRoute], making a
- * sticker, [MakeStickerRoute], and the QR code scanner, [QrScannerRoute].
+ * sticker, [MakeStickerRoute], the QR code scanner, [QrScannerRoute], and a bot's Mini App, [MiniAppRoute].
  */
 internal fun NavDestination?.isFullScreen(): Boolean = this != null && FULL_SCREEN.any { route -> hasRoute(route) }
 
@@ -42,6 +43,7 @@ private val FULL_SCREEN =
         NewStoryRoute::class,
         MakeStickerRoute::class,
         QrScannerRoute::class,
+        MiniAppRoute::class,
     )
 
 /** Whether this destination is the login flow, [AuthRoute]. */

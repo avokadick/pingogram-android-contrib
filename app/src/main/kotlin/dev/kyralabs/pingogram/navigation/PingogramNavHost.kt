@@ -43,6 +43,7 @@ import dev.kyralabs.pingogram.core.ui.theme.sharedAxisXEnter
 import dev.kyralabs.pingogram.core.ui.theme.sharedAxisXExit
 import dev.kyralabs.pingogram.core.ui.transition.ProvideNavAnimatedVisibilityScope
 import dev.kyralabs.pingogram.core.ui.transition.ProvideSharedTransitionScope
+import dev.kyralabs.pingogram.feature.miniapp.navigation.miniAppScreen
 import dev.kyralabs.pingogram.feature.auth.navigation.authScreen
 import dev.kyralabs.pingogram.feature.chat.navigation.navigateToScheduledMessages
 import dev.kyralabs.pingogram.feature.chat.ui.share.ShareInbox
@@ -226,6 +227,8 @@ private fun NavGraphBuilder.mainGraph(
         contacts(navController, openChat)
         settings(navController)
         qrScanner(navController, onOpenLinkTarget)
+        // A bot's Mini App, full screen above the screen it was opened from (docs/adr/0044-mini-apps.md).
+        miniAppScreen(onClose = { navController.popBackStack() })
         // "Send feedback", from Settings → About (LocalFeedbackLauncher, provided by PingogramApp).
         feedbackScreen(onBack = { navController.popBackStack() })
         // Full-screen search, on compact and medium windows (expanded ones dock it in the Chats tab's list pane):
