@@ -117,7 +117,12 @@ private fun MiniAppPageContent(
     onRetry: () -> Unit,
 ) {
     when (shown) {
-        MiniAppPage.Loading, is MiniAppPage.Asking -> {
+        // Nothing loads while the user is asked: the dialog shows over the empty page.
+        is MiniAppPage.Asking -> {
+            Box(Modifier.fillMaxSize())
+        }
+
+        MiniAppPage.Loading -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { DelayedLoadingIndicator() }
         }
 
