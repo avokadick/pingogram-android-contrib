@@ -109,9 +109,10 @@ whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push 
 5. **The protocol: Pingogram's own client, no connector library** (owner, 2026-11-29). A small client of the public
    Android protocol (version `AND_3`) in the `foss` source set, with tests: the registration broadcasts and their
    answers, a random connection token per account slot kept in Pingogram's settings, and a raise service for the
-   distributor to bind. Each slot's Web Push key is a P-256 pair from Android's `KeyPairGenerator` in the Android
-   Keystore, whose private key never leaves it and is not used (nothing is decrypted); the auth secret is 16 random
-   bytes. No `WAKE_LOCK` is added (`foss` keeps it to API 30, for WorkManager). The connector's 5.3 MB (before R8)
+   distributor to bind. Each slot's Web Push key is a P-256 pair from Android's `KeyPairGenerator`, its private key
+   stored encrypted by an AES-GCM key in the Android Keystore (Keystore P-256 keys agree on secrets only from Android
+   12; minSdk is 26). Telegram's pushes are still not decrypted; the private key decrypts only the app's own test
+   notification (point 4); the auth secret is 16 random bytes. No `WAKE_LOCK` is added (`foss` keeps it to API 30, for WorkManager). The connector's 5.3 MB (before R8)
    would bring RFC 8291 decryption Telegram's pushes cannot use and three `com.google.*` libraries into the
    Google-free build.
 6. **Nothing Google in `foss`**: unchanged and enforced (`check<FossVariant>GoogleFree`); `gms` keeps Firebase
