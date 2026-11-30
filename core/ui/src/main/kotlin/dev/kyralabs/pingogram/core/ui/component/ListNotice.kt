@@ -41,7 +41,7 @@ fun ListNotice(
     announce: LiveRegionMode = LiveRegionMode.Polite,
     action: (@Composable () -> Unit)? = null,
 ) {
-    ListNoticeLayout(title, body, modifier, announce, action) {
+    ListNoticeLayout(NoticeText(title, body, announce), modifier, action) {
         Box(
             modifier =
                 Modifier
@@ -68,17 +68,22 @@ fun ListNotice(
     announce: LiveRegionMode = LiveRegionMode.Polite,
     action: (@Composable () -> Unit)? = null,
 ) {
-    ListNoticeLayout(title, body, modifier, announce, action) { Illustration(scene) }
+    ListNoticeLayout(NoticeText(title, body, announce), modifier, action) { Illustration(scene) }
 }
 
-/** The notice's column: [image] above the title, body and action, centered. */
+/** What a notice says: its [title], and its [body] announced as [announce] says. */
+private class NoticeText(
+    val title: String,
+    val body: String,
+    val announce: LiveRegionMode,
+)
+
+/** The notice's column: [image] above the [text] and action, centered. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ListNoticeLayout(
-    title: String,
-    body: String,
+    text: NoticeText,
     modifier: Modifier,
-    announce: LiveRegionMode,
     action: (@Composable () -> Unit)?,
     image: @Composable () -> Unit,
 ) {
@@ -90,14 +95,14 @@ private fun ListNoticeLayout(
     ) {
         image()
         Text(
-            text = title,
+            text = text.title,
             modifier = Modifier.semantics { heading() },
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleMediumEmphasized,
         )
         Text(
-            text = body,
-            modifier = Modifier.semantics { liveRegion = announce },
+            text = text.body,
+            modifier = Modifier.semantics { liveRegion = text.announce },
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
