@@ -3,13 +3,13 @@ package dev.kyralabs.pingogram.feature.miniapp
 import android.os.SystemClock
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,94 +50,69 @@ internal fun MiniAppScreenRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val theme = miniAppTheme(MaterialTheme.colorScheme)
     val currentTheme by rememberUpdatedState(theme)
-    var webView by remember { mutableStateOf<WebView?>(null) }
-    var pageHeight by remember { mutableIntStateOf(0) }
+    val host = remember { MiniAppPageHost() }
     val density = LocalDensity.current.density
-    val haptics = LocalHapticFeedback.current
     val snackbars = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val noPayments = stringResource(R.string.miniapp_no_payments)
-    val linkUnavailable = stringResource(R.string.miniapp_link_unavailable)
-    val close by rememberUpdatedState(onClose)
-    val openTarget by rememberUpdatedState(onOpenLinkTarget)
-    val uriHandler = LocalUriHandler.current
-    var lastTap by remember { mutableLongStateOf(NEVER) }
+    val actions = routeActions(snackbars, onClose, onOpenLinkTarget)
 
     LaunchedEffect(viewModel) { viewModel.onEvent(MiniAppScreenEvent.Start(theme)) }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
-            when (effect) {
-                MiniAppEffect.Close -> {
-                    close()
-                }
-
-                is MiniAppEffect.Answer -> {
-                    webView?.let { MiniAppBridge.send(it, effect.answer) }
-                }
-
-                is MiniAppEffect.Measure -> {
-                    webView?.let { MiniAppBridge.send(it, measured(effect.what, pageHeight, density, currentTheme)) }
-                }
-
-                is MiniAppEffect.Haptic -> {
-                    haptics.performHapticFeedback(effect.feedback.type())
-                }
-
-                MiniAppEffect.NoPayments -> {
-                    scope.launch { snackbars.showSnackbar(noPayments) }
-                }
-
-                is MiniAppEffect.OpenLink -> {
-                    if (isUserLink(lastTap, SystemClock.uptimeMillis())) uriHandler.openUri(effect.url)
-                }
-
-                is MiniAppEffect.OpenTarget -> {
-                    openTarget(effect.target)
-                }
-
-                MiniAppEffect.LinkUnavailable -> {
-                    scope.launch { snackbars.showSnackbar(linkUnavailable) }
-                }
-            }
+            host.handle(effect, { measured(it, host.height, density, currentTheme) }, actions)
         }
     }
     // The page hears of a new theme and a new size as they come, as it would ask for them.
-    LaunchedEffect(theme, webView) { webView?.let { MiniAppBridge.send(it, PageAnswers.themeChanged(theme)) } }
-    LaunchedEffect(pageHeight, webView) {
-        webView?.let { MiniAppBridge.send(it, measured(Requested.Viewport, pageHeight, density, theme)) }
-    }
+    LaunchedEffect(theme, host.webView) { host.send(PageAnswers.themeChanged(theme)) }
+    LaunchedEffect(host.height, host.webView) { host.send(measured(Requested.Viewport, host.height, density, theme)) }
     BackHandler { viewModel.onEvent(MiniAppScreenEvent.Back) }
 
     MiniAppScreen(
         state = state,
         title = viewModel.title,
         onEvent = viewModel::onEvent,
-        onReload = { webView?.reload() },
+        onReload = host::reload,
         snackbarHostState = snackbars,
         page = { modifier ->
             val shown = state.page as? MiniAppPage.Shown ?: return@MiniAppScreen
             MiniAppWebView(
                 url = shown.url,
-                onWebView = { webView = it },
+                onWebView = { host.webView = it },
                 onEvent = { viewModel.onEvent(MiniAppScreenEvent.Page(it)) },
                 onLost = { viewModel.onEvent(MiniAppScreenEvent.ConfirmClose) },
                 modifier =
                     modifier
-                        .onSizeChanged { pageHeight = it.height }
-                        .pointerInput(Unit) { awaitEachGesture { lastTap = awaitTap() } },
+                        .onSizeChanged { host.height = it.height }
+                        .pointerInput(Unit) { awaitEachGesture { host.lastTap = awaitTap() } },
             )
         },
     )
 }
 
-/**
- * Whether a link the page opens at [now] follows the user's tap in it at [lastTap] (uptime milliseconds) closely enough
- * to be theirs: within a second, as Telegram allows `web_app_open_link` only right after a user's gesture.
- */
-internal fun isUserLink(
-    lastTap: Long,
-    now: Long,
-): Boolean = lastTap != NEVER && now - lastTap in 0..USER_LINK_MILLIS
+/** The route's own actions: closing, a link's target, the browser, haptics and its two snackbars. */
+@Composable
+private fun routeActions(
+    snackbars: SnackbarHostState,
+    onClose: () -> Unit,
+    onOpenLinkTarget: (LinkTarget) -> Unit,
+): MiniAppRouteActions {
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    val uriHandler = LocalUriHandler.current
+    val noPayments = stringResource(R.string.miniapp_no_payments)
+    val linkUnavailable = stringResource(R.string.miniapp_link_unavailable)
+    val close by rememberUpdatedState(onClose)
+    val openTarget by rememberUpdatedState(onOpenLinkTarget)
+    return remember(snackbars, haptics, uriHandler, noPayments, linkUnavailable) {
+        MiniAppRouteActions(
+            close = { close() },
+            openTarget = { openTarget(it) },
+            openLink = uriHandler::openUri,
+            haptic = haptics::performHapticFeedback,
+            noPayments = { scope.launch { snackbars.showSnackbar(noPayments) } },
+            linkUnavailable = { scope.launch { snackbars.showSnackbar(linkUnavailable) } },
+        )
+    }
+}
 
 /** Watches each touch on the page without taking it from the page: the time it went down. */
 private suspend fun AwaitPointerEventScope.awaitTap(): Long {
@@ -145,5 +120,3 @@ private suspend fun AwaitPointerEventScope.awaitTap(): Long {
     return SystemClock.uptimeMillis()
 }
 
-private const val NEVER = -1L
-private const val USER_LINK_MILLIS = 1_000L

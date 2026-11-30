@@ -71,17 +71,38 @@ class MiniAppViewModel internal constructor(
 
     fun onEvent(event: MiniAppScreenEvent) {
         when (event) {
-            is MiniAppScreenEvent.Start -> if (theme == null) load(event.theme)
-            MiniAppScreenEvent.Retry -> theme?.takeIf { uiState.value.page.canRetry }?.let(::load)
-            MiniAppScreenEvent.Close -> apply(uiState.value.chrome.afterCloseRequest())
-            MiniAppScreenEvent.ConfirmClose -> close()
-            MiniAppScreenEvent.Back -> apply(uiState.value.chrome.afterBack())
+            is MiniAppScreenEvent.Start -> {
+                if (theme == null) load(event.theme)
+            }
+
+            MiniAppScreenEvent.Retry -> {
+                theme?.takeIf { uiState.value.page.canRetry }?.let(::load)
+            }
+
+            MiniAppScreenEvent.Close -> {
+                apply(uiState.value.chrome.afterCloseRequest())
+            }
+
+            MiniAppScreenEvent.ConfirmClose -> {
+                close()
+            }
+
+            MiniAppScreenEvent.Back -> {
+                apply(uiState.value.chrome.afterBack())
+            }
+
             is MiniAppScreenEvent.Page -> {
                 val link = event.event as? MiniAppEvent.OpenTelegramLink
                 if (link != null) openTelegramLink(link.pathFull) else apply(uiState.value.chrome.after(event.event))
             }
-            is MiniAppScreenEvent.Press -> apply(uiState.value.chrome.afterPress(event.button))
-            is MiniAppScreenEvent.PopupClosed -> apply(uiState.value.chrome.afterPopupClosed(event.buttonId))
+
+            is MiniAppScreenEvent.Press -> {
+                apply(uiState.value.chrome.afterPress(event.button))
+            }
+
+            is MiniAppScreenEvent.PopupClosed -> {
+                apply(uiState.value.chrome.afterPopupClosed(event.buttonId))
+            }
         }
     }
 
