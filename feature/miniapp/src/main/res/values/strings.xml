@@ -10,4 +10,11 @@
     <string name="miniapp_try_again">Try again</string>
     <string name="miniapp_insecure_title">Not a secure page</string>
     <string name="miniapp_insecure_body">This Mini App\'s address isn\'t secure (HTTPS), so Pingogram doesn\'t open it.</string>
+    <string name="miniapp_popup_ok">OK</string>
+    <string name="miniapp_popup_close">Close</string>
+    <string name="miniapp_popup_cancel">Cancel</string>
+    <string name="miniapp_close_title">Close %1$s?</string>
+    <string name="miniapp_close_body">Changes you made in it may not be saved.</string>
+    <string name="miniapp_close_confirm">Close</string>
+    <string name="miniapp_close_keep">Cancel</string>
 </resources>
