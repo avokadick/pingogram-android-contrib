@@ -8,6 +8,8 @@ import dagger.hilt.components.SingletonComponent
 import dev.kyralabs.pingogram.background.BackgroundConnection
 import dev.kyralabs.pingogram.background.KeepConnectedController
 import dev.kyralabs.pingogram.core.domain.model.PushDelivery
+import dev.kyralabs.pingogram.push.KeystorePrivateKeyCipher
+import dev.kyralabs.pingogram.push.PrivateKeyCipher
 
 /**
  * How new messages reach the `foss` flavor in the background: TDLib's own connection, which "Keep connected"
@@ -18,6 +20,10 @@ import dev.kyralabs.pingogram.core.domain.model.PushDelivery
 interface PushDeliveryModule {
     @Binds
     fun backgroundConnection(controller: KeepConnectedController): BackgroundConnection
+
+    /** UnifiedPush's Web Push keys are kept encrypted by a Keystore key (`docs/adr/0043-unifiedpush-for-foss.md`). */
+    @Binds
+    fun privateKeyCipher(cipher: KeystorePrivateKeyCipher): PrivateKeyCipher
 
     companion object {
         @Provides
