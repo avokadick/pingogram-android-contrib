@@ -168,6 +168,8 @@ interface AccountRepositories {
 
     fun miniAppRepository(): MiniAppRepository
 
+    fun miniAppConsentRepository(): MiniAppConsentRepository
+
     fun secretChatRepository(): SecretChatRepository
 
     fun communityRepository(): CommunityRepository

@@ -931,6 +931,9 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   keeps it in its saved state until sent). Mini Apps are the next bullet; reply keyboards are below (Bot keyboards).
 - **Mini Apps** (FR-X30, `docs/adr/0044-mini-apps.md`): `core:domain`'s `MiniAppSettingsRepository`
   (`DataStoreMiniAppSettingsRepository`, `bots.mini_apps`, off by default, backed up) is the switch.
+  `MiniAppConsentRepository` (`FileMiniAppConsentRepository`, `core:data`) keeps the bots each account agreed to open
+  (`miniapp_bots.txt` in the account's TDLib directory, as the Unanswered page's dismissals: never in backups, deleted
+  at logout, the demo's in memory); a file of another format or with a line that is not an id agrees to none.
   `MiniAppRepository` (`TdlibMiniAppRepository`, `core:data`, no cache: each address is Telegram's for one open, with
   the user's data in its fragment, so `MiniAppUrl` is never logged) gives each entry point its address: `openWebApp`
   for inline keyboard and menu buttons (a launch TDLib keeps alive until `closeWebApp`, which every close calls;

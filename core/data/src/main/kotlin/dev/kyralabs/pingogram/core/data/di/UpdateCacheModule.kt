@@ -13,6 +13,7 @@ import dev.kyralabs.pingogram.core.data.repository.FileChatOpeningsRepository
 import dev.kyralabs.pingogram.core.data.repository.FileReminderRepository
 import dev.kyralabs.pingogram.core.data.repository.FileSnippetRepository
 import dev.kyralabs.pingogram.core.data.repository.FileTranscriptRepository
+import dev.kyralabs.pingogram.core.data.repository.FileMiniAppConsentRepository
 import dev.kyralabs.pingogram.core.data.repository.FileUnansweredDismissalRepository
 import dev.kyralabs.pingogram.core.data.repository.TdlibAccentColorRepository
 import dev.kyralabs.pingogram.core.data.repository.TdlibAccountFreezeRepository
@@ -128,6 +129,11 @@ interface UpdateCacheModule {
     @Binds
     @IntoSet
     fun unansweredDismissalCache(repository: FileUnansweredDismissalRepository): TdlibUpdateCache
+
+    /** Not a cache of TDLib's state: it forgets the bots whose Mini Apps the account agreed to when it logs out. */
+    @Binds
+    @IntoSet
+    fun miniAppConsentCache(repository: FileMiniAppConsentRepository): TdlibUpdateCache
 
     /** Not a cache of TDLib's state: it forgets when the account's chats were opened when it logs out. */
     @Binds
