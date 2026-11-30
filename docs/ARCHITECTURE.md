@@ -956,7 +956,9 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   document-start script that forwards to a web message listener (androidx.webkit; never `addJavascriptInterface`),
   heard only from the main frame over HTTPS and, where Telegram requires it, the launch's origin (`MiniAppOrigins`).
   JavaScript and DOM storage are on; file and content access, geolocation and mixed content off; camera, microphone
-  and location prompts refused.
+  and location prompts refused. `MiniAppProfiles` keeps one WebView profile per account (`miniapps-<slot>`), deleted
+  when the account leaves the device (started with `:app`'s other starters); without profiles, cookies and storage are
+  cleared when a Mini App closes.
 - **Inline bots** (FR-C5, "@gif cats"): `core:domain`'s `InlineBotRepository` (`TdlibInlineBotRepository`, `core:data`,
   no cache: TDLib keeps the users it resolved and recent answers) finds the bot a typed username names
   (`searchPublicChat`, then `getUser`'s `userTypeBot.is_inline`, `inline_query_placeholder`, `need_location`; a username
