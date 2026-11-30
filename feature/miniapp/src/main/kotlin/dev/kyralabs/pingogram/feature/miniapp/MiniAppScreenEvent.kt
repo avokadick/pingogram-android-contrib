@@ -11,6 +11,11 @@ sealed interface MiniAppScreenEvent {
         val theme: MiniAppTheme,
     ) : MiniAppScreenEvent
 
+    /** "Open" where the user was asked first: the Mini App opens, its bot allowed to write if [allowWriteAccess]. */
+    data class Agree(
+        val allowWriteAccess: Boolean,
+    ) : MiniAppScreenEvent
+
     /** "Try again" after the page did not open: a new address. */
     data object Retry : MiniAppScreenEvent
 

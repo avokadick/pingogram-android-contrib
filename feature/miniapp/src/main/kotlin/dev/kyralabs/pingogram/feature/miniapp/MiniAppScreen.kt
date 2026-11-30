@@ -108,7 +108,7 @@ private fun MiniAppPageContent(
     onRetry: () -> Unit,
 ) {
     when (shown) {
-        MiniAppPage.Loading -> {
+        MiniAppPage.Loading, is MiniAppPage.Asking -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { DelayedLoadingIndicator() }
         }
 
