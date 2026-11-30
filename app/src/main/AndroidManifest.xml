@@ -154,6 +154,12 @@
         android:theme="@style/Theme.Pingogram.Starting"
         tools:targetApi="tiramisu">
 
+        <!-- Android System WebView does not upload its usage statistics for Pingogram's WebViews (Mini Apps,
+             docs/adr/0044-mini-apps.md point 8), even where the user allowed Google's diagnostics. -->
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+
         <!-- singleTask: a Telegram link from another app opens in Pingogram's own task, through onNewIntent when it runs,
              not in a second copy of the app inside the other app's task (docs/adr/0013-deep-links.md).
              configChanges: a rotation, a fold or unfold, a resize in multi-window and a dark mode switch reach the
