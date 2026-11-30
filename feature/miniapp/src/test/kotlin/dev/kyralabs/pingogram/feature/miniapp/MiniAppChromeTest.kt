@@ -117,5 +117,14 @@ class MiniAppChromeTest {
         assertTrue(chrome.after(MiniAppEvent.Close).closes)
     }
 
+    @Test
+    fun `a web link goes to the screen, any other scheme nowhere`() {
+        val web = chrome.after(MiniAppEvent.OpenLink("https://example.org/menu")).effects
+
+        assertEquals(listOf(MiniAppEffect.OpenLink("https://example.org/menu")), web)
+        assertTrue(chrome.after(MiniAppEvent.OpenLink("javascript:alert(1)")).effects.isEmpty())
+        assertTrue(chrome.after(MiniAppEvent.OpenLink("intent://scan#Intent;end")).effects.isEmpty())
+    }
+
     private fun button(text: String) = MiniAppButton(true, true, text, null, null, false, false)
 }

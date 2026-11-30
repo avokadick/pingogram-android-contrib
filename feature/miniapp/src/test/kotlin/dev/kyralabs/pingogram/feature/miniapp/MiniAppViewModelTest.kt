@@ -8,8 +8,10 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import app.cash.turbine.test
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
+import dev.kyralabs.pingogram.core.domain.model.LinkTarget
 import dev.kyralabs.pingogram.core.domain.model.MiniAppTheme
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
+import dev.kyralabs.pingogram.core.domain.repository.LinkRepository
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.testing.FakeMiniAppRepository
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback
@@ -37,6 +39,7 @@ import kotlin.reflect.cast
 @OptIn(ExperimentalCoroutinesApi::class)
 class MiniAppViewModelTest {
     private val repository = FakeMiniAppRepository()
+    private val links = FakeLinkRepository()
     private val created = mutableListOf<MiniAppViewModel>()
 
     @BeforeEach
@@ -53,7 +56,7 @@ class MiniAppViewModelTest {
     private fun TestScope.viewModel(
         source: MiniAppSource = MiniAppSource.Button,
         appScope: CoroutineScope = backgroundScope,
-    ) = MiniAppViewModel(MiniAppRoute(BOT, CHAT, source.name, url = BUTTON_URL), repository, appScope)
+    ) = MiniAppViewModel(MiniAppRoute(BOT, CHAT, source.name, url = BUTTON_URL), repository, links, appScope)
         .also { created += it }
 
     private fun TestScope.started(source: MiniAppSource = MiniAppSource.Button) =
@@ -197,8 +200,64 @@ class MiniAppViewModelTest {
         runTest {
             val route = MiniAppRoute(BOT, CHAT, MiniAppSource.Main.name, botName = "Pizza Bot")
 
-            assertEquals("Pizza Bot", MiniAppViewModel(route, repository, backgroundScope).also { created += it }.title)
+            val viewModel = MiniAppViewModel(route, repository, links, backgroundScope).also { created += it }
+
+            assertEquals("Pizza Bot", viewModel.title)
         }
+
+    @Test
+    fun `a Telegram link the page opens goes to its target above the Mini App`() =
+        runTest {
+            val viewModel = started()
+            links.target = LinkTarget.Chat(chatId = 42)
+
+            viewModel.effects.test {
+                viewModel.onEvent(MiniAppScreenEvent.Page(MiniAppEvent.OpenTelegramLink("/pizza?start=1")))
+                runCurrent()
+
+                assertEquals(MiniAppEffect.OpenTarget(LinkTarget.Chat(chatId = 42)), awaitItem())
+            }
+            assertEquals(listOf("https://t.me/pizza?start=1"), links.resolved)
+        }
+
+    @Test
+    fun `a Telegram link to nothing Pingogram opens, or one that fails, is a snackbar, never a browser`() =
+        runTest {
+            val viewModel = started()
+
+            viewModel.effects.test {
+                links.target = LinkTarget.Unsupported("https://t.me/invoice/abc")
+                viewModel.onEvent(MiniAppScreenEvent.Page(MiniAppEvent.OpenTelegramLink("/invoice/abc")))
+                runCurrent()
+                assertEquals(MiniAppEffect.LinkUnavailable, awaitItem())
+
+                links.failure = DomainError.Network
+                viewModel.onEvent(MiniAppScreenEvent.Page(MiniAppEvent.OpenTelegramLink("/pizza")))
+                runCurrent()
+                assertEquals(MiniAppEffect.LinkUnavailable, awaitItem())
+
+                viewModel.onEvent(MiniAppScreenEvent.Page(MiniAppEvent.OpenTelegramLink("evil.example/x")))
+                runCurrent()
+                expectNoEvents()
+            }
+        }
+
+    /** Telegram links resolve to [target], or fail with [failure]; [resolved] holds what was asked. */
+    private class FakeLinkRepository : LinkRepository {
+        var target: LinkTarget = LinkTarget.Search
+        var failure: DomainError? = null
+        val resolved = mutableListOf<String>()
+
+        override suspend fun resolve(link: String): Outcome<LinkTarget> {
+            resolved += link
+            return failure?.let { Outcome.Failure(it) } ?: Outcome.Success(target)
+        }
+
+        override suspend fun prefillDraft(
+            chatId: Long,
+            text: String,
+        ): Outcome<Unit> = error("Not used by Mini Apps")
+    }
 
     /** Clears [viewModel] as leaving the destination does. */
     private fun clear(viewModel: MiniAppViewModel) {
