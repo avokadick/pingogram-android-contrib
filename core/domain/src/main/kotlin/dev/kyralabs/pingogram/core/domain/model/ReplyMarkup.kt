@@ -127,7 +127,7 @@ sealed interface InlineKeyboardButtonType {
         val userId: Long,
     ) : InlineKeyboardButtonType
 
-    /** Opens the bot's Mini App at [url], which Pingogram does not show yet. */
+    /** Opens the bot's Mini App at [url] (td_api.tl `openWebApp`). */
     data class WebApp(
         val url: String,
     ) : InlineKeyboardButtonType {
@@ -248,7 +248,7 @@ sealed interface KeyboardButtonType {
         val suggestedUsername: String,
     ) : KeyboardButtonType
 
-    /** Opens the bot's Mini App at [url], which Pingogram does not show yet. */
+    /** Opens the bot's Mini App at [url] (td_api.tl `getWebAppUrl`), with the button's text. */
     data class WebApp(
         val url: String,
     ) : KeyboardButtonType {

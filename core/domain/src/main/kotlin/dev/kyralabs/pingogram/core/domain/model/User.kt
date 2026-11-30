@@ -47,6 +47,11 @@ data class User(
     val profileAccentColorId: Int = -1,
     /** The custom emoji the user shows beside their name (td_api.tl `user.emoji_status`); 0 for none. */
     val emojiStatusId: Long = 0,
+    /**
+     * Why access to the user, or to a bot's Mini Apps, is restricted for the current user, in Telegram's words
+     * (td_api.tl `user.restriction_info.restriction_reason`); empty where it is not.
+     */
+    val restrictionReason: String = "",
 ) {
     override fun toString() = "User(id=$id, type=$type, status=$status, …)"
 }

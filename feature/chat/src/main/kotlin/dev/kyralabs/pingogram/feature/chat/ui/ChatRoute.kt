@@ -573,6 +573,10 @@ internal fun ChatEffects(
                             ?: resources.getString(R.string.bot_mini_apps_unsupported)
                     }
 
+                    is ChatEffect.MiniAppRestricted -> {
+                        effect.reason
+                    }
+
                     is ChatEffect.OpenProfile, is ChatEffect.OpenChat, is ChatEffect.OpenThread -> {
                         openNamed(effect, onOpenProfile, onOpenChat, onOpenThread)
                     }

@@ -28,6 +28,7 @@ internal fun TdApi.User.toUser(): User {
         accentColorId = accentColorId,
         profileAccentColorId = profileAccentColorId,
         emojiStatusId = (emojiStatus?.type as? TdApi.EmojiStatusTypeCustomEmoji)?.customEmojiId ?: 0,
+        restrictionReason = restrictionInfo?.restrictionReason.orEmpty(),
     )
 }
 

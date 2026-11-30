@@ -52,8 +52,12 @@ sealed interface InlineResultsButtonType {
         override fun toString() = "StartBot(…)"
     }
 
-    /** Opens a Mini App (Web App), which Pingogram does not open yet. */
-    data object WebApp : InlineResultsButtonType
+    /** Opens the bot's Mini App (Web App) at [url] (td_api.tl `getWebAppUrl`). */
+    data class WebApp(
+        val url: String,
+    ) : InlineResultsButtonType {
+        override fun toString() = "WebApp(…)"
+    }
 }
 
 /**

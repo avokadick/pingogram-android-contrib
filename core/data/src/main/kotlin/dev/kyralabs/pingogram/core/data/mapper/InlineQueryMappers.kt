@@ -23,7 +23,7 @@ private fun TdApi.InlineQueryResultsButton.toButton(): InlineResultsButton? {
     val buttonType =
         when (val type = type) {
             is TdApi.InlineQueryResultsButtonTypeStartBot -> InlineResultsButtonType.StartBot(type.parameter.orEmpty())
-            is TdApi.InlineQueryResultsButtonTypeWebApp -> InlineResultsButtonType.WebApp
+            is TdApi.InlineQueryResultsButtonTypeWebApp -> InlineResultsButtonType.WebApp(type.url.orEmpty())
             else -> return null
         }
     return InlineResultsButton(text.orEmpty(), buttonType)

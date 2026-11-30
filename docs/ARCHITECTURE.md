@@ -937,10 +937,11 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   `MiniAppViewModel` asks before the first open of each bot's Mini App on the account (`MiniAppAsking`, the state
   `MiniAppPage.Asking`): the site's host (a button's own address, or one Telegram gives without write access), the
   bot's privacy policy (`BotInfo.privacyPolicyUrl`) and, for a link whose bot asks to write to the user, its
-  checkbox; nothing is opened before "Open". In a conversation, a bot's menu button and its inline keyboard's Mini App
-  buttons open it through `feature:chat`'s `MiniAppOpener` (`ChatEffect.OpenMiniApp`, which `:app` navigates with
-  `navigateToMiniApp`), only while the switch is on and never in a secret chat; otherwise a snackbar says Pingogram
-  does not open it. `MiniAppRoute.SOURCE_…` name the `MiniAppSource`s for modules that do not depend on the feature.
+  checkbox; nothing is opened before "Open". In a conversation, a bot's menu button and its inline keyboard's, reply
+  keyboard's and inline results' Mini App buttons open it through `feature:chat`'s `MiniAppOpener`
+  (`ChatEffect.OpenMiniApp`, which `:app` navigates with `navigateToMiniApp`), only while the switch is on and never
+  in a secret chat; otherwise a snackbar says Pingogram does not open it. A bot restricted for the user
+  (`User.restrictionReason`) shows Telegram's reason instead, without asking TDLib for the Mini App. `MiniAppRoute.SOURCE_…` name the `MiniAppSource`s for modules that do not depend on the feature.
   `MiniAppRepository` (`TdlibMiniAppRepository`, `core:data`, no cache: each address is Telegram's for one open, with
   the user's data in its fragment, so `MiniAppUrl` is never logged) gives each entry point its address: `openWebApp`
   for inline keyboard and menu buttons (a launch TDLib keeps alive until `closeWebApp`, which every close calls;
