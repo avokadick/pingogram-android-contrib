@@ -30,10 +30,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import dev.kyralabs.pingogram.core.ui.theme.opaqueColor
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppButton
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageButton
@@ -128,8 +128,8 @@ private fun PageActionButton(
             Text(button.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
-    val pageColor = button.color?.let { Color(it).copy(alpha = 1f) }
-    val pageText = button.textColor?.let { Color(it).copy(alpha = 1f) }
+    val pageColor = button.color?.let(::opaqueColor)
+    val pageText = button.textColor?.let(::opaqueColor)
     if (isMain) {
         val defaults = ButtonDefaults.buttonColors()
         val colors = defaults.copy(pageColor ?: defaults.containerColor, pageText ?: defaults.contentColor)

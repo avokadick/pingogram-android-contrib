@@ -3,6 +3,7 @@ package dev.kyralabs.pingogram.feature.miniapp
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import dev.kyralabs.pingogram.core.ui.theme.opaqueColor
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageColor
 
 /**
@@ -16,7 +17,7 @@ internal fun ColorScheme.pageColor(
 ): Color =
     when (page) {
         null -> default
-        is PageColor.Rgb -> Color(page.rgb).copy(alpha = 1f)
+        is PageColor.Rgb -> opaqueColor(page.rgb)
         PageColor.ThemeBackground -> surface
         PageColor.ThemeSecondaryBackground -> surfaceContainerHigh
     }

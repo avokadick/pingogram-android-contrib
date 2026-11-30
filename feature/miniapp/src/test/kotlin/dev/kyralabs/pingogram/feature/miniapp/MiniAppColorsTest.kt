@@ -14,7 +14,7 @@ class MiniAppColorsTest {
 
     @Test
     fun `a page's color is drawn opaque, a theme color it names is the theme's, none is the default`() {
-        assertEquals(Color(PAGE_RGB).copy(alpha = 1f), light.pageColor(PageColor.Rgb(PAGE_RGB), light.surface))
+        assertEquals(Color(PAGE_ARGB), light.pageColor(PageColor.Rgb(PAGE_RGB), light.surface))
         assertEquals(light.surface, light.pageColor(PageColor.ThemeBackground, light.primary))
         assertEquals(dark.surfaceContainerHigh, dark.pageColor(PageColor.ThemeSecondaryBackground, dark.primary))
         assertEquals(dark.surfaceContainer, dark.pageColor(null, dark.surfaceContainer))
@@ -31,5 +31,8 @@ class MiniAppColorsTest {
     private companion object {
         /** A page's `#1b5e20`, as the bridge passes it: RGB without alpha. */
         const val PAGE_RGB = 0x1B5E20
+
+        /** The same, opaque. */
+        const val PAGE_ARGB = 0xFF1B5E20
     }
 }
