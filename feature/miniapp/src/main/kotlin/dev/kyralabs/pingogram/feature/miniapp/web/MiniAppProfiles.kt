@@ -26,11 +26,9 @@ class MiniAppProfiles
         private val accounts: AccountGraphs,
         @ApplicationScope private val scope: CoroutineScope,
     ) {
-        private val hasProfiles get() = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
-
         /** Puts [webView] in the active account's profile, before it loads anything. */
         fun use(webView: WebView) {
-            if (!hasProfiles) return
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return
             val name = profileName(accounts.activeSlot.value)
             ProfileStore.getInstance().getOrCreateProfile(name)
             WebViewCompat.setProfile(webView, name)
@@ -38,7 +36,7 @@ class MiniAppProfiles
 
         /** A Mini App closed: without profiles, its cookies and storage go. */
         fun closed() {
-            if (hasProfiles) return
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return
             CookieManager.getInstance().removeAllCookies(null)
             WebStorage.getInstance().deleteAllData()
         }
@@ -46,13 +44,12 @@ class MiniAppProfiles
         /** Deletes the profile of each account that leaves the device, from now on (WebView's calls: main thread). */
         fun start() {
             scope.launch(Dispatchers.Main) {
-                accounts.accounts.collect { graphs ->
-                    if (hasProfiles) deleteLeft(graphs.map { it.slot }.toSet())
-                }
+                accounts.accounts.collect { graphs -> deleteLeft(graphs.map { it.slot }.toSet()) }
             }
         }
 
         private fun deleteLeft(slots: Set<Int>) {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return
             val store = ProfileStore.getInstance()
             for (name in leftProfiles(store.allProfileNames, slots)) {
                 try {
