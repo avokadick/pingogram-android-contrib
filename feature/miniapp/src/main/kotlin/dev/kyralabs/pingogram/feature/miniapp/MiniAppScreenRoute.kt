@@ -119,4 +119,3 @@ private suspend fun AwaitPointerEventScope.awaitTap(): Long {
     awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
     return SystemClock.uptimeMillis()
 }
-
