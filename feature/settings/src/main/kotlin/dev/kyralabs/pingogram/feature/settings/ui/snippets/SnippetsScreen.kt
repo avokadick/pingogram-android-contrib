@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -49,6 +48,7 @@ import dev.kyralabs.pingogram.core.ui.component.dragAfterLongPress
 import dev.kyralabs.pingogram.core.ui.component.dragHandle
 import dev.kyralabs.pingogram.core.ui.component.rememberListReorderState
 import dev.kyralabs.pingogram.core.ui.component.windowMargin
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
@@ -129,8 +129,7 @@ internal fun SnippetsScreen(
 
                 state is SnippetsUiState.Content && state.snippets.isEmpty() -> {
                     EmptyState(
-                        illustration = MaterialShapes.Cookie9Sided,
-                        icon = UiR.drawable.ic_description,
+                        scene = Illustrations.s21,
                         title = stringResource(R.string.settings_snippets_empty_title),
                         body = stringResource(R.string.settings_snippets_empty_body),
                         modifier = Modifier.padding(contentPadding),

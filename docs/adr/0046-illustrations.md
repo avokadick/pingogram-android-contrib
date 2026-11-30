@@ -87,7 +87,7 @@ The artwork has no text: titles stay in the app, translated.
    | 13 | Drafts · 14 Unanswered · 15 Bookmarks · 16 Reminders · 17 Scheduled messages · 18 Birthdays |
    | 19 | Channel feed (`feed_empty_title`) · 20 Forum topics · 21 Snippets · 22 Keyword alerts · 23 Focus profiles |
    | 24 | Blocked users · 25 Notification exceptions · 26 Bookmark tags · 27 Recent calls |
-   | 28 | Stories: a profile's stories and an empty story album; a story that cannot be shown (the story viewer's notices) |
+   | 28 | Stories: a profile's stories and an empty story album, or none to pick; a story that cannot be shown (the story viewer's notices) |
    | 29 | The GIF and sticker panels, empty (`panel_gifs_empty_title`, `panel_stickers_empty_title`) |
    | 41 | A chat that cannot be exported (`chat_export_not_allowed_title`), besides the secret chat intro (point 8) |
 

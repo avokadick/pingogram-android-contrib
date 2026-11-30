@@ -73,6 +73,7 @@ import dev.kyralabs.pingogram.core.ui.component.ListNotice
 import dev.kyralabs.pingogram.core.ui.component.NoticeBadge
 import dev.kyralabs.pingogram.core.ui.component.fadingEdges
 import dev.kyralabs.pingogram.core.ui.component.rememberTabScroll
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.errorText
 import dev.kyralabs.pingogram.core.ui.text.resolve
 import dev.kyralabs.pingogram.core.ui.text.userContent
@@ -112,22 +113,15 @@ internal fun MediaEmpty(
     )
 }
 
-/** The tab's first page failed: the error icon on `Cookie4Sided` in `errorContainer`, why, and "Try again". */
+/** The tab's first page failed: the error scene (s06, `docs/adr/0046-illustrations.md`), why, and "Try again". */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MediaError(
     error: SharedMediaContent.Error,
     onRetry: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
     ListNotice(
-        badge =
-            NoticeBadge(
-                MaterialShapes.Cookie4Sided,
-                UiR.drawable.ic_error,
-                colors.errorContainer,
-                colors.onErrorContainer,
-            ),
+        scene = Illustrations.s06,
         title = stringResource(R.string.profile_media_error),
         body = errorText(error.error),
         // A failure is announced at once (board 24h), an empty tab politely.

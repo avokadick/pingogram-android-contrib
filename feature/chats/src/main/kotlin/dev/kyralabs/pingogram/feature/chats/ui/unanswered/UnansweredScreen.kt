@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import dev.kyralabs.pingogram.core.ui.component.ContentSheet
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.MatchHighlight
@@ -188,8 +189,7 @@ private fun UnansweredLoading(modifier: Modifier) {
 @Composable
 private fun NoneUnanswered(modifier: Modifier) {
     EmptyState(
-        illustration = MaterialShapes.Sunny,
-        icon = UiR.drawable.ic_check,
+        scene = Illustrations.s14,
         title = stringResource(R.string.unanswered_empty_title),
         body = stringResource(R.string.unanswered_empty_body),
         modifier = modifier,

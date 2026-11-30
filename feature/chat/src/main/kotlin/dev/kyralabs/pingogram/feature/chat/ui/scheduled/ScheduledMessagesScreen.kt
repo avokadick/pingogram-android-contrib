@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -270,8 +269,7 @@ private fun ChatEvent.toScheduledEvent(): ScheduledEvent? =
 @Composable
 private fun ScheduledEmpty(modifier: Modifier = Modifier) {
     EmptyState(
-        illustration = MaterialShapes.Cookie9Sided,
-        icon = R.drawable.ic_schedule_send,
+        scene = Illustrations.s17,
         title = stringResource(R.string.scheduled_empty_title),
         body = stringResource(R.string.scheduled_empty_body),
         modifier = modifier,

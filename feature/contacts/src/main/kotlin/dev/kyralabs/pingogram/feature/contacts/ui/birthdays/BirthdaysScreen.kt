@@ -45,6 +45,7 @@ import dev.kyralabs.pingogram.core.ui.component.Avatar
 import dev.kyralabs.pingogram.core.ui.component.ContentSheet
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.resolve
@@ -240,8 +241,7 @@ private fun BirthdaysLoading(modifier: Modifier) {
 @Composable
 private fun NoBirthdays(modifier: Modifier) {
     EmptyState(
-        illustration = MaterialShapes.Cookie9Sided,
-        icon = UiR.drawable.ic_cake_add,
+        scene = Illustrations.s18,
         title = stringResource(R.string.birthdays_empty_title),
         body = stringResource(R.string.birthdays_empty_body),
         modifier = modifier,

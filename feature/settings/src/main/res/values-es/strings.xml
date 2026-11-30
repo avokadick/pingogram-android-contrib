@@ -1527,7 +1527,6 @@
         <item quantity="other">%1$s, %2$d coincidencias, quitar</item>
     </plurals>
     <string name="settings_keyword_alerts_matching">Coincide con palabras completas, con cualquier mayúscula o minúscula, con o sin acentos. Los números son las coincidencias de esta semana que aún no has leído, contadas en este teléfono.</string>
-    <string name="settings_keyword_alerts_sample">lanzamiento</string>
     <string name="settings_keyword_alerts_empty_title">Aún no hay palabras de alerta</string>
     <string name="settings_keyword_alerts_empty_body">Añade una palabra y Pingogram te avisará cuando alguien la mencione. Se comprueba en este teléfono. Tus palabras no se envían a ninguna parte.</string>
     <string name="settings_keyword_alerts_try">Probar</string>

@@ -21,7 +21,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Scaffold
@@ -361,8 +360,7 @@ private fun NoNewPosts(
     modifier: Modifier,
 ) {
     EmptyState(
-        illustration = MaterialShapes.Cookie12Sided,
-        icon = UiR.drawable.ic_dynamic_feed,
+        scene = Illustrations.s19,
         title = stringResource(R.string.feed_empty_title),
         body = stringResource(R.string.feed_empty_body),
         modifier = modifier,

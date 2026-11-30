@@ -46,6 +46,8 @@ import dev.kyralabs.pingogram.core.ui.component.CheckSwitch
 import dev.kyralabs.pingogram.core.ui.component.FocusBadge
 import dev.kyralabs.pingogram.core.ui.component.performToggle
 import dev.kyralabs.pingogram.core.ui.component.symbol
+import dev.kyralabs.pingogram.core.ui.illustration.Illustration
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.core.ui.theme.CategoryColors
@@ -218,7 +220,10 @@ private fun toggle(
     onToggle(checked)
 }
 
-/** Without profiles: three shapes, "No Focus profiles yet", then the templates. */
+/**
+ * Without profiles: the focus scene (s23, `docs/adr/0046-illustrations.md`), "No Focus profiles yet", then the
+ * templates.
+ */
 @Composable
 private fun FocusEmpty(onOpenProfile: (id: Long, template: FocusTemplate?) -> Unit) {
     val colors = MaterialTheme.colorScheme
@@ -231,7 +236,7 @@ private fun FocusEmpty(onOpenProfile: (id: Long, template: FocusTemplate?) -> Un
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(spacing.small),
                 ) {
-                    EmptyShapes()
+                    Illustration(Illustrations.s23)
                     Text(
                         stringResource(R.string.settings_focus_empty_title),
                         style = MaterialTheme.typography.headlineSmallEmphasized,
@@ -307,27 +312,3 @@ private fun WhileOnGroup(
 }
 
 private const val NEW_PROFILE = "new"
-
-/** From this font scale on, the empty page's shapes are smaller. */
-private const val LARGE_FONT_SCALE = 1.5f
-
-/** Three profile shapes overlapping, decorative. */
-@Composable
-private fun EmptyShapes() {
-    val colors = MaterialTheme.colorScheme
-    // Smaller from large font scales, so the title and the templates keep the room (board 31).
-    val size =
-        if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
-            MaterialTheme.sizes.leadingIconContainer
-        } else {
-            MaterialTheme.sizes.avatarMedium
-        }
-    Row(
-        modifier = Modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(-MaterialTheme.spacing.medium),
-    ) {
-        FocusBadge(FocusIcon.Work, size, colors.primary, colors.onPrimary)
-        FocusBadge(FocusIcon.Sleep, size, colors.tertiary, colors.onTertiary)
-        FocusBadge(FocusIcon.Weekend, size, colors.secondary, colors.onSecondary)
-    }
-}

@@ -38,6 +38,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import dev.kyralabs.pingogram.core.ui.component.ContentSheet
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.MatchHighlight
@@ -180,8 +181,7 @@ private fun DraftsLoading(modifier: Modifier) {
 @Composable
 private fun NoDrafts(modifier: Modifier) {
     EmptyState(
-        illustration = MaterialShapes.Clover4Leaf,
-        icon = UiR.drawable.ic_description,
+        scene = Illustrations.s13,
         title = stringResource(R.string.drafts_empty_title),
         body = stringResource(R.string.drafts_empty_body),
         modifier = modifier,
