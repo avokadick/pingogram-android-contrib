@@ -43,7 +43,6 @@ import dev.kyralabs.pingogram.core.ui.theme.sharedAxisXEnter
 import dev.kyralabs.pingogram.core.ui.theme.sharedAxisXExit
 import dev.kyralabs.pingogram.core.ui.transition.ProvideNavAnimatedVisibilityScope
 import dev.kyralabs.pingogram.core.ui.transition.ProvideSharedTransitionScope
-import dev.kyralabs.pingogram.feature.miniapp.navigation.miniAppScreen
 import dev.kyralabs.pingogram.feature.auth.navigation.authScreen
 import dev.kyralabs.pingogram.feature.chat.navigation.navigateToScheduledMessages
 import dev.kyralabs.pingogram.feature.chat.ui.share.ShareInbox
@@ -57,6 +56,7 @@ import dev.kyralabs.pingogram.feature.media.navigation.ReturnFromPictureInPictur
 import dev.kyralabs.pingogram.feature.media.navigation.navigateToMediaViewer
 import dev.kyralabs.pingogram.feature.media.navigation.navigateToNewStory
 import dev.kyralabs.pingogram.feature.media.navigation.navigateToStoryViewer
+import dev.kyralabs.pingogram.feature.miniapp.navigation.miniAppScreen
 import dev.kyralabs.pingogram.ui.ChatsListDetail
 import dev.kyralabs.pingogram.widget.widgetChatPicker
 import dev.kyralabs.pingogram.widget.widgetReply

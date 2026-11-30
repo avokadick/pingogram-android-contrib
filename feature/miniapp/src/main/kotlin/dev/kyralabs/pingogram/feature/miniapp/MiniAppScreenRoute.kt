@@ -52,12 +52,25 @@ internal fun MiniAppScreenRoute(
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                MiniAppEffect.Close -> close()
-                is MiniAppEffect.Answer -> webView?.let { MiniAppBridge.send(it, effect.answer) }
-                is MiniAppEffect.Measure ->
+                MiniAppEffect.Close -> {
+                    close()
+                }
+
+                is MiniAppEffect.Answer -> {
+                    webView?.let { MiniAppBridge.send(it, effect.answer) }
+                }
+
+                is MiniAppEffect.Measure -> {
                     webView?.let { MiniAppBridge.send(it, measured(effect.what, pageHeight, density, currentTheme)) }
-                is MiniAppEffect.Haptic -> haptics.performHapticFeedback(effect.feedback.type())
-                MiniAppEffect.NoPayments -> scope.launch { snackbars.showSnackbar(noPayments) }
+                }
+
+                is MiniAppEffect.Haptic -> {
+                    haptics.performHapticFeedback(effect.feedback.type())
+                }
+
+                MiniAppEffect.NoPayments -> {
+                    scope.launch { snackbars.showSnackbar(noPayments) }
+                }
             }
         }
     }
