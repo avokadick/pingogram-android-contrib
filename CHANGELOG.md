@@ -78,6 +78,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 ### Fixed
 - Notifications you swipe away no longer come back a few seconds later, and swiping away the summary keeps all of
   them away.
+- A chat you swiped away shows only its new messages when the next one arrives, not the ones you swiped away again.
 - Opening a channel that reposts photo albums no longer crashes.
 - Opening a chat whose messages are dated out of order (such as imported history) no longer crashes.
 - A birthday reminder moves with its contact's birthday when they change it.

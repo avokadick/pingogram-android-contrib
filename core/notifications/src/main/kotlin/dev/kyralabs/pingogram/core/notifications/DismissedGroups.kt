@@ -4,15 +4,16 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import dev.kyralabs.pingogram.core.domain.model.NotificationGroup
+import kotlinx.collections.immutable.toImmutableList
 
 /**
  * The notification groups the user swiped away, up to which notification, until TDLib has removed them: a swipe reaches
  * TDLib only once [NotificationActionWorker] has waited for it, and meanwhile TDLib still counts the group as active. A
  * cold start for the swipe restores it with every other group, and it must not come back ([NotificationRenderer]).
  *
- * [NotificationActionReceiver] records the swipe before anything waits; the renderer holds the group back until it has
- * a newer notification, and forgets it once TDLib no longer has it. Kept on this device, in a file of its own, which
- * every instance shares.
+ * [NotificationActionReceiver] records the swipe before anything waits; the renderer shows only the group's newer
+ * notifications, none until it has one, and forgets the swipe once TDLib no longer holds what was swiped away. Kept
+ * on this device, in a file of its own, which every instance shares.
  */
 internal class DismissedGroups(
     context: Context,
@@ -29,13 +30,24 @@ internal class DismissedGroups(
         preferences.edit { putInt(key(slot, groupId), maxOf(known, maxNotificationId)) }
     }
 
-    /** Whether the user swiped [group] of the account in [slot] away with all it shows now. */
-    fun covers(
+    /**
+     * [group] of the account in [slot] without the notifications the user swiped away: null when it has none newer,
+     * the same group when it holds none of them, nothing swiped or TDLib removed them, which forgets the swipe.
+     */
+    fun remaining(
         slot: Int,
         group: NotificationGroup,
-    ): Boolean {
-        val dismissed = read(key(slot, group.id)) ?: return false
-        return group.notifications.maxOf { it.id } <= dismissed
+    ): NotificationGroup? {
+        val dismissed = read(key(slot, group.id)) ?: return group
+        val newer = group.notifications.filter { it.id > dismissed }
+        return when (newer.size) {
+            0 -> null
+
+            group.notifications.size -> group.also { forget(slot, group.id) }
+
+            // Every swiped notification is older than these: they are all the group has left to show.
+            else -> group.copy(totalCount = newer.size, notifications = newer.toImmutableList())
+        }
     }
 
     /** Whether anything of group [groupId] of the account in [slot] is held back. */

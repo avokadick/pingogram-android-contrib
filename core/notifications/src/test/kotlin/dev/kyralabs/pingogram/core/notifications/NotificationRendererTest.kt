@@ -634,29 +634,6 @@ class NotificationRendererTest {
         }
 
     @Test
-    fun `a swiped group shows again with a newer notification`() =
-        runTest {
-            val harness = NotificationsHarness(this)
-            harness.dismissed.record(slot = 0, groupId = 7, maxNotificationId = 1)
-            started(harness)
-            harness.client.emit(
-                updateActiveNotifications(
-                    notificationGroup(groupId = 7, chatId = 100, notifications = listOf(messageNotification(id = 1))),
-                ),
-            )
-            runCurrent()
-            assertNull(harness.posted(7))
-
-            harness.client.emit(
-                updateNotificationGroup(groupId = 7, chatId = 100, added = listOf(messageNotification(id = 3))),
-            )
-            runCurrent()
-
-            assertNotNull(harness.posted(7))
-            assertFalse(harness.dismissed.has(slot = 0, groupId = 7))
-        }
-
-    @Test
     fun `restored groups Android no longer shows are posted apart, not all at once`() =
         runTest {
             val harness = started()

@@ -273,8 +273,9 @@ internal class AccountNotificationParts
  *   the previous process ([GroupFingerprint]), is not posted again: at a cold start that would build every avatar and
  *   shortcut anew (`docs/PERFORMANCE.md` §2). The others are posted [RESTORED_POST_SPACING] apart, as Android drops
  *   posts that come faster.
- * - A group the user swiped away up to a notification ([DismissedGroups]) is not posted again until it has a newer
- *   one, though TDLib, which hears of the swipe only once [NotificationActionWorker] has waited for it, still has it.
+ * - A group the user swiped away up to a notification ([DismissedGroups]) shows only its newer notifications, and
+ *   nothing until it has one, though TDLib, which hears of the swipe only once [NotificationActionWorker] has waited
+ *   for it, still has the swiped ones.
  * - Logging out, or a start without a logged-in account, cancels the account's notifications and removes its
  *   conversation shortcuts.
  * - While several accounts are signed in, every notification names the account (its first name); a change of that
@@ -313,7 +314,6 @@ internal class AccountNotificationRenderer(
 
     /** What each group showed last, by group id; also for groups of open chats, which are not posted. */
     private val shown = HashMap<Int, Shown>()
-    private var latest = ActiveNotifications()
     private var lockedChatIds = emptySet<Long>()
     private var staleCancelled = false
     private var accountName: String? = null
@@ -383,15 +383,14 @@ internal class AccountNotificationRenderer(
      */
     suspend fun refresh(groupId: Int) =
         mutex.withLock {
-            val group = latest.groups[groupId] ?: return@withLock
-            if (shown[groupId]?.visible == true) post(group, alert = false)
+            val now = shown[groupId]?.takeIf { it.visible } ?: return@withLock
+            post(now.group, alert = false)
         }
 
     private suspend fun render(rendering: Rendering) =
         mutex.withLock {
             val active = rendering.active
             val locked = rendering.locked
-            latest = active
             val renamed = rendering.name != accountName
             accountName = rendering.name
             // Chats locked since the last render: their conversation shortcuts would name them.
@@ -445,23 +444,22 @@ internal class AccountNotificationRenderer(
     ): LockedChange {
         val calls = group.type == NotificationGroupType.Calls
         val isLocked = !calls && group.chatId in locked
-        // Swiped away with all it shows: it stays away until it has a newer notification.
-        val swiped = dismissed.covers(account.slot, group)
-        if (!swiped) dismissed.forget(account.slot, group.id)
-        val visible = !calls && !isLocked && !swiped && group.chatId !in openChatIds
+        // Without what the user swiped away: nothing until it has a newer notification.
+        val remaining = dismissed.remaining(account.slot, group)
+        val visible = !calls && !isLocked && remaining != null && group.chatId !in openChatIds
         val previous = shown[group.id]
-        val now = Shown(group, visible, isLocked)
+        val now = Shown(remaining ?: group, visible, isLocked)
         if (previous == now && !(renamed && now.visible)) return LockedChange()
         shown[group.id] = now
         // Focus holds a chat's alert back, not its notification (board 31); a chat TDLib has not announced alerts.
         val alert =
             !quiet &&
-                ChatNotificationAlerts.shouldAlert(previous?.group, group) &&
+                ChatNotificationAlerts.shouldAlert(previous?.group, now.group) &&
                 account.chats
                     .chat(group.chatId)
                     .first()
                     ?.let { focus.allowsChat(it) } != false
-        show(group, previous, now, alert)
+        show(now.group, previous, now, alert)
         return LockedChange(changed = isLocked || previous?.locked == true, alert = isLocked && alert)
     }
 
@@ -480,17 +478,18 @@ internal class AccountNotificationRenderer(
             }
 
             now.visible -> {
+                var posting = group
                 if (restored) {
                     firstFrame.await()
                     // Android drops posts that come too fast; a cold start restores every group at once.
                     if (restoredPosts++ > 0) delay(RESTORED_POST_SPACING)
                     // A swipe may have been kept while this waited.
-                    if (dismissed.covers(account.slot, group)) {
+                    posting = dismissed.remaining(account.slot, group) ?: run {
                         shown[group.id] = now.copy(visible = false)
                         return
                     }
                 }
-                post(group, alert)
+                post(posting, alert)
             }
 
             previous?.visible == true -> {
@@ -543,7 +542,6 @@ internal class AccountNotificationRenderer(
         mutex.withLock {
             shown.clear()
             summary = null
-            latest = ActiveNotifications()
             staleCancelled = false
             earlier.reset()
             manager.activeNotifications
