@@ -12,7 +12,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -149,8 +148,7 @@ internal fun DoneState(
             }
         }.joinToString("\n")
     EmptyState(
-        illustration = MaterialShapes.Cookie9Sided,
-        icon = UiR.drawable.ic_check,
+        scene = Illustrations.s11,
         title = stringResource(R.string.chat_export_done_title),
         body = body,
         modifier = modifier,
@@ -223,8 +221,7 @@ internal fun NotAllowedState(
     modifier: Modifier = Modifier,
 ) {
     EmptyState(
-        illustration = MaterialShapes.Cookie9Sided,
-        icon = UiR.drawable.ic_lock,
+        scene = Illustrations.s41,
         title = stringResource(R.string.chat_export_not_allowed_title),
         body = stringResource(if (isSecretChat) R.string.chat_export_secret_chat else R.string.chat_export_protected),
         modifier = modifier,

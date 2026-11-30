@@ -205,13 +205,12 @@ private fun MentionsLoading(modifier: Modifier) {
     }
 }
 
-/** Nothing mentions the user or replies to them: an empty state on `MaterialShapes.Sunny`. */
+/** Nothing mentions the user or replies to them: an empty state with the mentions scene (s12). */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NoMentions(modifier: Modifier) {
     EmptyState(
-        illustration = MaterialShapes.Sunny,
-        icon = UiR.drawable.ic_alternate_email,
+        scene = Illustrations.s12,
         title = stringResource(R.string.mentions_empty_title),
         body = stringResource(R.string.mentions_empty_body),
         modifier = modifier,

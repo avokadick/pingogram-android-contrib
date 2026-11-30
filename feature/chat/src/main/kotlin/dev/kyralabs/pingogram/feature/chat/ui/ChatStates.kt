@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,8 +62,7 @@ internal fun PagesState(
 @Composable
 internal fun ChatEmpty(modifier: Modifier = Modifier) {
     EmptyState(
-        illustration = MaterialShapes.Cookie9Sided,
-        icon = UiR.drawable.ic_chat_filled,
+        scene = Illustrations.s02,
         title = stringResource(R.string.chat_empty_title),
         body = stringResource(R.string.chat_empty_body),
         modifier = modifier,
@@ -95,12 +93,9 @@ internal fun ChatError(
 @Composable
 internal fun ChatNotFound(modifier: Modifier = Modifier) {
     EmptyState(
-        illustration = MaterialShapes.Pill,
-        icon = UiR.drawable.ic_chat,
+        scene = Illustrations.s03,
         title = stringResource(R.string.chat_not_found_title),
         body = stringResource(R.string.chat_not_found_body),
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-        iconColor = MaterialTheme.colorScheme.onTertiaryContainer,
     )
 }
