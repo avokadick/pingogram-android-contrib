@@ -4,6 +4,7 @@ import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback.Impact
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback.ImpactStyle
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback.Notification
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback.NotificationType
+import kotlinx.collections.immutable.toImmutableList
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -88,7 +89,8 @@ private fun JSONObject.popup(): MiniAppPopup? {
     val buttons = List(array.length()) { array.getJSONObject(it).popupButton() }.filterNotNull()
     val message = getString("message")
     val valid = message.isNotBlank() && buttons.size == array.length() && buttons.size in 1..MAX_POPUP_BUTTONS
-    return if (valid) MiniAppPopup(optString("title").takeIf { it.isNotBlank() }, message, buttons) else null
+    val title = optString("title").takeIf { it.isNotBlank() }
+    return if (valid) MiniAppPopup(title, message, buttons.toImmutableList()) else null
 }
 
 /** A popup's button; only ok, close and cancel may leave their text to the app. */

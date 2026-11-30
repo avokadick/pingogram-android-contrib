@@ -949,7 +949,9 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   `MiniAppRoute` (`core:navigation`) names how the Mini App was opened (`MiniAppSource`: a button's `openWebApp`, a
   keyboard's `getWebAppUrl`, `getMainWebApp`, a link's `getWebAppLinkUrl`); `MiniAppViewModel` asks for the address
   once the screen gives the app's colors, loads only HTTPS, and closes a launch however the screen ends, its
-  `onCleared` included (on the application scope, so leaving does not cancel it).
+  `onCleared` included (on the application scope, so leaving does not cancel it). What the page posts and the user
+  presses change `MiniAppChrome` (its buttons, colors, full screen, popup, whether closing asks first) through plain
+  functions (`after`, `afterBack`, `afterPress`), which also answer whatever the page waits for.
 - **Inline bots** (FR-C5, "@gif cats"): `core:domain`'s `InlineBotRepository` (`TdlibInlineBotRepository`, `core:data`,
   no cache: TDLib keeps the users it resolved and recent answers) finds the bot a typed username names
   (`searchPublicChat`, then `getUser`'s `userTypeBot.is_inline`, `inline_query_placeholder`, `need_location`; a username

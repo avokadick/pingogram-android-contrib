@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.miniapp.bridge
 
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -54,7 +55,7 @@ class MiniAppEventParserTest {
             MiniAppPopup(
                 "Delete?",
                 "For good",
-                listOf(
+                persistentListOf(
                     PopupButton("d", PopupButtonType.Destructive, "Delete"),
                     PopupButton("c", PopupButtonType.Cancel, null),
                 ),

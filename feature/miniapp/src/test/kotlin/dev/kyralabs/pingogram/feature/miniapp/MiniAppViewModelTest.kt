@@ -12,6 +12,8 @@ import dev.kyralabs.pingogram.core.domain.model.MiniAppTheme
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.testing.FakeMiniAppRepository
+import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback
+import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -158,6 +160,36 @@ class MiniAppViewModelTest {
                 assertEquals(MiniAppEffect.Close, awaitItem())
             }
             assertNotNull(repository.closed.singleOrNull())
+        }
+
+    @Test
+    fun `the page's events change the screen and reach it as effects`() =
+        runTest {
+            val viewModel = started()
+
+            viewModel.effects.test {
+                viewModel.onEvent(MiniAppScreenEvent.Page(MiniAppEvent.SetupBackButton(isVisible = true)))
+                viewModel.onEvent(MiniAppScreenEvent.Page(MiniAppEvent.Haptic(HapticFeedback.SelectionChange)))
+
+                assertEquals(MiniAppEffect.Haptic(HapticFeedback.SelectionChange), awaitItem())
+            }
+            assertTrue(viewModel.uiState.value.chrome.showsBackButton)
+        }
+
+    @Test
+    fun `where the page asked, closing waits for the user's confirmation`() =
+        runTest {
+            val viewModel = started()
+            viewModel.onEvent(MiniAppScreenEvent.Page(MiniAppEvent.SetupClosingBehavior(needsConfirmation = true)))
+
+            viewModel.onEvent(MiniAppScreenEvent.Close)
+            runCurrent()
+            assertTrue(viewModel.uiState.value.chrome.asksToClose)
+            assertTrue(repository.closed.isEmpty())
+
+            viewModel.onEvent(MiniAppScreenEvent.ConfirmClose)
+            runCurrent()
+            assertEquals(listOf(FakeMiniAppRepository.LAUNCH_ID), repository.closed)
         }
 
     /** Clears [viewModel] as leaving the destination does. */

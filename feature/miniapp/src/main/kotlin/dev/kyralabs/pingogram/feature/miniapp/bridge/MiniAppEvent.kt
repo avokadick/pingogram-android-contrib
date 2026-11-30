@@ -1,5 +1,7 @@
 package dev.kyralabs.pingogram.feature.miniapp.bridge
 
+import kotlinx.collections.immutable.ImmutableList
+
 /**
  * What a Mini App's page asks of the app through `TelegramWebviewProxy.postEvent`
  * (https://core.telegram.org/api/web-events), parsed by [MiniAppEventParser]. Requests the app refuses are
@@ -139,7 +141,7 @@ enum class Requested { Viewport, Theme, SafeArea, ContentSafeArea }
 data class MiniAppPopup(
     val title: String?,
     val message: String,
-    val buttons: List<PopupButton>,
+    val buttons: ImmutableList<PopupButton>,
 )
 
 /** One of a popup's buttons: [text] is null for [PopupButtonType.Ok], `Close` and `Cancel`, named by the app. */
