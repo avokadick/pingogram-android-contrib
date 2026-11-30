@@ -946,6 +946,10 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   answer); an unknown event, malformed JSON or a missing field is ignored, never a crash. Events that leave the page
   or act for the user (links, data, custom methods, write access, phone, inline queries, prepared messages) never
   print what the page gave them, and wait for the user's tap in Pingogram's own dialog.
+  `MiniAppRoute` (`core:navigation`) names how the Mini App was opened (`MiniAppSource`: a button's `openWebApp`, a
+  keyboard's `getWebAppUrl`, `getMainWebApp`, a link's `getWebAppLinkUrl`); `MiniAppViewModel` asks for the address
+  once the screen gives the app's colors, loads only HTTPS, and closes a launch however the screen ends, its
+  `onCleared` included (on the application scope, so leaving does not cancel it).
 - **Inline bots** (FR-C5, "@gif cats"): `core:domain`'s `InlineBotRepository` (`TdlibInlineBotRepository`, `core:data`,
   no cache: TDLib keeps the users it resolved and recent answers) finds the bot a typed username names
   (`searchPublicChat`, then `getUser`'s `userTypeBot.is_inline`, `inline_query_placeholder`, `need_location`; a username
