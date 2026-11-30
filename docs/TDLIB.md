@@ -198,6 +198,15 @@ account's other apps):
   My contacts / Nobody choice (`reactionNotificationSettings`) filters them.
 - Nothing at all for reactions to the user's stories.
 
+### Push notifications (`foss`, UnifiedPush)
+
+With "Push through UnifiedPush" on (`docs/adr/0043-unifiedpush-for-foss.md`), each account registers
+`registerDevice(deviceTokenWebPush(endpoint, p256dhBase64url, authBase64url), [])` with its own distributor endpoint
+and key pair: no `other_user_ids`, so a push wakes only its account. An empty endpoint unregisters it, at logout or
+when the switch turns off. A push is not decrypted or passed to `processPushNotification`: it only starts the account's
+client, which connects and catches up (`connectionState` ready, no `hasPendingNotifications`) within the receiver's
+9 s, or in expedited work after. `FLOOD_WAIT` on `registerDevice` waits and retries, a few times at most.
+
 ## Profile stories and story albums
 
 What the pinned TDLib (`TdApi.java`, checked 2026-11-20) offers for a profile's Stories tab

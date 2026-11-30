@@ -202,7 +202,12 @@ for that milestone; "Should" = do if cheap; "Later" = tracked, not scheduled.
   style (`MessagingStyle`), shortcuts for top chats (direct share: [M4], owner 2026-10-21), reply/mark-read actions,
   bubbles opt-in, grouped per chat, respect mute/exceptions from TDLib.
 - FR-N3 Should: FCM push support (TDLib `registerDevice` with `deviceTokenFirebaseCloudMessaging`)
-  behind a build flag so F-Droid builds stay Google-free.
+  behind a build flag so F-Droid builds stay Google-free. `foss` instead offers "Push through UnifiedPush" in
+  Settings → Notifications, off by default (`docs/adr/0043-unifiedpush-for-foss.md`): each account registers
+  `deviceTokenWebPush` with an endpoint from a distributor app such as ntfy, and a push only wakes it to connect.
+  Without a distributor the switch says why and links to ntfy on F-Droid; with several, the user picks one; when the
+  distributor ends the registration, the switch turns off with a notice and nothing registers again by itself. On
+  ntfy.sh it says the free tier's limit of about 250 notifications a day.
 - FR-N4 Must: Downloads/uploads continue via `WorkManager` + a foreground service with
   `dataSync` type when the app is backgrounded.
 
@@ -447,7 +452,8 @@ Binding budgets and techniques are in `docs/PERFORMANCE.md`; headline targets:
 - `android:allowBackup="false"`, exclude TDLib dirs from any backup.
 - Optional app passcode with biometric prompt; screen obscured in recents when enabled.
 - Network only to Telegram data centers (via TDLib) and user-requested links; no third-party
-  network calls (the `gms` flavor's push service, FR-N3, is the one exception; `foss` has none). `networkSecurityConfig` with cleartext disabled.
+  network calls (the `gms` flavor's push service, FR-N3, is the one exception; `foss` has none: with UnifiedPush on,
+  the distributor app talks to its own server, and Pingogram still talks only to Telegram). `networkSecurityConfig` with cleartext disabled.
 - Debug logs never contain message text, phone numbers or tokens; TDLib verbosity ≤ 2 in release. Logs and the last
   crash stay on the device; "Send feedback" redacts them into a report the user reads and shares themselves
   (`docs/TESTING_GUIDE.md`), never sent by the app.
