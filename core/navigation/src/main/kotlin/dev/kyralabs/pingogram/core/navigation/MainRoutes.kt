@@ -919,4 +919,18 @@ data class MiniAppRoute(
 ) {
     // A start parameter may carry what the link's author put there.
     override fun toString() = "MiniAppRoute(botUserId=$botUserId, chatId=$chatId, source=$source)"
+
+    companion object {
+        /** An inline keyboard button or the bot's menu button: `MiniAppSource.Button`. */
+        const val SOURCE_BUTTON = "Button"
+
+        /** A reply keyboard button or an inline results' button: `MiniAppSource.Keyboard`. */
+        const val SOURCE_KEYBOARD = "Keyboard"
+
+        /** The bot's main Mini App: `MiniAppSource.Main`. */
+        const val SOURCE_MAIN = "Main"
+
+        /** A `t.me/bot/app` link: `MiniAppSource.Link`. */
+        const val SOURCE_LINK = "Link"
+    }
 }

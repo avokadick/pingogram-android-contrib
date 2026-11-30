@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.chat.ui
 
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.MessageTopic
 import dev.kyralabs.pingogram.core.navigation.PinnedMessagesRoute
@@ -115,8 +116,16 @@ sealed interface ChatEffect {
     /** The pinned messages bar was hidden on this device: a snackbar says it returns with a newer pinned message. */
     data object PinnedHidden : ChatEffect
 
-    /** A bot's menu button opens a Mini App, which Pingogram cannot open yet: a snackbar says so, never a WebView. */
+    /**
+     * A bot's button would open a Mini App, but Settings' "Mini Apps" is off, or the chat is secret: a snackbar says
+     * Pingogram does not open it, never a WebView.
+     */
     data object MiniAppsUnsupported : ChatEffect
+
+    /** A bot's button opens its Mini App ([route], `docs/adr/0044-mini-apps.md`): the app shows it full screen. */
+    data class OpenMiniApp(
+        val route: MiniAppRoute,
+    ) : ChatEffect
 
     /** An inline bot's result is a game, which Pingogram cannot play yet: a snackbar says so, nothing is sent. */
     data object GamesUnsupported : ChatEffect

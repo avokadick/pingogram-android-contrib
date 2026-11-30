@@ -741,7 +741,6 @@
         <item quantity="one">%d button</item>
         <item quantity="other">%d buttons</item>
     </plurals>
-    <string name="bot_unsupported_mini_app">Pingogram can\'t open Mini Apps yet</string>
     <string name="bot_unsupported_game">Pingogram can\'t open games yet</string>
     <string name="bot_unsupported_payment">Pingogram can\'t make payments yet</string>
     <string name="bot_unsupported_inline_link">Pingogram can\'t open this button yet</string>

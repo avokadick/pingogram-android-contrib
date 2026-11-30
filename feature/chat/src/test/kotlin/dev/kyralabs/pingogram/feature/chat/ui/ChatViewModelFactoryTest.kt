@@ -11,6 +11,7 @@ import dev.kyralabs.pingogram.core.testing.FakeDirectMessagesTopicRepository
 import dev.kyralabs.pingogram.core.testing.FakePlaybackSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeSavedMessagesTopicRepository
 import dev.kyralabs.pingogram.core.testing.FakeShownChatListRepository
+import dev.kyralabs.pingogram.core.testing.FakeMiniAppSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeSnippetRepository
 import dev.kyralabs.pingogram.core.testing.FakeTranscriptRepository
 import dev.kyralabs.pingogram.core.testing.FakeTranscriptionSettingsRepository
@@ -118,7 +119,8 @@ class ChatViewModelFactoryTest : ChatViewModelHarness() {
                 threadRepositories = threadRepositories(),
                 shareInbox = ShareInbox(),
                 botButtonRepository = FakeBotButtonRepository(),
-                slashSources = SlashSources(FakeBotInfoRepository(), FakeSnippetRepository()),
+                slashSources =
+                    SlashSources(FakeBotInfoRepository(), FakeSnippetRepository(), FakeMiniAppSettingsRepository()),
                 botStartInbox = BotStartInbox(),
                 inlineBotRepositories = inlineBotRepositories(),
                 translationRepositories = translationRepositories(),

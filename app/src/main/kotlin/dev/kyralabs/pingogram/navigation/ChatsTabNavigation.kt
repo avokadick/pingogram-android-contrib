@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.navigation
 
+import dev.kyralabs.pingogram.feature.miniapp.navigation.navigateToMiniApp
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -57,6 +58,7 @@ internal fun NavGraphBuilder.chatsTab(
                 chatToShow = request.toChatToShow(),
                 onChatShown = { entry.savedStateHandle.chatShown() },
                 onOpenScheduledMessages = navController::navigateToScheduledMessages,
+                onOpenMiniApp = navController::navigateToMiniApp,
                 onOpenTopic = navController::navigateToTopic,
                 onForward = { chatId, messageIds ->
                     navController.navigate(ForwardRoute(chatId, messageIds)) { launchSingleTop = true }

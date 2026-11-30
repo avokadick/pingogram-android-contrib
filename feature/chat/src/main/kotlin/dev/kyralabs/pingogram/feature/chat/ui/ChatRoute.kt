@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.chat.ui
 
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -176,6 +177,7 @@ internal fun ConversationRoute(
         onOpenThread(chat, MessageTopic.Forum(topicId))
     },
     onOpenMessage: ((chatId: Long, messageId: Long) -> Unit)? = null,
+    onOpenMiniApp: ((MiniAppRoute) -> Unit)? = null,
     viewModel: ChatViewModel =
         hiltViewModel<ChatViewModel, ChatViewModel.Factory>(key = "chat-$chatId-$topic") {
             it.create(chatId, messageId, topic)
@@ -309,6 +311,7 @@ internal fun ConversationRoute(
     val currentOnOpenNextChat by rememberUpdatedState(onOpenNextChat ?: onOpenChat)
     val currentOnOpenNextTopic by rememberUpdatedState(onOpenNextTopic)
     val currentOnOpenMessage by rememberUpdatedState(onOpenMessage)
+    val currentOnOpenMiniApp by rememberUpdatedState(onOpenMiniApp)
     val launchers = rememberAttachLaunchers(viewModel::onEvent, snackbarHostState)
     val attach =
         rememberAttachInputs(
@@ -330,6 +333,7 @@ internal fun ConversationRoute(
         onOpenNextChat = { currentOnOpenNextChat(it) },
         onOpenNextTopic = { chat, topic -> currentOnOpenNextTopic(chat, topic) },
         onOpenMessage = { chat, message -> currentOnOpenMessage?.invoke(chat, message) ?: currentOnOpenChat(chat) },
+        onOpenMiniApp = onOpenMiniApp?.let { { route -> currentOnOpenMiniApp?.invoke(route) } },
         composerFocus = composerFocus,
         onEvent = viewModel::onEvent,
         onShareLocation = { attach.onPick(AttachOption.Location) },
@@ -494,6 +498,7 @@ internal fun ChatEffects(
         onOpenThread(chatId, MessageTopic.Forum(topicId))
     },
     onOpenMessage: (chatId: Long, messageId: Long) -> Unit = { chatId, _ -> onOpenChat(chatId) },
+    onOpenMiniApp: ((MiniAppRoute) -> Unit)? = null,
     openFile: Context.(path: String, mimeType: String?, chooserTitle: String) -> ExternalFileResult =
         Context::viewTdlibFile,
     copyText: Context.(text: String) -> Unit = Context::copyPlainText,
@@ -560,6 +565,12 @@ internal fun ChatEffects(
                     is ChatEffect.OpenPollStatistics -> {
                         openPollStatistics?.invoke(effect.chatId, effect.messageId)
                         ""
+                    }
+
+                    // Where the app has no Mini App screen to open (a preview), as while they are off.
+                    is ChatEffect.OpenMiniApp -> {
+                        onOpenMiniApp?.invoke(effect.route)?.let { "" }
+                            ?: resources.getString(R.string.bot_mini_apps_unsupported)
                     }
 
                     is ChatEffect.OpenProfile, is ChatEffect.OpenChat, is ChatEffect.OpenThread -> {

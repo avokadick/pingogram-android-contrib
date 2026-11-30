@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.navigation
 
+import dev.kyralabs.pingogram.feature.miniapp.navigation.navigateToMiniApp
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import dev.kyralabs.pingogram.core.navigation.ChatRoute
@@ -36,6 +37,7 @@ internal fun NavGraphBuilder.chatScreens(
         onOpenNextChat = { navController.navigateToChatInPlace(it) },
         onOpenNextTopic = { navController.navigateToChatInPlace(it) },
         onOpenMessage = { chatId, messageId -> navController.navigate(ChatRoute(chatId, messageId = messageId)) },
+        onOpenMiniApp = navController::navigateToMiniApp,
     )
     chatExportScreen(onBack = { navController.popBackStack() })
     chatWallpaperScreen(onBack = { navController.popBackStack() })

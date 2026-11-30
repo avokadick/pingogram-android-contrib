@@ -92,7 +92,6 @@ internal fun botButtonNotice(
         is BotButtonEffect.Unsupported -> {
             resources.getString(
                 when (effect.what) {
-                    UnsupportedButton.MiniApp -> R.string.bot_unsupported_mini_app
                     UnsupportedButton.Game -> R.string.bot_unsupported_game
                     UnsupportedButton.Payment -> R.string.bot_unsupported_payment
                     UnsupportedButton.InlineLink -> R.string.bot_unsupported_inline_link

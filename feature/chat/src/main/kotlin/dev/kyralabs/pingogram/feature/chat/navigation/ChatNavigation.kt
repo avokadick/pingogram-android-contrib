@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.chat.navigation
 
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +40,8 @@ import dev.kyralabs.pingogram.core.navigation.ChatRoute as ChatDestination
  * messages, from their bar (`scheduledMessagesScreen`). [onOpenNextChat] opens the next unread channel, which a read
  * channel offers, in the conversation's place ([onOpenChat] without it), and [onOpenNextTopic] the next unread forum
  * topic, which a read topic offers, in its place ([onOpenThread] without it). [onOpenMessage] opens a chat at a
- * message: the original of a post forwarded from a channel ([onOpenChat] without it).
+ * message: the original of a post forwarded from a channel ([onOpenChat] without it). [onOpenMiniApp] opens a bot's
+ * Mini App from its buttons.
  */
 fun NavGraphBuilder.chatScreen(
     onBack: () -> Unit,
@@ -52,6 +54,7 @@ fun NavGraphBuilder.chatScreen(
     onOpenNextChat: ((chatId: Long) -> Unit)? = null,
     onOpenNextTopic: ((ChatDestination) -> Unit)? = null,
     onOpenMessage: ((chatId: Long, messageId: Long) -> Unit)? = null,
+    onOpenMiniApp: ((MiniAppRoute) -> Unit)? = null,
 ) {
     composable<ChatDestination> { entry ->
         val route = entry.toRoute<ChatDestination>()
@@ -74,6 +77,7 @@ fun NavGraphBuilder.chatScreen(
                         { chatId, topicId -> open(ChatDestination(chatId, topicId = topicId)) }
                     },
                 onOpenMessage = onOpenMessage,
+                onOpenMiniApp = onOpenMiniApp,
             )
         }
     }
@@ -122,6 +126,7 @@ fun ChatPane(
     onOpenScheduledMessages: ((chatId: Long) -> Unit)? = null,
     onOpenMessage: ((chatId: Long, messageId: Long) -> Unit)? = null,
     topicId: Int? = null,
+    onOpenMiniApp: ((MiniAppRoute) -> Unit)? = null,
 ) {
     key(chatId, messageId, topicId) {
         var threads by rememberSaveable(stateSaver = PaneThreads.Saver) { mutableStateOf(PaneThreads()) }
@@ -170,6 +175,7 @@ fun ChatPane(
                     focusComposer = focusComposer && top == null,
                     onOpenScheduledMessages = onOpenScheduledMessages,
                     onOpenMessage = onOpenMessage,
+                    onOpenMiniApp = onOpenMiniApp,
                 )
             }
         }

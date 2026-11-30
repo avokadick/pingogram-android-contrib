@@ -1,5 +1,7 @@
 package dev.kyralabs.pingogram.feature.chat.ui.bot
 
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
+import dev.kyralabs.pingogram.core.domain.model.BotInfo
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import dev.kyralabs.pingogram.core.common.result.Outcome
@@ -66,7 +68,8 @@ import kotlinx.coroutines.launch
  *   link opened ([BotStartInbox], its parameter kept in [savedState] across process death), shows "Start" in the
  *   composer's place ([withBots]); a tap sends `sendBotStartMessage`, once at a time, with the parameter. Never by
  *   itself.
- * - **Mini Apps** are in the backlog: the menu button says so ([ChatEffect.MiniAppsUnsupported]), never a WebView.
+ * - **Mini Apps**: a bot's menu button opens its Mini App ([MiniAppOpener]: the Mini App screen, or a snackbar while
+ *   Settings' "Mini Apps" is off or the chat is secret).
  *
  * Runs in [scope], the view model's, on the main thread, as the text field.
  */
@@ -86,6 +89,8 @@ internal class ChatBotCommands(
     confirmsCommands: Flow<Boolean> = flowOf(false),
 ) {
     private val confirms = confirmsCommands.stateIn(scope, SharingStarted.Eagerly, false)
+
+    private val miniApps = MiniAppOpener(chatId, sources.miniApps, chats, users)
 
     /** The command waiting for "Send" in its question; null while none is. */
     val commandToConfirm: StateFlow<String?> = savedState.getStateFlow(KEY_COMMAND_TO_CONFIRM, null)
@@ -269,10 +274,16 @@ internal class ChatBotCommands(
         scope.launch {
             val bots = chatBots.first()
             when {
-                bots.bot?.menuButton != null -> onEffect(ChatEffect.MiniAppsUnsupported)
+                bots.bot?.menuButton != null -> openMiniApp(bots.bot)
                 bots.commands.isNotEmpty() -> sheetOpen.value = true
             }
         }
+    }
+
+    /** The bot's menu button opens its Mini App (`openWebApp`, as an inline keyboard button). */
+    private suspend fun openMiniApp(bot: BotInfo) {
+        val url = bot.menuButton?.url ?: return
+        onEffect(miniApps.open(bot.botUserId, MiniAppRoute.SOURCE_BUTTON, url))
     }
 
     private fun send(text: String) {

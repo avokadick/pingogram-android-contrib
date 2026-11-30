@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.chat.ui
 
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
@@ -223,15 +224,20 @@ class ChatBotCommandsTest : ChatViewModelHarness() {
             }
 
         @Test
-        fun `a menu button says Mini Apps are not supported yet, and opens no sheet`() =
+        fun `a menu button opens the bot's Mini App while Mini Apps are on, says they are off otherwise, no sheet`() =
             runViewModelTest {
                 val menu = BotMenuButton("Open app", "https://example.org/app")
                 val viewModel = bot(chatBots = ChatBots(botCommands, botInfo(menuButton = menu)))
 
                 viewModel.effects.test {
                     send(viewModel, BotEvent.OpenMenu)
-
                     assertEquals(ChatEffect.MiniAppsUnsupported, awaitItem())
+
+                    miniAppSettings.setEnabled(true)
+                    send(viewModel, BotEvent.OpenMenu)
+                    val opened = (awaitItem() as ChatEffect.OpenMiniApp).route
+                    assertEquals(MiniAppRoute.SOURCE_BUTTON, opened.source)
+                    assertEquals("https://example.org/app", opened.url)
                 }
                 assertNull(viewModel.botCommandsSheet.value)
             }
