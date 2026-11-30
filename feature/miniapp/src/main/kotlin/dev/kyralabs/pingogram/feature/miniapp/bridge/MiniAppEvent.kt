@@ -67,6 +67,55 @@ sealed interface MiniAppEvent {
         val isFullscreen: Boolean,
     ) : MiniAppEvent
 
+    /** `web_app_open_link`: opens in the browser only after a tap in the page. */
+    data class OpenLink(
+        val url: String,
+    ) : MiniAppEvent {
+        override fun toString() = "OpenLink(…)"
+    }
+
+    /** `web_app_open_tg_link`: `https://t.me` + [pathFull], the Mini App kept open. */
+    data class OpenTelegramLink(
+        val pathFull: String,
+    ) : MiniAppEvent {
+        override fun toString() = "OpenTelegramLink(…)"
+    }
+
+    /** `web_app_data_send`: a keyboard button's Mini App's one answer, then it closes. */
+    data class SendData(
+        val data: String,
+    ) : MiniAppEvent {
+        override fun toString() = "SendData(…)"
+    }
+
+    /** `web_app_invoke_custom_method`: [params] is the page's JSON, passed to Telegram as it is. */
+    data class InvokeCustomMethod(
+        val requestId: String,
+        val method: String,
+        val params: String,
+    ) : MiniAppEvent {
+        override fun toString() = "InvokeCustomMethod($requestId, $method, …)"
+    }
+
+    /** `web_app_request_write_access`. */
+    data object RequestWriteAccess : MiniAppEvent
+
+    /** `web_app_request_phone`. */
+    data object RequestPhone : MiniAppEvent
+
+    /** `web_app_switch_inline_query`: [chatTypes] empty means the current chat. */
+    data class SwitchInlineQuery(
+        val query: String,
+        val chatTypes: Set<InlineQueryChatType>,
+    ) : MiniAppEvent {
+        override fun toString() = "SwitchInlineQuery(…, $chatTypes)"
+    }
+
+    /** `web_app_send_prepared_message`. */
+    data class SendPreparedMessage(
+        val id: String,
+    ) : MiniAppEvent
+
     /** `web_app_open_invoice`: answered unpaid at once, Pingogram takes no payments. */
     data class OpenInvoice(
         val slug: String,
@@ -146,3 +195,5 @@ sealed interface HapticFeedback {
 
     enum class NotificationType { Error, Success, Warning }
 }
+
+enum class InlineQueryChatType { Users, Bots, Groups, Channels }
