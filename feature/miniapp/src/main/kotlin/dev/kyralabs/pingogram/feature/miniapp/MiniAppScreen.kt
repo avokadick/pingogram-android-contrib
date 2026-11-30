@@ -10,11 +10,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -43,6 +46,7 @@ internal fun MiniAppScreen(
     onReload: () -> Unit,
     page: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val colors = MaterialTheme.colorScheme
     val chrome = state.chrome
@@ -79,6 +83,7 @@ internal fun MiniAppScreen(
             }
         },
         bottomBar = { MiniAppBottomBar(chrome, onPress = { onEvent(MiniAppScreenEvent.Press(it)) }) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         StateCrossfade(state.page, Modifier.fillMaxSize().padding(padding), contentKey = { it::class }) { shown ->
             MiniAppPageContent(shown, page, onRetry = { onEvent(MiniAppScreenEvent.Retry) })

@@ -192,6 +192,14 @@ class MiniAppViewModelTest {
             assertEquals(listOf(FakeMiniAppRepository.LAUNCH_ID), repository.closed)
         }
 
+    @Test
+    fun `the screen is titled with the bot's name the route carries`() =
+        runTest {
+            val route = MiniAppRoute(BOT, CHAT, MiniAppSource.Main.name, botName = "Pizza Bot")
+
+            assertEquals("Pizza Bot", MiniAppViewModel(route, repository, backgroundScope).also { created += it }.title)
+        }
+
     /** Clears [viewModel] as leaving the destination does. */
     private fun clear(viewModel: MiniAppViewModel) {
         val store = ViewModelStore()

@@ -56,6 +56,7 @@ import dev.kyralabs.pingogram.feature.media.navigation.ReturnFromPictureInPictur
 import dev.kyralabs.pingogram.feature.media.navigation.navigateToMediaViewer
 import dev.kyralabs.pingogram.feature.media.navigation.navigateToNewStory
 import dev.kyralabs.pingogram.feature.media.navigation.navigateToStoryViewer
+import dev.kyralabs.pingogram.feature.miniapp.navigation.miniAppScreen
 import dev.kyralabs.pingogram.ui.ChatsListDetail
 import dev.kyralabs.pingogram.widget.widgetChatPicker
 import dev.kyralabs.pingogram.widget.widgetReply
@@ -226,6 +227,8 @@ private fun NavGraphBuilder.mainGraph(
         contacts(navController, openChat)
         settings(navController)
         qrScanner(navController, onOpenLinkTarget)
+        // A bot's Mini App, full screen above the screen it was opened from (docs/adr/0044-mini-apps.md).
+        miniAppScreen(onClose = { navController.popBackStack() })
         // "Send feedback", from Settings → About (LocalFeedbackLauncher, provided by PingogramApp).
         feedbackScreen(onBack = { navController.popBackStack() })
         // Full-screen search, on compact and medium windows (expanded ones dock it in the Chats tab's list pane):

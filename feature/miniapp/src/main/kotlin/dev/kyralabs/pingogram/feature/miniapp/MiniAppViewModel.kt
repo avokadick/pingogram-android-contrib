@@ -47,6 +47,9 @@ class MiniAppViewModel internal constructor(
     private val source =
         checkNotNull(MiniAppSource.entries.firstOrNull { it.name == route.source }) { "No source ${route.source}" }
 
+    /** The bot's name, the screen's title. */
+    val title: String = route.botName
+
     private val mutableUiState = MutableStateFlow(MiniAppUiState())
     val uiState: StateFlow<MiniAppUiState> = mutableUiState.asStateFlow()
 

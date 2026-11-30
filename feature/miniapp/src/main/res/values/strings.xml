@@ -17,4 +17,5 @@
     <string name="miniapp_close_body">Changes you made in it may not be saved.</string>
     <string name="miniapp_close_confirm">Close</string>
     <string name="miniapp_close_keep">Cancel</string>
+    <string name="miniapp_no_payments">Pingogram doesn\'t take payments, so this payment was cancelled.</string>
 </resources>
