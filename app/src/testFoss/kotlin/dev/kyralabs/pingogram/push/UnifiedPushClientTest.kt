@@ -48,6 +48,12 @@ class UnifiedPushClientTest {
         return registration
     }
 
+    private fun broadcast(
+        action: String,
+        token: String,
+        vararg extras: Pair<String, String>,
+    ) = Intent(action).putExtra(EXTRA_TOKEN, token).apply { extras.forEach { (key, value) -> putExtra(key, value) } }
+
     @Test
     fun `without a distributor, or with one no longer installed, nothing registers`() =
         runTest {
@@ -127,6 +133,120 @@ class UnifiedPushClientTest {
                 ),
                 channel.sent[1],
             )
+        }
+
+    @Test
+    fun `a new endpoint is kept, acknowledged and given back to send to Telegram`() =
+        runTest {
+            registered(slot = 2)
+
+            val event =
+                client.handle(
+                    broadcast(
+                        ACTION_NEW_ENDPOINT,
+                        "token-2",
+                        EXTRA_ENDPOINT to ENDPOINT,
+                        EXTRA_ID to "id-1",
+                    ),
+                )
+
+            val updated = repository.registrations.value.getValue(2)
+            assertEquals(ENDPOINT, updated.endpoint)
+            assertEquals(UnifiedPushEvent.Endpoint(2, updated), event)
+            assertEquals(
+                Sent(NTFY, ACTION_MESSAGE_ACK, mapOf(EXTRA_TOKEN to "token-2", EXTRA_ID to "id-1"), false),
+                channel.sent.single(),
+            )
+        }
+
+    @Test
+    fun `a broadcast with a token Pingogram did not issue, or breaking the protocol, means nothing`() =
+        runTest {
+            val registration = registered()
+
+            val forged = client.handle(broadcast(ACTION_NEW_ENDPOINT, "forged", EXTRA_ENDPOINT to ENDPOINT))
+            val empty = client.handle(broadcast(ACTION_MESSAGE, "token-0"))
+            val oversized = client.handle(broadcast(ACTION_NEW_ENDPOINT, "token-0", EXTRA_ENDPOINT to "x".repeat(1001)))
+
+            assertNull(forged)
+            assertNull(empty)
+            assertNull(oversized)
+            assertEquals(registration, repository.registrations.value.getValue(0))
+            assertTrue(channel.sent.isEmpty())
+        }
+
+    @Test
+    fun `a push gives its account and its encrypted body, and is acknowledged`() =
+        runTest {
+            registered(slot = 1)
+
+            val event =
+                client.handle(
+                    broadcast(ACTION_MESSAGE, "token-1", EXTRA_ID to "id-7").putExtra(EXTRA_BYTES_MESSAGE, BYTES),
+                )
+
+            val push = event as UnifiedPushEvent.Push
+            assertEquals(1, push.slot)
+            assertArrayEquals(BYTES, push.body)
+            assertEquals(mapOf(EXTRA_TOKEN to "token-1", EXTRA_ID to "id-7"), channel.sent.single().extras)
+        }
+
+    @Test
+    fun `an ended registration turns the switch off and never registers again by itself`() =
+        runTest {
+            repository.enabled.value = true
+            registered(slot = 0)
+            channel.distributors += SUNUP
+
+            val lost = client.handle(broadcast(ACTION_UNREGISTERED, "token-0", EXTRA_USE_DISTRIBUTOR to SUNUP))
+
+            assertEquals(UnifiedPushEvent.Lost(0, reason = null), lost)
+            assertFalse(repository.enabled.value)
+            assertEquals(NTFY, repository.distributor.value)
+            assertTrue(repository.registrations.value.isEmpty())
+            // Nothing was sent: no REGISTER to the distributor it named, nor to any other.
+            assertTrue(channel.sent.isEmpty())
+        }
+
+    @Test
+    fun `while off after an ended registration, a later start registers nothing until the user turns it on`() =
+        runTest {
+            repository.enabled.value = true
+            registered(slot = 0)
+            client.handle(broadcast(ACTION_UNREGISTERED, "token-0"))
+
+            // The next process: the switch is off, so the caller does not register (it registers only while on).
+            val next = UnifiedPushClient(repository, channel, keys)
+            assertFalse(repository.enabled.value)
+            assertTrue(channel.sent.none { it.action == ACTION_REGISTER })
+
+            // The user turns it on again: one REGISTER, under a new token.
+            repository.enabled.value = true
+            next.register(0)
+            val register = channel.sent.single { it.action == ACTION_REGISTER }
+            assertNotEquals("token-0", register.extras[EXTRA_TOKEN])
+        }
+
+    @Test
+    fun `a refusal drops the token and turns the switch off without retrying, and an answer already given stands`() =
+        runTest {
+            repository.enabled.value = true
+            registered(slot = 0, endpoint = ENDPOINT)
+            assertNull(client.handle(broadcast(ACTION_REGISTRATION_FAILED, "token-0", EXTRA_REASON to "NETWORK")))
+            assertEquals(
+                ENDPOINT,
+                repository.registrations.value
+                    .getValue(0)
+                    .endpoint,
+            )
+
+            registered(slot = 1)
+            val lost = client.handle(broadcast(ACTION_REGISTRATION_FAILED, "token-1", EXTRA_REASON to "INTERNAL_ERROR"))
+
+            assertEquals(UnifiedPushEvent.Lost(1, "INTERNAL_ERROR"), lost)
+            assertNull(repository.registrations.value[1])
+            assertFalse(repository.enabled.value)
+            assertTrue(channel.sent.isEmpty())
         }
 
     @Test
