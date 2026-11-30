@@ -952,6 +952,8 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   `onCleared` included (on the application scope, so leaving does not cancel it). What the page posts and the user
   presses change `MiniAppChrome` (its buttons, colors, full screen, popup, whether closing asks first) through plain
   functions (`after`, `afterBack`, `afterPress`), which also answer whatever the page waits for.
+  The page's colors (`themeParameters` when it opens, `theme_changed` after) are the app's color roles, as the same
+  places in the app use them (`miniAppTheme`, `docs/DESIGN_SYSTEM.md` §2.2).
   The page runs in a platform `WebView` (`web` package): `MiniAppBridge` defines `TelegramWebviewProxy` by a
   document-start script that forwards to a web message listener (androidx.webkit; never `addJavascriptInterface`),
   heard only from the main frame over HTTPS and, where Telegram requires it, the launch's origin (`MiniAppOrigins`).

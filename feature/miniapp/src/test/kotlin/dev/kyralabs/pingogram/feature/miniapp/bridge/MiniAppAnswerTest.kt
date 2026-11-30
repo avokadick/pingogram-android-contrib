@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.miniapp.bridge
 
+import dev.kyralabs.pingogram.core.domain.model.MiniAppTheme
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -79,8 +80,31 @@ class MiniAppAnswerTest {
     }
 
     @Test
+    fun `the theme carries the documented 15 colors as hex without alpha`() {
+        val theme = MiniAppTheme(0xFF102030.toInt(), 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0xFFFFFFFF.toInt())
+
+        val params = PageAnswers.themeChanged(theme).data().getJSONObject("theme_params")
+
+        val keys = params.keys().asSequence().toSet()
+        assertEquals(THEME_KEYS, keys)
+        assertEquals("#102030", params.getString("bg_color"))
+        assertEquals("#ffffff", params.getString("button_text_color"))
+        assertEquals("#000002", params.getString("secondary_bg_color"))
+    }
+
+    @Test
     fun `answers are equal by event and data, and never print their data`() {
         assertEquals(PageAnswers.popupClosed("a"), PageAnswers.popupClosed("a"))
         assertEquals("MiniAppAnswer(phone_requested)", RequestAnswers.phoneRequested(sent = true).toString())
+    }
+
+    private companion object {
+        /** https://core.telegram.org/bots/webapps#themeparams */
+        val THEME_KEYS =
+            setOf(
+                "bg_color", "text_color", "hint_color", "link_color", "button_color", "button_text_color",
+                "secondary_bg_color", "header_bg_color", "bottom_bar_bg_color", "accent_text_color", "section_bg_color",
+                "section_header_text_color", "section_separator_color", "subtitle_text_color", "destructive_text_color",
+            )
     }
 }
