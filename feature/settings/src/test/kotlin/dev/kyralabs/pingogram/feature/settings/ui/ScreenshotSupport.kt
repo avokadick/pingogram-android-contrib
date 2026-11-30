@@ -15,6 +15,7 @@ import dev.kyralabs.pingogram.core.domain.model.ChatAppearance
 import dev.kyralabs.pingogram.core.domain.model.ThemeMode
 import dev.kyralabs.pingogram.core.domain.model.ThemePalette
 import dev.kyralabs.pingogram.core.ui.component.LoadingIndicatorDelay
+import dev.kyralabs.pingogram.core.ui.illustration.LocalIllustrationStill
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
 import org.junit.rules.ExternalResource
 import org.robolectric.RuntimeEnvironment
@@ -50,7 +51,8 @@ class ComponentActivityRegistration : ExternalResource() {
  * Shows [content] in [PingogramTheme] with the colors of [palette] (the brand's by default) in [themeMode], with
  * true-black surfaces if [amoled], conversations as [chat] sets them, and
  * captures the whole screen, dialogs included, as the golden `src/test/snapshots/<test class>.<name>.png`: once loading
- * has taken [LoadingIndicatorDelay], so a page that is still loading shows its delayed indicator.
+ * has taken [LoadingIndicatorDelay], so a page that is still loading shows its delayed indicator. Illustrations show
+ * their still frame (`docs/TESTING.md`).
  */
 @OptIn(ExperimentalRoborazziApi::class)
 fun AndroidComposeTestRule<*, *>.captureScreen(
@@ -69,8 +71,10 @@ fun AndroidComposeTestRule<*, *>.captureScreen(
             palette = palette,
             amoled = amoled,
             chat = chat,
-            content = content,
-        )
+        ) {
+            // Illustrations record their still frame, whatever frame the capture would otherwise reach.
+            CompositionLocalProvider(LocalIllustrationStill provides true, content = content)
+        }
     }
     waitForIdle()
     mainClock.advanceTimeBy(LoadingIndicatorDelay.inWholeMilliseconds)
@@ -122,7 +126,11 @@ fun AndroidComposeTestRule<*, *>.captureScreen(
             amoled = variant.amoled,
             chat = chat,
         ) {
-            CompositionLocalProvider(LocalLayoutDirection provides variant.layoutDirection, content = content)
+            CompositionLocalProvider(
+                LocalLayoutDirection provides variant.layoutDirection,
+                LocalIllustrationStill provides true,
+                content = content,
+            )
         }
     }
     waitForIdle()

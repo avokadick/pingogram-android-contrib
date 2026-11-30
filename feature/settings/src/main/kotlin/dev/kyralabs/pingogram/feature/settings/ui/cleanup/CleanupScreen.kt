@@ -11,11 +11,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.feature.settings.R
+import dev.kyralabs.pingogram.feature.settings.ui.SettingsExplainer
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsPageScaffold
 import kotlinx.coroutines.launch
 
@@ -64,6 +66,7 @@ internal fun CleanupScreen(
         snackbarHostState = snackbarHostState,
     ) {
         val settings = state.settings ?: return@SettingsPageScaffold
+        SettingsExplainer(Illustrations.s34)
         CleanupSettingsGroup(settings, onEvent)
         CleanupSuggestionGroup(state, onEvent)
     }

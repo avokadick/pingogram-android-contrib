@@ -13,6 +13,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.common.result.DomainError
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
@@ -104,6 +105,7 @@ internal fun ActiveSessionsScreen(
         modifier = modifier,
         snackbarHostState = snackbarHostState,
     ) {
+        SettingsExplainer(Illustrations.s44)
         LinkDeviceGroup(onLinkDevice)
         when (val sessions = state.sessions) {
             SessionsState.Loading -> {

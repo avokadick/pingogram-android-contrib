@@ -106,6 +106,9 @@ The artwork has no text: titles stay in the app, translated.
      - 41: the secret chat's intro card, in place of its lock.
    - An explainer shows each time its page opens. It is no dismissable card: it explains the page, and costs about
      two rows' height.
+   - Not placed yet (owner, 2026-11-30): 30, 32, 33, 35, 38, 39, 40, 45 and 46, whose features are switch rows or
+     groups on another page rather than pages of their own, and 47. They wait for a later decision on a "What's
+     this?" sheet for switch rows; until then nothing shows them.
 
 ## Consequences
 

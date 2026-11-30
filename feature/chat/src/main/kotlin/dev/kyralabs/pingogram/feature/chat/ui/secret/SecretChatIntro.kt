@@ -4,20 +4,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import dev.kyralabs.pingogram.core.ui.illustration.Illustration
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.UiText
@@ -27,12 +25,11 @@ import dev.kyralabs.pingogram.core.ui.text.userContent
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.feature.chat.R
-import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
  * What a secret chat is, at its start (`REQUIREMENTS.md` FR-E1): a service-style card, centred like service messages,
- * on their `surfaceContainerHighest` with `extraLarge` corners (`docs/DESIGN_SYSTEM.md` §2.2): the lock in `primary`
- * and "End-to-end encrypted" in `titleSmallEmphasized`, then in `bodyMedium` `onSurfaceVariant` that only the user
+ * on their `surfaceContainerHighest` with `extraLarge` corners (`docs/DESIGN_SYSTEM.md` §2.2): scene 41, centred, then
+ * "End-to-end encrypted" in `titleSmallEmphasized`, then in `bodyMedium` `onSurfaceVariant` that only the user
  * and [name] (isolated, §9) can read the messages, that they live on this device only, the self-destruct timer, and
  * that Pingogram blocks screenshots here, on this device only: the other side's app decides for itself. Screen readers
  * hear it as one.
@@ -55,22 +52,13 @@ internal fun SecretChatIntro(
                     .semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(spacing.small),
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(spacing.small),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painter = painterResource(UiR.drawable.ic_lock),
-                    contentDescription = null,
-                    modifier = Modifier.size(MaterialTheme.sizes.inlineIcon),
-                    tint = scheme.primary,
-                )
-                Text(
-                    text = stringResource(R.string.secret_intro_title),
-                    color = scheme.onSurface,
-                    style = MaterialTheme.typography.titleSmallEmphasized,
-                )
-            }
+            // In the lock's place, centred above the title (`docs/adr/0046-illustrations.md` point 8).
+            Illustration(Illustrations.s41, Modifier.align(Alignment.CenterHorizontally))
+            Text(
+                text = stringResource(R.string.secret_intro_title),
+                color = scheme.onSurface,
+                style = MaterialTheme.typography.titleSmallEmphasized,
+            )
             val lines =
                 listOf(
                     stringResource(R.string.secret_intro_encrypted, name.bidiIsolated().resolve()),
