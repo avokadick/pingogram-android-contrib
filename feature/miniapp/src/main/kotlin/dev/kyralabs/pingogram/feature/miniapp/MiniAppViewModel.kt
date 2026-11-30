@@ -28,7 +28,8 @@ import javax.inject.Inject
  * A bot's Mini App (`REQUIREMENTS.md` FR-X30, `docs/adr/0044-mini-apps.md`), opened as [route] says: the address is
  * asked for once the screen gives the app's colors, and only an HTTPS page shows. A launch from a button
  * ([MiniAppSource.Button]) is closed with `closeWebApp` however the screen ends: closed by the user, after the page
- * sent its message, or left (the view model cleared), on [applicationScope] so that leaving does not cancel it.
+ * sent its message, or left (the view model cleared), on [applicationScope] so that leaving does not cancel it. What
+ * the page posts and the user presses change the screen around it ([after], [afterBack]) and answer the page.
  */
 @HiltViewModel
 class MiniAppViewModel internal constructor(
@@ -64,8 +65,19 @@ class MiniAppViewModel internal constructor(
         when (event) {
             is MiniAppScreenEvent.Start -> if (theme == null) load(event.theme)
             MiniAppScreenEvent.Retry -> theme?.takeIf { uiState.value.page.canRetry }?.let(::load)
-            MiniAppScreenEvent.Close -> close()
+            MiniAppScreenEvent.Close -> apply(uiState.value.chrome.afterCloseRequest())
+            MiniAppScreenEvent.ConfirmClose -> close()
+            MiniAppScreenEvent.Back -> apply(uiState.value.chrome.afterBack())
+            is MiniAppScreenEvent.Page -> apply(uiState.value.chrome.after(event.event))
+            is MiniAppScreenEvent.Press -> apply(uiState.value.chrome.afterPress(event.button))
+            is MiniAppScreenEvent.PopupClosed -> apply(uiState.value.chrome.afterPopupClosed(event.buttonId))
         }
+    }
+
+    private fun apply(update: PageUpdate) {
+        mutableUiState.update { it.copy(chrome = update.chrome) }
+        update.effects.forEach(effectChannel::trySend)
+        if (update.closes) close()
     }
 
     private fun load(theme: MiniAppTheme) {

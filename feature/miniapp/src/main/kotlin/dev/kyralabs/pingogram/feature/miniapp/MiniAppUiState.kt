@@ -8,6 +8,7 @@ import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
 @Immutable
 data class MiniAppUiState(
     val page: MiniAppPage = MiniAppPage.Loading,
+    val chrome: MiniAppChrome = MiniAppChrome(),
 )
 
 /** The page itself: its address being asked for, the page, or why it does not open. */
