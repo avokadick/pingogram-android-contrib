@@ -245,8 +245,6 @@ internal class AccountNotificationParts
         val focus: FocusGate,
         /** Re-posting what TDLib restored waits for the first frame: it pushes conversation shortcuts. */
         val firstFrame: FirstFrameGate,
-        /** The groups the user swiped away that TDLib has not removed yet. */
-        val dismissed: DismissedGroups,
         /** Whether the notifications take the names given on this phone (`REQUIREMENTS.md` FR-X20). */
         val notesAndNames: NotesAndNamesRepository? = null,
         /** The muted words, whose groups' messages say they have one (`REQUIREMENTS.md` FR-X21). */
@@ -293,7 +291,7 @@ internal class AccountNotificationRenderer(
     private val builder = parts.builder
     private val focus = parts.focus
     private val firstFrame = parts.firstFrame
-    private val dismissed = parts.dismissed
+    private val dismissed = DismissedGroups(context)
     private val shortcuts = parts.shortcuts.of(account.slot)
     private val localNames = localNamesOf(account, parts)
     private val factory =
