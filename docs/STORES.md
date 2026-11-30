@@ -124,10 +124,10 @@ Both stores review signed-in apps with a login the developer gives:
 Paste the instructions of `PLAY_STORE.md` §1, "App access", the same for both stores (the demo is in both flavors:
 Galaxy Store reviews `gms`, AppGallery `foss`, `docs/adr/0034-demo-mode-for-store-review.md`):
 
-> Pingogram is a client for Telegram accounts. Signing in needs a Telegram account and a one-time code Telegram sends to its phone, so we can't share credentials. Reviewers with their own Telegram account can sign in with it. To see the app without an account: on the first screen, press and hold the Pingogram logo for a second, then tap Open. The demo shows sample chats stored on the device and does not connect to Telegram. Every screen works in it with sample data, calls included.
+> Pingogram is a client for Telegram accounts. Signing in needs a Telegram account and a one-time code Telegram sends to its phone, so we can't share credentials. Reviewers with their own Telegram account can sign in with it. To see the app without an account: press and hold the picture at the top of the first screen for a second, then tap Open. The demo shows sample chats stored on the device and does not connect to Telegram. Every screen works in it with sample data, calls included.
 
 The demo is permanent: check before each submission that it still opens (`docs/RELEASE.md`, release checklist), and
-never remove it, move the logo or change the gesture without the owner's decision and these instructions updated in
+never remove it, move the picture or change the gesture without the owner's decision and these instructions updated in
 the same pull request.
 
 ## 4. Listing texts

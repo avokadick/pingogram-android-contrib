@@ -14,8 +14,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The hidden way into the demo (`docs/adr/0034-demo-mode-for-store-review.md`): holding Welcome's logo for a second
- * asks to open the demo; a tap, a shorter press or a drag across the logo does not.
+ * The hidden way into the demo (`docs/adr/0034-demo-mode-for-store-review.md`): holding Welcome's picture (scene 09,
+ * ADR 0046) for a second asks to open the demo; a tap, a shorter press or a drag across it does not.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = COMPACT)
@@ -36,17 +36,17 @@ class DemoHoldTest {
         }
     }
 
-    private fun logo() = composeRule.onNodeWithTag(WELCOME_LOGO_TAG, useUnmergedTree = true)
+    private fun picture() = composeRule.onNodeWithTag(WELCOME_HERO_TAG, useUnmergedTree = true)
 
     private fun demoAsks() = events.count { it == AuthEvent.ShowDemoDialog }
 
     @Test
-    fun `holding the logo for a second asks to open the demo`() {
+    fun `holding the picture for a second asks to open the demo`() {
         showWelcome()
 
-        logo().performTouchInput { down(center) }
+        picture().performTouchInput { down(center) }
         composeRule.mainClock.advanceTimeBy(HELD_MILLIS)
-        logo().performTouchInput { up() }
+        picture().performTouchInput { up() }
         composeRule.waitForIdle()
 
         assertEquals(1, demoAsks())
@@ -56,9 +56,9 @@ class DemoHoldTest {
     fun `a short press does not`() {
         showWelcome()
 
-        logo().performTouchInput { down(center) }
+        picture().performTouchInput { down(center) }
         composeRule.mainClock.advanceTimeBy(SHORT_MILLIS)
-        logo().performTouchInput { up() }
+        picture().performTouchInput { up() }
         composeRule.mainClock.advanceTimeBy(HELD_MILLIS)
         composeRule.waitForIdle()
 
@@ -66,15 +66,15 @@ class DemoHoldTest {
     }
 
     @Test
-    fun `a drag across the logo does not`() {
+    fun `a drag across the picture does not`() {
         showWelcome()
 
-        logo().performTouchInput {
+        picture().performTouchInput {
             down(center)
             moveBy(Offset(0f, height * 2f))
         }
         composeRule.mainClock.advanceTimeBy(HELD_MILLIS)
-        logo().performTouchInput { up() }
+        picture().performTouchInput { up() }
         composeRule.waitForIdle()
 
         assertEquals(0, demoAsks())

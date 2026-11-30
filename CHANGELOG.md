@@ -40,7 +40,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
-- Empty screens and errors show illustrations, animated briefly when they appear.
+- Empty screens, errors, the Welcome screen and the sign-in steps show illustrations, animated briefly when they
+  appear. The store reviewers' demo now opens by pressing and holding that picture on the Welcome screen.
 - Bot keyboards now also show in forum topics and threads, when the bot sent its keyboard there; what its buttons
   send goes into that topic or thread.
 - Cleanup suggestions go over your chat list off the main thread, so the page stays smooth on accounts with many

@@ -33,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.LayoutDirection
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.phone.CountryField
 import dev.kyralabs.pingogram.core.ui.phone.CountryPickerSheet
 import dev.kyralabs.pingogram.core.ui.phone.CountryPickerUiState
@@ -77,8 +78,7 @@ fun PhoneNumberScreen(
             stringResource(
                 if (state.isChangingNumber) R.string.auth_phone_change_title else R.string.auth_phone_title,
             ),
-        badgeShape = MaterialShapes.Cookie7Sided,
-        badgeIcon = UiR.drawable.ic_contacts_filled,
+        illustration = Illustrations.s10a,
         description = stringResource(R.string.auth_phone_description),
         isError = state.error != null,
         modifier = modifier,

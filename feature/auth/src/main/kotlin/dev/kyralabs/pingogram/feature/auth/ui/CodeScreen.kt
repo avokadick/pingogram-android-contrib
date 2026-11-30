@@ -31,6 +31,7 @@ import dev.kyralabs.pingogram.core.domain.model.AuthCodeType
 import dev.kyralabs.pingogram.core.domain.model.isNumeric
 import dev.kyralabs.pingogram.core.ui.component.CountdownIndicator
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
+import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.core.ui.phone.loginCodeDescription
 import dev.kyralabs.pingogram.core.ui.phone.loginCodeResendInText
 import dev.kyralabs.pingogram.core.ui.phone.loginCodeResendText
@@ -68,8 +69,7 @@ fun CodeScreen(
     var isHelpOpen by rememberSaveable { mutableStateOf(false) }
     AuthStepLayout(
         title = stringResource(R.string.auth_code_title),
-        badgeShape = MaterialShapes.Sunny,
-        badgeIcon = UiR.drawable.ic_chat_filled,
+        illustration = Illustrations.s10b,
         description = loginCodeDescription(state.type, state.phoneNumber.bidiIsolated()).bidiIsolated(),
         isError = state.error != null,
         modifier = modifier,

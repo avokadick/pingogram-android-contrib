@@ -4,6 +4,9 @@ Date: 2026-11-01 · Status: accepted by the owner on 2026-11-01 (the brief of th
 are Pingogram's reading where the brief leaves a choice open. Replaces `REQUIREMENTS.md` FR-A9's test-server sign-in.
 M6, store readiness (`docs/PLAY_STORE.md`, `docs/STORES.md`).
 
+Note (owner, 2026-11-30): the hold moved with Welcome's mark to its illustration, scene 09
+(`docs/adr/0046-illustrations.md`); "the logo" below now means that picture, and the store instructions name it.
+
 ## Context
 
 Every Telegram login needs a one-time code that Telegram sends to the account's phone. So the reviewers of Google Play,
