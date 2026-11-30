@@ -20,7 +20,10 @@ import javax.inject.Singleton
  * Pingogram's own client of the UnifiedPush protocol (`docs/adr/0043-unifiedpush-for-foss.md`, no connector library).
  * Each account slot keeps one registration ([UnifiedPushRepository]): the distributor, a random connection token, a Web
  * Push key and secret ([WebPushKeys]) and the endpoint. It is sent to the distributor once per process; a new
- * distributor first unregisters the old token. The distributor's answers are handled in the next step of ADR 0043.
+ * distributor first unregisters the old token. When the distributor ends a registration or refuses it, nothing
+ * registers again by itself (ADR 0043, point 4): the switch turns off and only the user turning it on registers anew.
+ * A broadcast naming a token Pingogram did not issue is ignored, as the protocol says: the receiver is exported, so
+ * anyone could send one.
  */
 @Singleton
 class UnifiedPushClient
@@ -53,6 +56,48 @@ class UnifiedPushClient
                 val saved = (repository.currentRegistrations() as? Outcome.Success)?.value?.get(slot) ?: return@withLock
                 forget(slot, saved)
             }
+
+        /**
+         * Handles a distributor's broadcast and says what it means for an account; one that breaks the protocol or
+         * names an unknown token means nothing (null).
+         */
+        suspend fun handle(intent: Intent): UnifiedPushEvent? {
+            val event = DistributorEvent.of(intent) ?: return null
+            return mutex.withLock {
+                val saved = (repository.currentRegistrations() as? Outcome.Success)?.value ?: return@withLock null
+                val (slot, registration) =
+                    saved.entries.firstOrNull { it.value.token == event.token }
+                        ?: return@withLock null
+                when (event) {
+                    is DistributorEvent.NewEndpoint -> {
+                        val updated = registration.copy(endpoint = event.endpoint)
+                        repository.setRegistration(slot, updated)
+                        channel.acknowledge(registration, event.id)
+                        UnifiedPushEvent.Endpoint(slot, updated)
+                    }
+
+                    is DistributorEvent.Message -> {
+                        channel.acknowledge(registration, event.id)
+                        UnifiedPushEvent.Push(slot, event.body)
+                    }
+
+                    // Even where the distributor names another to use: the user chooses it, when turning it on again.
+                    is DistributorEvent.Unregistered -> {
+                        lose(slot, reason = null)
+                    }
+
+                    // An answer already given stands; otherwise the token must not be used again.
+                    is DistributorEvent.RegistrationFailed -> {
+                        if (registration.endpoint == null) lose(slot, event.reason) else null
+                    }
+
+                    // Pushes resume by themselves once the distributor's server is back.
+                    is DistributorEvent.TempUnavailable -> {
+                        null
+                    }
+                }
+            }
+        }
 
         private suspend fun registerLocked(slot: Int): Outcome<Unit> =
             when (val state = stateOf(slot)) {
@@ -128,4 +173,32 @@ class UnifiedPushClient
             repository.setRegistration(slot, null)
             registered -= slot
         }
+
+        /**
+         * [slot]'s registration ended or was refused: it is forgotten and the switch turns off, so nothing registers
+         * again until the user turns it on; the caller tells the user ([UnifiedPushEvent.Lost]).
+         */
+        private suspend fun lose(
+            slot: Int,
+            reason: String?,
+        ): UnifiedPushEvent {
+            repository.setRegistration(slot, null)
+            repository.setEnabled(false)
+            registered -= slot
+            return UnifiedPushEvent.Lost(slot, reason)
+        }
     }
+
+/** Acknowledges the message [id] of [registration], as the protocol asks for every id a distributor sends. */
+private fun DistributorChannel.acknowledge(
+    registration: UnifiedPushRegistration,
+    id: String?,
+) {
+    id ?: return
+    send(
+        registration.distributor,
+        ACTION_MESSAGE_ACK,
+        mapOf(EXTRA_TOKEN to registration.token, EXTRA_ID to id),
+        identify = false,
+    )
+}
