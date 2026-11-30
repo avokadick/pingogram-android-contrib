@@ -16,7 +16,8 @@ import org.robolectric.RuntimeEnvironment
 /** A Mini App's WebView: what it allows, and what it refuses the page. */
 @RunWith(RobolectricTestRunner::class)
 class MiniAppWebSettingsTest {
-    private val webView = WebView(RuntimeEnvironment.getApplication()).also(::configureForMiniApp)
+    private var gone = false
+    private val webView = WebView(RuntimeEnvironment.getApplication()).also { configureForMiniApp(it) { gone = true } }
 
     @Test
     fun `JavaScript and storage on, files, content, location and mixed content off`() {
@@ -43,11 +44,19 @@ class MiniAppWebSettingsTest {
 
     @Test
     fun `the page stays on HTTPS`() {
-        val client = MiniAppWebViewClient()
+        val client = MiniAppWebViewClient(onGone = {})
 
         assertFalse(client.shouldOverrideUrlLoading(webView, navigation("https://example.org/next")))
         assertTrue(client.shouldOverrideUrlLoading(webView, navigation("http://example.org/next")))
         assertTrue(client.shouldOverrideUrlLoading(webView, navigation("intent://scan/#Intent;end")))
+    }
+
+    @Test
+    fun `a renderer that went away is the screen's to drop, not a crash`() {
+        val handled = MiniAppWebViewClient { gone = true }.onRenderProcessGone(webView, detail = null)
+
+        assertTrue(handled)
+        assertTrue(gone)
     }
 
     private fun navigation(url: String) =

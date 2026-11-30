@@ -22,18 +22,28 @@ internal object MiniAppBridge {
         WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
             WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
 
-    /** Installs the bridge on [webView] for the page at [url], before it loads; [onEvent] gets what the page posts. */
+    /**
+     * Installs the bridge on [webView] for the page at [url], before it loads; [onEvent] gets what the page posts.
+     * False, and nothing installed, where [isSupported] is not.
+     */
     fun install(
         webView: WebView,
         url: MiniAppUrl,
         onEvent: (MiniAppEvent) -> Unit,
-    ) {
+    ): Boolean {
+        if (!isSupported()) return false
         val rules = MiniAppOrigins.rules(url)
-        WebViewCompat.addWebMessageListener(webView, LISTENER, rules) { _, message, sourceOrigin, isMainFrame, _ ->
-            val fromPage = MiniAppOrigins.accepts(url, sourceOrigin.toString(), isMainFrame)
-            if (fromPage) message.data?.let(::event)?.let(onEvent)
+        // Each call sits in its own feature check, as lint's RequiresFeature reads them.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(webView, LISTENER, rules) { _, message, sourceOrigin, isMainFrame, _ ->
+                val fromPage = MiniAppOrigins.accepts(url, sourceOrigin.toString(), isMainFrame)
+                if (fromPage) message.data?.let(::event)?.let(onEvent)
+            }
         }
-        WebViewCompat.addDocumentStartJavaScript(webView, SCRIPT, rules)
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(webView, SCRIPT, rules)
+        }
+        return true
     }
 
     /** Hands [answer] to the page. */
