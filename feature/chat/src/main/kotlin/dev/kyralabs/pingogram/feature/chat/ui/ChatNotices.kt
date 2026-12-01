@@ -18,17 +18,23 @@ import dev.kyralabs.pingogram.feature.chat.ui.voice.voiceNoticeActionLabel
  * chat, after saving one file ([SelectionEffect.Saved.open]) it opens the file (a snackbar follows if no app can, the
  * text [onAction] returns), before the storage permission it goes
  * on to ask for it, after a refusal it opens the app's settings; the same for the microphone a voice message needs.
- * A snackbar with an action stays until it is dismissed or replaced (Material's default). Returns once the snackbar
- * is gone.
+ * "Mini Apps are off" ([ChatEffect.MiniAppsOff]) offers "Settings", which runs [openMiniAppSettings] (Settings →
+ * Chats), where the app gives it. A snackbar with an action stays until it is dismissed or replaced (Material's
+ * default). Returns once the snackbar is gone.
  */
 internal suspend fun SnackbarHostState.showNotice(
     message: String,
     effect: ChatEffect,
     resources: Resources,
+    openMiniAppSettings: (() -> Unit)? = null,
     onAction: (ChatEffect) -> String,
 ) {
-    val result = showSnackbar(message, actionLabelOf(effect)?.let(resources::getString))
-    val next = if (result == SnackbarResult.ActionPerformed) onAction(effect) else ""
+    // "Mini Apps are off" offers Settings → Chats where the app can open it (LocalMiniAppSettingsLauncher).
+    val settings = openMiniAppSettings.takeIf { effect == ChatEffect.MiniAppsOff }
+    val label = if (settings != null) R.string.bot_mini_apps_settings else actionLabelOf(effect)
+    val performed = showSnackbar(message, label?.let(resources::getString)) == SnackbarResult.ActionPerformed
+    val next = if (performed && settings == null) onAction(effect) else ""
+    if (performed) settings?.invoke()
     if (next.isNotEmpty()) showSnackbar(next)
 }
 

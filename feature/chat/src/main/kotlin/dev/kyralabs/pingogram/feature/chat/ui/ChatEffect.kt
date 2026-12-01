@@ -117,10 +117,13 @@ sealed interface ChatEffect {
     data object PinnedHidden : ChatEffect
 
     /**
-     * A bot's button would open a Mini App, but Settings' "Mini Apps" is off, or the chat is secret: a snackbar says
-     * Pingogram does not open it, never a WebView.
+     * A bot's Mini App can't open here: the chat is secret (TDLib refuses), or the app has no Mini App screen (a
+     * preview). A snackbar says so, never a WebView.
      */
     data object MiniAppsUnsupported : ChatEffect
+
+    /** A bot's Mini App while Settings → Chats → "Mini Apps" is off: a snackbar says so, with "Settings". */
+    data object MiniAppsOff : ChatEffect
 
     /** A bot's Mini App is restricted for the user: a snackbar shows Telegram's [reason], nothing opens. */
     data class MiniAppRestricted(

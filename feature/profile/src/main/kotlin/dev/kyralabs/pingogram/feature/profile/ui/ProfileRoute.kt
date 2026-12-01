@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.res.Resources
 import android.os.Build
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -22,6 +23,7 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
+import dev.kyralabs.pingogram.core.ui.component.LocalMiniAppSettingsLauncher
 import dev.kyralabs.pingogram.core.ui.sticker.LocalCustomEmoji
 import dev.kyralabs.pingogram.core.ui.sticker.rememberCustomEmojiRenderer
 import dev.kyralabs.pingogram.core.ui.text.bidiIsolated
@@ -129,7 +131,8 @@ internal fun ProfileRoute(
 /**
  * Handles [effects]: chats and profiles open through [onOpenChat] and [onOpenProfile]; copied text goes to the
  * clipboard through [copyText], a phone number to the dialer through [dial], a link to the share sheet through
- * [share]; errors, blocking and reporting are snackbars, the newest replacing the one shown.
+ * [share]; errors, blocking and reporting are snackbars, the newest replacing the one shown; "Mini Apps are off" has
+ * "Settings" (Settings → Chats, `LocalMiniAppSettingsLauncher`) where the app gives it.
  */
 @Suppress("LongParameterList") // The effects, the snackbars, the navigation, and the platform actions tests replace.
 @Composable
@@ -151,6 +154,7 @@ internal fun ProfileEffects(
     val currentOnOpenProfile by rememberUpdatedState(onOpenProfile)
     val currentOnChatDeleted by rememberUpdatedState(onChatDeleted)
     val currentOnOpenMiniApp by rememberUpdatedState(onOpenMiniApp)
+    val openMiniAppSettings by rememberUpdatedState(LocalMiniAppSettingsLauncher.current)
     LaunchedEffect(effects) {
         var snackbar: Job? = null
         effects.collect { effect ->
@@ -204,7 +208,7 @@ internal fun ProfileEffects(
             if (message.isNotEmpty()) {
                 // Cancelling showSnackbar dismisses its snackbar.
                 snackbar?.cancel()
-                snackbar = launch { snackbarHostState.showSnackbar(message) }
+                snackbar = launch { snackbarHostState.showNotice(message, effect, resources, openMiniAppSettings) }
             }
         }
     }
@@ -236,21 +240,20 @@ private fun Resources.notice(effect: ProfileEffect): String =
     }
 
 /**
- * A Mini App's effect: its screen opens through [open], with nothing to say; or a snackbar's text: Telegram's reason
- * for a restricted bot, or that Pingogram can't open Mini Apps while they are off or where the app has no Mini App
- * screen to open (a preview).
+ * A Mini App's effect: its screen opens through [open] (nothing where the app has none, a preview), with nothing to
+ * say; or a snackbar's text: Telegram's reason for a restricted bot, or that Mini Apps are off.
  */
 private fun Resources.miniApp(
     effect: ProfileEffect,
     open: ((MiniAppRoute) -> Unit)?,
 ): String =
-    when {
-        effect is ProfileEffect.MiniAppRestricted -> {
+    when (effect) {
+        is ProfileEffect.MiniAppRestricted -> {
             effect.reason
         }
 
-        effect is ProfileEffect.OpenMiniApp && open != null -> {
-            open(effect.route)
+        is ProfileEffect.OpenMiniApp -> {
+            open?.invoke(effect.route)
             ""
         }
 
@@ -258,6 +261,18 @@ private fun Resources.miniApp(
             getString(R.string.profile_mini_apps_off)
         }
     }
+
+/** Shows [message]; "Mini Apps are off" offers "Settings", which runs [openMiniAppSettings] where the app gives it. */
+private suspend fun SnackbarHostState.showNotice(
+    message: String,
+    effect: ProfileEffect,
+    resources: Resources,
+    openMiniAppSettings: (() -> Unit)?,
+) {
+    val settings = openMiniAppSettings.takeIf { effect == ProfileEffect.MiniAppsOff }
+    val label = settings?.let { resources.getString(R.string.profile_mini_apps_settings) }
+    if (showSnackbar(message, label) == SnackbarResult.ActionPerformed) settings?.invoke()
+}
 
 /** What a snackbar says after copying, before Android 13. */
 private fun Resources.copied(what: CopiedText): String =

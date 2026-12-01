@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.kyralabs.pingogram.core.ui.component.LocalMiniAppSettingsLauncher
 import dev.kyralabs.pingogram.core.ui.file.ExternalFileResult
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
 import dev.kyralabs.pingogram.feature.chat.R
@@ -61,6 +62,8 @@ class ChatEffectsTest {
             }
         }
 
+    private var miniAppSettingsOpened = 0
+
     private fun setEffects(
         result: ExternalFileResult = ExternalFileResult.Started,
         uriOpens: Boolean = true,
@@ -68,7 +71,10 @@ class ChatEffectsTest {
         composeRule.setContent {
             PingogramTheme(dynamicColor = false) {
                 val snackbarHostState = remember { SnackbarHostState() }
-                CompositionLocalProvider(LocalHapticFeedback provides haptics) {
+                CompositionLocalProvider(
+                    LocalHapticFeedback provides haptics,
+                    LocalMiniAppSettingsLauncher provides { miniAppSettingsOpened++ },
+                ) {
                     ChatEffects(
                         effects = remember { effects.receiveAsFlow() },
                         snackbarHostState = snackbarHostState,
@@ -246,6 +252,30 @@ class ChatEffectsTest {
 
         val request = shadowOf(composeRule.activity).lastRequestedPermission
         assertEquals(listOf(Manifest.permission.RECORD_AUDIO), request?.requestedPermissions?.toList())
+    }
+
+    @Test
+    fun `Mini Apps being off is a snackbar whose Settings opens the Chats settings`() {
+        setEffects()
+
+        effects.trySend(ChatEffect.MiniAppsOff)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(string(R.string.bot_mini_apps_off)).assertExists()
+        composeRule.onNodeWithText(string(R.string.bot_mini_apps_settings)).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(1, miniAppSettingsOpened)
+    }
+
+    @Test
+    fun `a Mini App in a secret chat says it can't open there, without an action`() {
+        setEffects()
+
+        effects.trySend(ChatEffect.MiniAppsUnsupported)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(string(R.string.bot_mini_apps_unsupported)).assertExists()
+        composeRule.onNodeWithText(string(R.string.bot_mini_apps_settings)).assertDoesNotExist()
     }
 
     @Test

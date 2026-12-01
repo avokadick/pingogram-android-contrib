@@ -231,7 +231,7 @@ class ChatBotCommandsTest : ChatViewModelHarness() {
 
                 viewModel.effects.test {
                     send(viewModel, BotEvent.OpenMenu)
-                    assertEquals(ChatEffect.MiniAppsUnsupported, awaitItem())
+                    assertEquals(ChatEffect.MiniAppsOff, awaitItem())
 
                     miniAppSettings.setEnabled(true)
                     send(viewModel, BotEvent.OpenMenu)

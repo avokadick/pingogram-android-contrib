@@ -401,7 +401,7 @@ class ChatBotKeyboardTest : ChatViewModelHarness() {
 
                 viewModel.effects.test {
                     press(viewModel)
-                    assertEquals(ChatEffect.MiniAppsUnsupported, awaitItem())
+                    assertEquals(ChatEffect.MiniAppsOff, awaitItem())
 
                     miniAppSettings.setEnabled(true)
                     press(viewModel)

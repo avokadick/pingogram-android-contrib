@@ -492,7 +492,7 @@ class ChatInlineBotsTest : ChatViewModelHarness() {
 
                 viewModel.effects.test {
                     send(viewModel, InlineBotEvent.OpenButton)
-                    assertEquals(ChatEffect.MiniAppsUnsupported, awaitItem())
+                    assertEquals(ChatEffect.MiniAppsOff, awaitItem())
 
                     miniAppSettings.setEnabled(true)
                     send(viewModel, InlineBotEvent.OpenButton)
