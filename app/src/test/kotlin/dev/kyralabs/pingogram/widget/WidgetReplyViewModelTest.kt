@@ -43,7 +43,7 @@ class WidgetReplyViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun TestScope.viewModel(): WidgetReplyViewModel =
+    private fun TestScope.viewModel(hiddenChatIds: Set<Long>? = emptySet()): WidgetReplyViewModel =
         WidgetReplyViewModel(
             chatId = TRIP,
             chat = MutableStateFlow(chat()),
@@ -52,6 +52,7 @@ class WidgetReplyViewModelTest {
                 sentTexts += text.text
                 answer
             },
+            hiddenChatIds = MutableStateFlow(hiddenChatIds),
         ).also { viewModel ->
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
             runCurrent()
@@ -106,6 +107,18 @@ class WidgetReplyViewModelTest {
 
             assertEquals(listOf("Hi", "Hi"), sentTexts)
             assertNull(viewModel.state.value.error)
+        }
+
+    @Test
+    fun `a locked chat hides its details and refuses to send`() =
+        runTest {
+            val viewModel = viewModel(hiddenChatIds = setOf(TRIP))
+
+            assertEquals("", viewModel.state.value.title)
+            viewModel.send("Secret reply")
+            runCurrent()
+
+            assertEquals(emptyList<String>(), sentTexts)
         }
 
     private fun chat() =

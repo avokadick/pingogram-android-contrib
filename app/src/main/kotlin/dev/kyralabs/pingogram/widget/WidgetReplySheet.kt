@@ -45,11 +45,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.dialog
+import androidx.navigation.toRoute
 import dev.kyralabs.pingogram.R
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.navigation.WidgetReplyRoute
 import dev.kyralabs.pingogram.core.ui.component.Avatar
 import dev.kyralabs.pingogram.core.ui.component.AvatarShape
+import dev.kyralabs.pingogram.core.ui.component.LocalLockedChatGate
 import dev.kyralabs.pingogram.core.ui.component.NoDialogWindowDim
 import dev.kyralabs.pingogram.core.ui.component.PingogramBottomSheet
 import dev.kyralabs.pingogram.core.ui.component.SheetDialogProperties
@@ -66,21 +68,24 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * screen it came from.
  */
 internal fun NavGraphBuilder.widgetReply(onClose: () -> Unit) {
-    dialog<WidgetReplyRoute>(dialogProperties = SheetDialogProperties) {
-        NoDialogWindowDim()
-        val viewModel: WidgetReplyViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val currentOnClose by rememberUpdatedState(onClose)
-        val activity = LocalActivity.current
-        val haptics = LocalHapticFeedback.current
-        LaunchedEffect(viewModel) {
-            viewModel.sent.collect {
-                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                currentOnClose()
-                activity?.moveTaskToBack(true)
+    dialog<WidgetReplyRoute>(dialogProperties = SheetDialogProperties) { entry ->
+        val chatId = entry.toRoute<WidgetReplyRoute>().chatId
+        LocalLockedChatGate.current(chatId) {
+            NoDialogWindowDim()
+            val viewModel: WidgetReplyViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val currentOnClose by rememberUpdatedState(onClose)
+            val activity = LocalActivity.current
+            val haptics = LocalHapticFeedback.current
+            LaunchedEffect(viewModel) {
+                viewModel.sent.collect {
+                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    currentOnClose()
+                    activity?.moveTaskToBack(true)
+                }
             }
+            WidgetReplySheet(state, rememberTextFieldState(), viewModel::send, onClose)
         }
-        WidgetReplySheet(state, rememberTextFieldState(), viewModel::send, onClose)
     }
 }
 

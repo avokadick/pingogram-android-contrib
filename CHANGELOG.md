@@ -82,6 +82,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- Replying from a home-screen widget to a locked chat now requires unlocking first, and keeps the chat's details hidden
+  and refuses sends while locked.
 - Notifications you swipe away no longer come back a few seconds later, and swiping away the summary keeps all of
   them away.
 - A chat you swiped away shows only its new messages when the next one arrives, not the ones you swiped away again.
