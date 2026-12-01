@@ -4,11 +4,12 @@
     python3 tools/benchmark/compare.py RESULTS... [--baseline FILE] [--budgets FILE] [--write-baseline FILE]
 
 RESULTS are the *-benchmarkData.json files of a run, or directories holding them (searched recursively), e.g.
-benchmark/build/outputs/connected_android_test_additional_output/. It fails (exit code 1) when a benchmark misses a
+benchmark/build/outputs/connected_android_test_additional_output/, or a baseline file (benchmark/baselines/*.json) to
+check its figures against the budgets. It fails (exit code 1) when a benchmark misses a
 budget of benchmark/budgets.json, or when a time or a memory figure (MemoryUsageMetric's kB) is more than 10% above the
 baseline of the same benchmark (default: the baseline in benchmark/baselines/ named after the device of the run, or the
 only one there). --write-baseline writes the run as a new baseline instead of checking regressions; budgets are checked
-either way.
+either way. A benchmark whose class has budgets but whose test matches no budget key (a renamed test) is a warning.
 
 Only the Python standard library; nothing is sent anywhere.
 """
@@ -73,6 +74,11 @@ def read_run(files):
     for path in files:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
+        if isinstance(data.get("benchmarks"), dict):
+            # A baseline written by --write-baseline: its figures are already flat.
+            benchmarks.update(data["benchmarks"])
+            devices.add(data.get("device") or "unknown device")
+            continue
         build = data.get("context", {}).get("build", {})
         devices.add(" ".join(filter(None, [build.get("brand"), build.get("model")])) or "unknown device")
         for benchmark in data.get("benchmarks", []):
@@ -135,6 +141,17 @@ def check_budgets(benchmarks, budgets):
     return misses
 
 
+def unbudgeted(benchmarks, budgets):
+    """The benchmarks no budget key matches although their class has budgets: a test renamed, or a mode left out."""
+    patterns = [p for p in budgets if not p.startswith("_")]
+    classes = {p.split(".", 1)[0] for p in patterns}
+    return [
+        name
+        for name in sorted(benchmarks)
+        if name.split(".", 1)[0] in classes and not any(fnmatch.fnmatchcase(name, p) for p in patterns)
+    ]
+
+
 def check_regressions(benchmarks, baseline):
     """The regressions of the run against [baseline], as lines to print, and the comparisons made."""
     regressions = []
@@ -179,6 +196,8 @@ def main(argv):
     with open(args.budgets, encoding="utf-8") as f:
         budgets = json.load(f)
     misses = check_budgets(benchmarks, budgets)
+    for name in unbudgeted(benchmarks, budgets):
+        print("\nWarning: %s matches no budget key, though its class has budgets." % name)
 
     failed = False
     if misses:
