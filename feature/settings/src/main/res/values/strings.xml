@@ -1240,6 +1240,9 @@
     <string name="settings_send_silently_summary">Messages arrive without a sound. Touch and hold Send to send with sound.</string>
     <string name="settings_confirm_bot_commands">Confirm bot commands</string>
     <string name="settings_confirm_bot_commands_summary">Asks before a command picked from a bot’s menu is sent</string>
+    <!-- Bots' web apps (their own websites shown inside the app); off by default -->
+    <string name="settings_mini_apps">Mini Apps</string>
+    <string name="settings_mini_apps_summary">Bots’ own websites open from their buttons and links, after asking you the first time for each bot</string>
     <string name="settings_undo_redo">Undo and redo</string>
     <string name="settings_undo_redo_summary">In the message box’s menu, while there is something to undo or redo</string>
     <string name="settings_listen">Listen to messages</string>

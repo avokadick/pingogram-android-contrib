@@ -18,8 +18,8 @@ import dev.kyralabs.pingogram.feature.settings.ui.chatlist.shortLabelRes
 /**
  * "Messages": the rows of Double-tap to react and of Snippets ([pages]), which Enter sends on a keyboard and on
  * the screen keyboard, whether messages go without sound unless chosen (`REQUIREMENTS.md` FR-X11), whether a bot
- * command asks before it goes (FR-X12), whether the message box's menu offers Undo and Redo (FR-X13), and whether
- * messages can be listened to (FR-X26).
+ * command asks before it goes (FR-X12), whether bots' Mini Apps open (FR-X30, off by default), whether the message
+ * box's menu offers Undo and Redo (FR-X13), and whether messages can be listened to (FR-X26).
  */
 @Composable
 internal fun MessagesGroup(
@@ -68,6 +68,7 @@ internal fun MessagesGroup(
                 onCheckedChange = { onEvent(ChatsPageEvent.SetConfirmsBotCommands(it)) },
             )
         }
+        item { shapes -> MiniAppsItem(state.miniApps, shapes, onEvent) }
         item { shapes ->
             SwitchItem(
                 title = stringResource(R.string.settings_undo_redo),
@@ -79,6 +80,22 @@ internal fun MessagesGroup(
         }
         item { shapes -> ListenItem(state.listens, shapes, onEvent) }
     }
+}
+
+/** "Mini Apps" (`REQUIREMENTS.md` FR-X30): bots' own websites open from their buttons and links; off by default. */
+@Composable
+private fun MiniAppsItem(
+    checked: Boolean,
+    shapes: ListItemShapes,
+    onEvent: (ChatsPageEvent) -> Unit,
+) {
+    SwitchItem(
+        title = stringResource(R.string.settings_mini_apps),
+        summary = stringResource(R.string.settings_mini_apps_summary),
+        checked = checked,
+        shapes = shapes,
+        onCheckedChange = { onEvent(ChatsPageEvent.SetMiniApps(it)) },
+    )
 }
 
 /** "Listen to messages": "Listen" in the message menu, and "Listen to unread posts" in channels. */

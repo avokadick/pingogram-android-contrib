@@ -6,6 +6,7 @@ import dev.kyralabs.pingogram.core.testing.FakeChatListSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeCompactChatListRepository
 import dev.kyralabs.pingogram.core.testing.FakeComposerSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeListenSettingsRepository
+import dev.kyralabs.pingogram.core.testing.FakeMiniAppSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeNotesAndNamesRepository
 import dev.kyralabs.pingogram.core.testing.FakePlaybackSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeTranscriptionSettingsRepository
@@ -15,6 +16,7 @@ import dev.kyralabs.pingogram.feature.settings.ui.chats.ChatListOptions
 import dev.kyralabs.pingogram.feature.settings.ui.chats.ChatsPageEvent
 import dev.kyralabs.pingogram.feature.settings.ui.chats.ChatsPageUiState
 import dev.kyralabs.pingogram.feature.settings.ui.chats.ChatsPageViewModel
+import dev.kyralabs.pingogram.feature.settings.ui.chats.MessageOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
@@ -115,7 +117,7 @@ class RaiseToListenViewModelTest {
                 ChatsPageViewModel(
                     FakeComposerSettingsRepository(),
                     playbackSettings,
-                    FakeListenSettingsRepository(),
+                    MessageOptions(FakeListenSettingsRepository(), FakeMiniAppSettingsRepository()),
                     ChatListOptions(
                         FakeChatListSettingsRepository(),
                         FakeCompactChatListRepository(),
