@@ -620,6 +620,10 @@
     </plurals>
     <!-- The profile's call pill (REQUIREMENTS.md FR-V1). -->
     <string name="profile_action_share">Share</string>
+    <!-- A bot's profile pill that opens its main Mini App (its website inside the app) -->
+    <string name="profile_action_open_app">Open app</string>
+    <!-- What screen readers say for the "Open app" pill; %1$s is the bot's name -->
+    <string name="profile_action_open_app_description">Open app, %1$s</string>
     <string name="profile_action_call">Call</string>
     <!-- The one action on a deleted account's profile: deletes the private chat with it. -->
     <string name="profile_action_delete_chat">Delete chat</string>

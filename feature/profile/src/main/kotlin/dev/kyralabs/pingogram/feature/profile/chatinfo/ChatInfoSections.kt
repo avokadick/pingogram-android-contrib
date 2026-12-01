@@ -86,11 +86,10 @@ internal fun ChatInfoActionsRow(
                     )
                     onEvent(ChatInfoEvent.ToggleMute)
                 },
-                modifier = Modifier.weight(1f),
             )
         }
         if (voiceChats != null && voiceChatPill) {
-            VoiceChatPill(chatId, voiceChat, voiceChats, Modifier.weight(1f))
+            VoiceChatPill(chatId, voiceChat, voiceChats)
         }
         if (actions.canLeave) {
             ActionPill(
@@ -98,7 +97,6 @@ internal fun ChatInfoActionsRow(
                 label = stringResource(R.string.chat_info_action_leave),
                 onClick = { onEvent(ChatInfoEvent.Leave) },
                 enabled = !actions.isBusy,
-                modifier = Modifier.weight(1f),
             )
         }
     }

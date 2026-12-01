@@ -29,6 +29,7 @@ import dev.kyralabs.pingogram.feature.chat.ui.composer.ChatBottomBar
 import dev.kyralabs.pingogram.feature.chat.ui.composer.ComposerText
 import dev.kyralabs.pingogram.feature.chat.ui.composer.ComposerUiState
 import dev.kyralabs.pingogram.feature.chat.ui.preview.BotPreviewData
+import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
  * The bot button at the start of the composer's pill (`docs/DESIGN_SYSTEM.md` §6 "Composer"), in the attach button's
@@ -51,7 +52,7 @@ internal fun BotMenuButton(
         Icon(
             painter =
                 painterResource(
-                    if (button is ComposerBotButton.MiniApp) R.drawable.ic_bot_app else R.drawable.ic_bot_commands,
+                    if (button is ComposerBotButton.MiniApp) UiR.drawable.ic_bot_app else R.drawable.ic_bot_commands,
                 ),
             contentDescription = description,
         )

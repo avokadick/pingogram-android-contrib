@@ -1,8 +1,6 @@
 package dev.kyralabs.pingogram.feature.profile.ui
 
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.kyralabs.pingogram.feature.profile.R
 import dev.kyralabs.pingogram.core.ui.R as UiR
@@ -12,7 +10,7 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * called (board 24d); nothing for anyone else.
  */
 @Composable
-internal fun RowScope.DeleteOrSharePill(
+internal fun DeleteOrSharePill(
     actions: ProfileActions,
     onEvent: (ProfileEvent) -> Unit,
 ) {
@@ -21,7 +19,6 @@ internal fun RowScope.DeleteOrSharePill(
             icon = UiR.drawable.ic_delete,
             label = stringResource(R.string.profile_action_delete_chat),
             onClick = { onEvent(ProfileEvent.DeleteChat) },
-            modifier = Modifier.weight(1f),
         )
     }
     actions.shareUsername?.let { username ->
@@ -29,7 +26,6 @@ internal fun RowScope.DeleteOrSharePill(
             icon = UiR.drawable.ic_share,
             label = stringResource(R.string.profile_action_share),
             onClick = { onEvent(ProfileEvent.ShareUsername(username)) },
-            modifier = Modifier.weight(1f),
         )
     }
 }
