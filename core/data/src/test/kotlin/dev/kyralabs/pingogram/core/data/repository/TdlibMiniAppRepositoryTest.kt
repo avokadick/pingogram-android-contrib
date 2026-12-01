@@ -10,10 +10,12 @@ import dev.kyralabs.pingogram.core.domain.model.MiniAppMode
 import dev.kyralabs.pingogram.core.domain.model.MiniAppOptions
 import dev.kyralabs.pingogram.core.domain.model.MiniAppTheme
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
+import dev.kyralabs.pingogram.core.domain.model.MiniAppUserAction
 import dev.kyralabs.pingogram.core.domain.model.ReplyTarget
 import dev.kyralabs.pingogram.core.tdlib.TdError
 import dev.kyralabs.pingogram.core.tdlib.TdResult
 import dev.kyralabs.pingogram.core.testing.FakeTdlibClient
+import dev.kyralabs.pingogram.core.testing.TdApiFixtures
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -24,6 +26,7 @@ import org.drinkless.tdlib.TdApi
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
@@ -117,7 +120,7 @@ class TdlibMiniAppRepositoryTest {
         runTest {
             client.on(TdApi.AllowBotToSendMessages::class, TdResult.Success(TdApi.Ok()))
 
-            assertEquals(Outcome.Success(Unit), repository().writeAccess(BOT, allow = true))
+            assertEquals(Outcome.Success(Unit), repository().actForUser(BOT, MiniAppUserAction.AllowWriteAccess))
             assertEquals(BOT, client.sentOf<TdApi.AllowBotToSendMessages>().single().botUserId)
         }
 
@@ -125,11 +128,42 @@ class TdlibMiniAppRepositoryTest {
     fun `whether the bot can already write to the user is TDLib's answer, an error where it cannot`() =
         runTest {
             client.on(TdApi.CanBotSendMessages::class, TdResult.Success(TdApi.Ok()))
-            assertEquals(Outcome.Success(Unit), repository().writeAccess(BOT, allow = false))
+            assertEquals(Outcome.Success(Unit), repository().actForUser(BOT, MiniAppUserAction.CheckWriteAccess))
 
             client.on(TdApi.CanBotSendMessages::class, TdResult.Failure(TdError(400, "BOT_WRITE_FORBIDDEN")))
-            assertInstanceOf(Outcome.Failure::class.java, repository().writeAccess(BOT, allow = false))
+            val cannot = repository().actForUser(BOT, MiniAppUserAction.CheckWriteAccess)
+            assertInstanceOf(Outcome.Failure::class.java, cannot)
             assertEquals(BOT, client.sentOf<TdApi.CanBotSendMessages>().first().botUserId)
+        }
+
+    @Test
+    fun `sharing the phone number sends the user's own contact into the bot's chat`() =
+        runTest {
+            val me = TdApiFixtures.user(id = 5, firstName = "Ada", lastName = "Lovelace", phoneNumber = "15550100")
+            client.on(TdApi.GetMe::class, TdResult.Success(me))
+            client.on(TdApi.CreatePrivateChat::class, TdResult.Success(TdApiFixtures.chat(id = BOT_CHAT)))
+            client.on(TdApi.SendMessage::class, TdResult.Success(TdApiFixtures.message(chatId = BOT_CHAT)))
+
+            assertEquals(Outcome.Success(Unit), repository().actForUser(BOT, MiniAppUserAction.SharePhone))
+
+            assertEquals(BOT, client.sentOf<TdApi.CreatePrivateChat>().single().userId)
+            val sent = client.sentOf<TdApi.SendMessage>().single()
+            val contact = (sent.inputMessageContent as TdApi.InputMessageContact).contact
+            assertEquals(BOT_CHAT, sent.chatId)
+            assertEquals(
+                listOf("15550100", "Ada", "Lovelace", 5L),
+                listOf(contact.phoneNumber, contact.firstName, contact.lastName, contact.userId),
+            )
+        }
+
+    @Test
+    fun `the phone number is not sent where the bot's chat cannot be made`() =
+        runTest {
+            client.on(TdApi.GetMe::class, TdResult.Success(TdApiFixtures.user(id = 5)))
+            client.on(TdApi.CreatePrivateChat::class, TdResult.Failure(TdError(400, "USER_ID_INVALID")))
+
+            assertInstanceOf(Outcome.Failure::class.java, repository().actForUser(BOT, MiniAppUserAction.SharePhone))
+            assertTrue(client.sentOf<TdApi.SendMessage>().isEmpty())
         }
 
     @Test
@@ -194,6 +228,7 @@ class TdlibMiniAppRepositoryTest {
     private companion object {
         const val CHAT = 10L
         const val BOT = 20L
+        const val BOT_CHAT = 21L
         const val LAUNCH = 30L
         const val URL = "https://example.org/app#tgWebAppData=user"
 

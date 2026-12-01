@@ -7,6 +7,7 @@ import dev.kyralabs.pingogram.core.domain.model.MessageTopic
 import dev.kyralabs.pingogram.core.domain.model.MiniAppLaunch
 import dev.kyralabs.pingogram.core.domain.model.MiniAppOptions
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
+import dev.kyralabs.pingogram.core.domain.model.MiniAppUserAction
 import dev.kyralabs.pingogram.core.domain.model.ReplyTarget
 import kotlinx.coroutines.flow.Flow
 
@@ -107,13 +108,12 @@ interface MiniAppRepository {
     ): Outcome<Unit>
 
     /**
-     * Bot [botUserId]'s permission to send the user messages, when its Mini App asked (`web_app_request_write_access`).
-     * Without [allow], whether it already has it (td_api.tl `canBotSendMessages`): a failure where it has not, or the
-     * check failed. With [allow], gives it (`allowBotToSendMessages`): only after the user's "Allow" in Pingogram's own
+     * Does [action] for the user with bot [botUserId], as its Mini App asked (`docs/adr/0044-mini-apps.md` point 6,
+     * "Acting for the user"); all but [MiniAppUserAction.CheckWriteAccess] only after the user's tap in Pingogram's own
      * dialog.
      */
-    suspend fun writeAccess(
+    suspend fun actForUser(
         botUserId: Long,
-        allow: Boolean,
+        action: MiniAppUserAction,
     ): Outcome<Unit>
 }

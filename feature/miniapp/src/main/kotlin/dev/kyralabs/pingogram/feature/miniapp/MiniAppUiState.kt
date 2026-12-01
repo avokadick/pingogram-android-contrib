@@ -17,6 +17,9 @@ data class MiniAppUiState(
 sealed interface MiniAppQuestion {
     /** Whether the bot may send the user messages (`web_app_request_write_access`). */
     data object WriteAccess : MiniAppQuestion
+
+    /** Whether to send the bot the user's phone number, as their contact in its chat (`web_app_request_phone`). */
+    data object Phone : MiniAppQuestion
 }
 
 /** The page itself: its address being asked for, the page, or why it does not open. */

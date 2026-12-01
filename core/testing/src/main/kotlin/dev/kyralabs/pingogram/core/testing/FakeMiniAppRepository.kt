@@ -9,6 +9,7 @@ import dev.kyralabs.pingogram.core.domain.model.MiniAppLaunch
 import dev.kyralabs.pingogram.core.domain.model.MiniAppMode
 import dev.kyralabs.pingogram.core.domain.model.MiniAppOptions
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
+import dev.kyralabs.pingogram.core.domain.model.MiniAppUserAction
 import dev.kyralabs.pingogram.core.domain.model.ReplyTarget
 import dev.kyralabs.pingogram.core.domain.repository.MiniAppRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,6 +27,7 @@ class FakeMiniAppRepository : MiniAppRepository {
     var sendDataResult: Outcome<Unit> = Outcome.Success(Unit)
     var customResult: Outcome<String> = Outcome.Success("{}")
     var allowResult: Outcome<Unit> = Outcome.Success(Unit)
+    var shareResult: Outcome<Unit> = Outcome.Success(Unit)
 
     /** Whether the bot can already write to the user: not, at first, so the page's request is asked. */
     var canWriteResult: Outcome<Unit> = Outcome.Failure(DomainError.Unknown(400, "BOT_WRITE_FORBIDDEN"))
@@ -148,13 +150,15 @@ class FakeMiniAppRepository : MiniAppRepository {
         return addResult
     }
 
-    override suspend fun writeAccess(
+    override suspend fun actForUser(
         botUserId: Long,
-        allow: Boolean,
-    ): Outcome<Unit> {
-        calls += if (allow) "allowWriteAccess($botUserId)" else "canWriteToUser($botUserId)"
-        return if (allow) allowResult else canWriteResult
-    }
+        action: MiniAppUserAction,
+    ): Outcome<Unit> =
+        when (action) {
+            MiniAppUserAction.CheckWriteAccess -> canWriteResult.also { calls += "canWriteToUser($botUserId)" }
+            MiniAppUserAction.AllowWriteAccess -> allowResult.also { calls += "allowWriteAccess($botUserId)" }
+            MiniAppUserAction.SharePhone -> shareResult.also { calls += "sharePhone($botUserId)" }
+        }
 
     companion object {
         const val URL = "https://example.org/app#tgWebAppData=test"

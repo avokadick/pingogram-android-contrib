@@ -74,8 +74,8 @@ internal fun MiniAppCloseDialog(
 }
 
 /**
- * What the page of bot [botName]'s Mini App asks to do for the user ([question]), which happens only on "Allow"
- * ([onAnswer] true); "Cancel" or a dismissal answers false.
+ * What the page of bot [botName]'s Mini App asks to do for the user ([question]), which happens only on "Allow" or
+ * "Share" ([onAnswer] true); "Cancel" or a dismissal answers false.
  */
 @Composable
 internal fun MiniAppQuestionDialog(
@@ -83,15 +83,21 @@ internal fun MiniAppQuestionDialog(
     botName: String,
     onAnswer: (Boolean) -> Unit,
 ) {
-    val (title, body) =
+    val (title, body, confirm) =
         when (question) {
-            MiniAppQuestion.WriteAccess -> R.string.miniapp_write_access_title to R.string.miniapp_write_access_body
+            MiniAppQuestion.WriteAccess -> {
+                Triple(R.string.miniapp_write_access_title, R.string.miniapp_write_access_body, R.string.miniapp_allow)
+            }
+
+            MiniAppQuestion.Phone -> {
+                Triple(R.string.miniapp_phone_title, R.string.miniapp_phone_body, R.string.miniapp_share_phone)
+            }
         }
     AlertDialog(
         onDismissRequest = { onAnswer(false) },
         title = { Text(stringResource(title, botName)) },
         text = { Text(stringResource(body, botName)) },
-        confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(stringResource(R.string.miniapp_allow)) } },
+        confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(stringResource(confirm)) } },
         dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text(stringResource(R.string.miniapp_cancel)) } },
     )
 }

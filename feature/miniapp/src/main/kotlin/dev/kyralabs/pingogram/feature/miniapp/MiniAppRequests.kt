@@ -2,8 +2,10 @@ package dev.kyralabs.pingogram.feature.miniapp
 
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
+import dev.kyralabs.pingogram.core.domain.model.MiniAppUserAction
 import dev.kyralabs.pingogram.core.domain.repository.MiniAppRepository
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
+import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppAnswer
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppEvent
 import dev.kyralabs.pingogram.feature.miniapp.bridge.RequestAnswers
 import kotlinx.coroutines.CoroutineScope
@@ -21,7 +23,11 @@ import kotlinx.coroutines.launch
  * - **Write access** (`web_app_request_write_access`): where the bot can already send the user messages
  *   (`canBotSendMessages`), the page hears "allowed" at once. Otherwise, or where that check failed, the user is asked
  *   in Pingogram's own dialog ([onQuestion]), and only "Allow" lets the bot write (`allowBotToSendMessages`); "Cancel"
- *   changes nothing. While one is checked or asked, the page's further requests are dropped.
+ *   changes nothing.
+ * - **The phone number** (`web_app_request_phone`): always asked; only "Share" sends the user's own contact into the
+ *   bot's chat (`docs/adr/0044-mini-apps.md` point 6), "Cancel" sends nothing.
+ *
+ * While one is checked or asked, the page's further requests for the user are dropped.
  */
 internal class MiniAppRequests(
     private val route: MiniAppRoute,
@@ -58,6 +64,11 @@ internal class MiniAppRequests(
                 true
             }
 
+            MiniAppEvent.RequestPhone -> {
+                ask(MiniAppQuestion.Phone)
+                true
+            }
+
             else -> {
                 false
             }
@@ -86,7 +97,17 @@ internal class MiniAppRequests(
         question = null
         onQuestion(null)
         when (asked) {
-            MiniAppQuestion.WriteAccess -> allowWriteAccess(yes)
+            MiniAppQuestion.WriteAccess -> {
+                act(
+                    yes,
+                    MiniAppUserAction.AllowWriteAccess,
+                    RequestAnswers::writeAccessRequested,
+                )
+            }
+
+            MiniAppQuestion.Phone -> {
+                act(yes, MiniAppUserAction.SharePhone, RequestAnswers::phoneRequested)
+            }
         }
     }
 
@@ -100,7 +121,7 @@ internal class MiniAppRequests(
         if (question != null || checkingWriteAccess) return
         checkingWriteAccess = true
         scope.launch {
-            val can = repository.writeAccess(route.botUserId, allow = false)
+            val can = repository.actForUser(route.botUserId, MiniAppUserAction.CheckWriteAccess)
             checkingWriteAccess = false
             if (can is Outcome.Success) {
                 onEffect(MiniAppEffect.Answer(RequestAnswers.writeAccessRequested(allowed = true)))
@@ -110,15 +131,20 @@ internal class MiniAppRequests(
         }
     }
 
-    private fun allowWriteAccess(yes: Boolean) {
+    /** Does [action] where the user said [yes], and answers the page [answer]: done, or not where it failed. */
+    private fun act(
+        yes: Boolean,
+        action: MiniAppUserAction,
+        answer: (done: Boolean) -> MiniAppAnswer,
+    ) {
         if (!yes) {
-            onEffect(MiniAppEffect.Answer(RequestAnswers.writeAccessRequested(allowed = false)))
+            onEffect(MiniAppEffect.Answer(answer(false)))
             return
         }
         scope.launch {
-            val allowed = repository.writeAccess(route.botUserId, allow = true)
-            if (allowed is Outcome.Failure) onEffect(MiniAppEffect.Failed(allowed.error))
-            onEffect(MiniAppEffect.Answer(RequestAnswers.writeAccessRequested(allowed is Outcome.Success)))
+            val done = repository.actForUser(route.botUserId, action)
+            if (done is Outcome.Failure) onEffect(MiniAppEffect.Failed(done.error))
+            onEffect(MiniAppEffect.Answer(answer(done is Outcome.Success)))
         }
     }
 

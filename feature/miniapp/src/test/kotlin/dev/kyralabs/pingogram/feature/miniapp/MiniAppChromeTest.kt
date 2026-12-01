@@ -11,7 +11,6 @@ import dev.kyralabs.pingogram.feature.miniapp.bridge.PageButton
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageColor
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PopupButton
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PopupButtonType
-import dev.kyralabs.pingogram.feature.miniapp.bridge.RequestAnswers
 import dev.kyralabs.pingogram.feature.miniapp.bridge.Requested
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
@@ -102,8 +101,8 @@ class MiniAppChromeTest {
         )
         val location = chrome.after(MiniAppEvent.Location(request = true)).answers()
         assertEquals(listOf(MiniAppRefusals.locationUnavailable(request = true)), location)
-        val phone = chrome.after(MiniAppEvent.RequestPhone).answers()
-        assertEquals(listOf(RequestAnswers.phoneRequested(sent = false)), phone)
+        // The phone number is the view model's: it asks the user (MiniAppRequestsTest).
+        assertTrue(chrome.after(MiniAppEvent.RequestPhone).effects.isEmpty())
         assertTrue(chrome.after(MiniAppEvent.Unsupported(answer = null)).effects.isEmpty())
     }
 

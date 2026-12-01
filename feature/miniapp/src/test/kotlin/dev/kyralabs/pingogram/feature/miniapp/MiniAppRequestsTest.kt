@@ -20,8 +20,8 @@ import org.robolectric.RobolectricTestRunner
 /**
  * A page's data and custom methods (`docs/adr/0044-mini-apps.md` point 6): only a reply keyboard button's Mini App
  * sends data, once, then closes; a custom method is answered with the bot's result or the error; write access is
- * allowed at once where the bot can already write, and waits for the user's answer otherwise (Robolectric for
- * `org.json`).
+ * allowed at once where the bot can already write, and waits for the user's answer otherwise; the phone number is
+ * sent only on the user's "Share" (Robolectric for `org.json`).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -197,12 +197,50 @@ class MiniAppRequestsTest {
         }
 
     @Test
+    fun `the phone number is asked, and only Share sends the user's contact to the bot`() =
+        runTest {
+            val requests = requests(MiniAppSource.Button)
+
+            requests.handle(MiniAppEvent.RequestPhone)
+            requests.handle(MiniAppEvent.RequestWriteAccess)
+            runCurrent()
+            assertEquals(listOf<MiniAppQuestion?>(MiniAppQuestion.Phone), questions)
+            assertTrue(repository.calls.isEmpty())
+
+            requests.answer(yes = true)
+            runCurrent()
+
+            assertEquals(listOf("sharePhone($BOT)"), repository.calls)
+            assertEquals(listOf(phone(sent = true)), effects)
+        }
+
+    @Test
+    fun `Cancel on the phone number sends nothing, and a failed send shows why`() =
+        runTest {
+            val requests = requests(MiniAppSource.Button)
+            requests.handle(MiniAppEvent.RequestPhone)
+            requests.answer(yes = false)
+            repository.shareResult = Outcome.Failure(DomainError.Network)
+            requests.handle(MiniAppEvent.RequestPhone)
+            requests.answer(yes = true)
+            runCurrent()
+
+            assertEquals(listOf("sharePhone($BOT)"), repository.calls)
+            assertEquals(
+                listOf(phone(sent = false), MiniAppEffect.Failed(DomainError.Network), phone(sent = false)),
+                effects,
+            )
+        }
+
+    @Test
     fun `other events are not these requests`() =
         runTest {
-            assertFalse(requests().handle(MiniAppEvent.RequestPhone))
+            assertFalse(requests().handle(MiniAppEvent.Expand))
         }
 
     private fun writeAccess(allowed: Boolean) = MiniAppEffect.Answer(RequestAnswers.writeAccessRequested(allowed))
+
+    private fun phone(sent: Boolean) = MiniAppEffect.Answer(RequestAnswers.phoneRequested(sent))
 
     private fun answer(
         requestId: String,

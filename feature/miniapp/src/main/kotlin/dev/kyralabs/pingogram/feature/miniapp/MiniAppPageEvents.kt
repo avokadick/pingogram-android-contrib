@@ -6,14 +6,12 @@ import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppButton
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppEvent
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppRefusals
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageAnswers
-import dev.kyralabs.pingogram.feature.miniapp.bridge.RequestAnswers
 
 /**
  * The screen after page event [event] (https://core.telegram.org/api/web-events). Whatever the page waits for is
  * answered: refusals with their documented answer, an invoice unpaid with a snackbar, no location (ADR 0044 point 6).
- * Until the user can decide it in Pingogram's own dialog, the phone number answers cancelled; inline queries and
- * prepared messages do nothing yet. A web link opens only if it is `https` or `http`; a Telegram link, data, custom
- * methods and write access are the view model's ([MiniAppRequests]).
+ * Inline queries and prepared messages do nothing yet. A web link opens only if it is `https` or `http`; a Telegram
+ * link, data, custom methods, write access and the phone number are the view model's ([MiniAppRequests]).
  */
 internal fun MiniAppChrome.after(event: MiniAppEvent): PageUpdate =
     when (event) {
@@ -47,8 +45,6 @@ internal fun MiniAppChrome.after(event: MiniAppEvent): PageUpdate =
 
         is MiniAppEvent.Unsupported -> event.answer?.let { sends(answer(it)) } ?: PageUpdate(this)
 
-        MiniAppEvent.RequestPhone -> sends(answer(RequestAnswers.phoneRequested(sent = false)))
-
         is MiniAppEvent.OpenLink -> openWebLink(event.url)
 
         MiniAppEvent.Expand,
@@ -56,6 +52,7 @@ internal fun MiniAppChrome.after(event: MiniAppEvent): PageUpdate =
         is MiniAppEvent.SendData,
         is MiniAppEvent.InvokeCustomMethod,
         MiniAppEvent.RequestWriteAccess,
+        MiniAppEvent.RequestPhone,
         is MiniAppEvent.SwitchInlineQuery,
         is MiniAppEvent.SendPreparedMessage,
         -> PageUpdate(this)

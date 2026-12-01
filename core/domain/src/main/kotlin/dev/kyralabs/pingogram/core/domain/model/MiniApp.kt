@@ -66,3 +66,17 @@ data class FoundMiniApp(
     val requestsWriteAccess: Boolean,
     val skipConfirmation: Boolean,
 )
+
+/** What a Mini App asks to do for the user with its bot ([MiniAppRepository.actForUser]). */
+enum class MiniAppUserAction {
+    /**
+     * Whether the bot can already send the user messages (td_api.tl `canBotSendMessages`): a failure where it cannot.
+     */
+    CheckWriteAccess,
+
+    /** Lets the bot send the user messages (`allowBotToSendMessages`). */
+    AllowWriteAccess,
+
+    /** Sends the user's own contact (phone number and name) into the bot's chat, as Telegram's apps do. */
+    SharePhone,
+}
