@@ -78,6 +78,15 @@ interface MessageRepository {
     ): Outcome<Unit>
 
     /**
+     * Loads, ahead of its conversation, the messages chat [chatId] opens at from the chat list: around the first unread
+     * message, else the newest ones, as [loadAround] and [loadNewest] would. What TDLib has on the device is read on
+     * until about a screenful, or until it has no more. It reads history only: it does not open the chat or mark
+     * anything as read. A [loadAround] or [loadNewest] of the same messages meanwhile shares it; cancelling this call
+     * stops it unless such a call waits for it too, and leaves the window as it was.
+     */
+    suspend fun prefetchOpening(chatId: Long): Outcome<Unit>
+
+    /**
      * The message that message [messageId] of chat [chatId] replies to, for its reply quote when the replied message
      * is not in the loaded [history]: from memory when it was fetched before, else from TDLib, which may ask the
      * server. Replied messages of the same chat stay as up to date as the history while the chat is kept in memory.
