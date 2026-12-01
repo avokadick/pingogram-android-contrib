@@ -89,7 +89,7 @@ class WidgetReplyViewModel
 
         val state: StateFlow<WidgetReplyState> =
             combine(chat, myUserId, sending, hiddenChatIds) { chat, me, now, hidden ->
-                if (hidden == null || chatId in hidden) {
+                if (isLocked(hidden)) {
                     WidgetReplyState(chatId)
                 } else {
                     (chat?.toState(me) ?: WidgetReplyState(chatId)).copy(isSending = now.isSending, error = now.error)
@@ -98,8 +98,7 @@ class WidgetReplyViewModel
 
         /** Sends [text] to the chat; nothing for blank text, locked chats, or while a reply is on its way. */
         fun send(text: String) {
-            val hidden = hiddenChatIds.value
-            if (hidden == null || chatId in hidden || text.isBlank() || sending.value.isSending) return
+            if (isLocked(hiddenChatIds.value) || text.isBlank() || sending.value.isSending) return
             sending.value = Sending(isSending = true)
             viewModelScope.launch {
                 when (val outcome = sendText(FormattedText(text.trim(), persistentListOf()))) {
@@ -109,6 +108,8 @@ class WidgetReplyViewModel
                 if (sending.value.isSending) sending.value = Sending()
             }
         }
+
+        private fun isLocked(hidden: Set<Long>?): Boolean = hidden == null || chatId in hidden
 
         private data class Sending(
             val isSending: Boolean = false,
