@@ -198,6 +198,7 @@ class MiniAppViewModelTest {
             val viewModel = started()
 
             viewModel.onEvent(MiniAppScreenEvent.Page(MiniAppEvent.RequestWriteAccess))
+            runCurrent()
 
             assertEquals(MiniAppQuestion.WriteAccess, viewModel.uiState.value.question)
             assertTrue(repository.calls.none { it.startsWith("allowWriteAccess") })

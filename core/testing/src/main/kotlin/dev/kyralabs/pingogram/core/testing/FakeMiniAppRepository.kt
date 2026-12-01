@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.core.testing
 
+import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.FoundMiniApp
 import dev.kyralabs.pingogram.core.domain.model.MainMiniApp
@@ -25,6 +26,9 @@ class FakeMiniAppRepository : MiniAppRepository {
     var sendDataResult: Outcome<Unit> = Outcome.Success(Unit)
     var customResult: Outcome<String> = Outcome.Success("{}")
     var allowResult: Outcome<Unit> = Outcome.Success(Unit)
+
+    /** Whether the bot can already write to the user: not, at first, so the page's request is asked. */
+    var canWriteResult: Outcome<Unit> = Outcome.Failure(DomainError.Unknown(400, "BOT_WRITE_FORBIDDEN"))
 
     /** The custom methods the pages invoked, as (method, parameters). */
     val customRequests = mutableListOf<Pair<String, String>>()
@@ -144,9 +148,12 @@ class FakeMiniAppRepository : MiniAppRepository {
         return addResult
     }
 
-    override suspend fun allowWriteAccess(botUserId: Long): Outcome<Unit> {
-        calls += "allowWriteAccess($botUserId)"
-        return allowResult
+    override suspend fun writeAccess(
+        botUserId: Long,
+        allow: Boolean,
+    ): Outcome<Unit> {
+        calls += if (allow) "allowWriteAccess($botUserId)" else "canWriteToUser($botUserId)"
+        return if (allow) allowResult else canWriteResult
     }
 
     companion object {

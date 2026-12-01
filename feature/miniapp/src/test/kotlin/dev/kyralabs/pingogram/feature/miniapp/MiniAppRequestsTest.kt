@@ -19,8 +19,9 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * A page's data and custom methods (`docs/adr/0044-mini-apps.md` point 6): only a reply keyboard button's Mini App
- * sends data, once, then closes; a custom method is answered with the bot's result or the error; write access waits
- * for the user's answer (Robolectric for `org.json`).
+ * sends data, once, then closes; a custom method is answered with the bot's result or the error; write access is
+ * allowed at once where the bot can already write, and waits for the user's answer otherwise (Robolectric for
+ * `org.json`).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -117,22 +118,53 @@ class MiniAppRequestsTest {
         }
 
     @Test
-    fun `write access is asked once in Pingogram's dialog, and only Allow lets the bot write`() =
+    fun `a bot that can already write to the user is allowed at once, without a dialog`() =
+        runTest {
+            repository.canWriteResult = Outcome.Success(Unit)
+
+            requests(MiniAppSource.Button).handle(MiniAppEvent.RequestWriteAccess)
+            runCurrent()
+
+            assertTrue(questions.isEmpty())
+            assertEquals(listOf("canWriteToUser($BOT)"), repository.calls)
+            assertEquals(listOf(writeAccess(allowed = true)), effects)
+        }
+
+    @Test
+    fun `a bot that cannot write yet is asked about once in Pingogram's dialog, and only Allow lets it`() =
         runTest {
             val requests = requests(MiniAppSource.Button)
 
             requests.handle(MiniAppEvent.RequestWriteAccess)
             requests.handle(MiniAppEvent.RequestWriteAccess)
             runCurrent()
+            requests.handle(MiniAppEvent.RequestWriteAccess)
+            runCurrent()
             assertEquals(listOf<MiniAppQuestion?>(MiniAppQuestion.WriteAccess), questions)
-            assertTrue(repository.calls.isEmpty() && effects.isEmpty())
+            assertEquals(listOf("canWriteToUser($BOT)"), repository.calls)
+            assertTrue(effects.isEmpty())
 
             requests.answer(yes = true)
             runCurrent()
 
             assertEquals(listOf(MiniAppQuestion.WriteAccess, null), questions)
-            assertEquals(listOf("allowWriteAccess($BOT)"), repository.calls)
+            assertEquals(listOf("canWriteToUser($BOT)", "allowWriteAccess($BOT)"), repository.calls)
             assertEquals(listOf(writeAccess(allowed = true)), effects)
+        }
+
+    @Test
+    fun `where the check fails, offline or with an error, the user is asked`() =
+        runTest {
+            for (error in listOf(DomainError.Network, DomainError.Unknown(500, "INTERNAL"))) {
+                repository.canWriteResult = Outcome.Failure(error)
+                questions.clear()
+
+                requests(MiniAppSource.Button).handle(MiniAppEvent.RequestWriteAccess)
+                runCurrent()
+
+                assertEquals(listOf<MiniAppQuestion?>(MiniAppQuestion.WriteAccess), questions)
+            }
+            assertTrue(effects.isEmpty())
         }
 
     @Test
@@ -140,12 +172,13 @@ class MiniAppRequestsTest {
         runTest {
             val requests = requests(MiniAppSource.Button)
             requests.handle(MiniAppEvent.RequestWriteAccess)
+            runCurrent()
 
             requests.answer(yes = false)
             requests.answer(yes = true)
             runCurrent()
 
-            assertTrue(repository.calls.isEmpty())
+            assertEquals(listOf("canWriteToUser($BOT)"), repository.calls)
             assertEquals(listOf(writeAccess(allowed = false)), effects)
         }
 
@@ -155,6 +188,7 @@ class MiniAppRequestsTest {
             repository.allowResult = Outcome.Failure(DomainError.Network)
             val requests = requests(MiniAppSource.Button)
             requests.handle(MiniAppEvent.RequestWriteAccess)
+            runCurrent()
 
             requests.answer(yes = true)
             runCurrent()

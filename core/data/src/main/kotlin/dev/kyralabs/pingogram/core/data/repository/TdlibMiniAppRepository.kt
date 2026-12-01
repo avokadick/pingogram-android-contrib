@@ -134,8 +134,15 @@ class TdlibMiniAppRepository
         ): Outcome<Unit> =
             client.request(TdApi.ToggleBotIsAddedToAttachmentMenu(botUserId, true, allowWriteAccess)).map {}
 
-        override suspend fun allowWriteAccess(botUserId: Long): Outcome<Unit> =
-            client.request(TdApi.AllowBotToSendMessages(botUserId)).map {}
+        override suspend fun writeAccess(
+            botUserId: Long,
+            allow: Boolean,
+        ): Outcome<Unit> =
+            if (allow) {
+                client.request(TdApi.AllowBotToSendMessages(botUserId)).map {}
+            } else {
+                client.request(TdApi.CanBotSendMessages(botUserId)).map {}
+            }
     }
 
 /** The platform name every Mini App sees (`tgWebAppPlatform`). */

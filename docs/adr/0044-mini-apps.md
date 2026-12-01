@@ -137,7 +137,9 @@ Their behavior informs this record; no code is taken from them.
      browser only after the user tapped in the page, `https` and `http` only.
    - **Acting for the user**: the phone number, write access, an inline query switch and a prepared message each wait
      for the user's tap in Pingogram's own dialog or sheet; a page cannot send a message by itself except the
-     keyboard button's one answer, which Telegram shows as a service message.
+     keyboard button's one answer, which Telegram shows as a service message. Write access is the one exception
+     (owner, 2026-12-01): where `canBotSendMessages` says the bot can already message the user, the page hears
+     "allowed" without a dialog, as nothing changes; where the bot cannot, or the check fails, the user is asked.
    - Biometry, device and secure storage, motion sensors, home screen shortcuts, emoji status and sharing to a story
      answer unsupported until each gets its own decision.
 7. **Accounts and storage**: one WebView profile per account (`WebViewFeature.MULTI_PROFILE`), so accounts never share

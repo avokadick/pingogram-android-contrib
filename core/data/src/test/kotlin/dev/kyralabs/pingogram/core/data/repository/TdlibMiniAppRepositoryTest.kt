@@ -117,8 +117,19 @@ class TdlibMiniAppRepositoryTest {
         runTest {
             client.on(TdApi.AllowBotToSendMessages::class, TdResult.Success(TdApi.Ok()))
 
-            assertEquals(Outcome.Success(Unit), repository().allowWriteAccess(BOT))
+            assertEquals(Outcome.Success(Unit), repository().writeAccess(BOT, allow = true))
             assertEquals(BOT, client.sentOf<TdApi.AllowBotToSendMessages>().single().botUserId)
+        }
+
+    @Test
+    fun `whether the bot can already write to the user is TDLib's answer, an error where it cannot`() =
+        runTest {
+            client.on(TdApi.CanBotSendMessages::class, TdResult.Success(TdApi.Ok()))
+            assertEquals(Outcome.Success(Unit), repository().writeAccess(BOT, allow = false))
+
+            client.on(TdApi.CanBotSendMessages::class, TdResult.Failure(TdError(400, "BOT_WRITE_FORBIDDEN")))
+            assertInstanceOf(Outcome.Failure::class.java, repository().writeAccess(BOT, allow = false))
+            assertEquals(BOT, client.sentOf<TdApi.CanBotSendMessages>().first().botUserId)
         }
 
     @Test

@@ -18,9 +18,10 @@ import kotlinx.coroutines.launch
  *   snackbar, the Mini App staying open.
  * - **Custom methods** (`web_app_invoke_custom_method`): the bot's own calls to its backend through Telegram
  *   (`sendWebAppCustomRequest`), answered with the backend's result or the error.
- * - **Write access** (`web_app_request_write_access`): always asked in Pingogram's own dialog ([onQuestion]), and only
- *   "Allow" lets the bot send the user messages (`allowBotToSendMessages`); "Cancel" changes nothing. While one
- *   question is open, the page's further ones are dropped.
+ * - **Write access** (`web_app_request_write_access`): where the bot can already send the user messages
+ *   (`canBotSendMessages`), the page hears "allowed" at once. Otherwise, or where that check failed, the user is asked
+ *   in Pingogram's own dialog ([onQuestion]), and only "Allow" lets the bot write (`allowBotToSendMessages`); "Cancel"
+ *   changes nothing. While one is checked or asked, the page's further requests are dropped.
  */
 internal class MiniAppRequests(
     private val route: MiniAppRoute,
@@ -36,6 +37,9 @@ internal class MiniAppRequests(
     /** What the user is being asked; null when nothing. */
     private var question: MiniAppQuestion? = null
 
+    /** Whether the bot's write access is being checked, before the user may be asked. */
+    private var checkingWriteAccess = false
+
     /** Handles [event] where it is one of these requests; false for any other. */
     fun handle(event: MiniAppEvent): Boolean =
         when (event) {
@@ -50,7 +54,7 @@ internal class MiniAppRequests(
             }
 
             MiniAppEvent.RequestWriteAccess -> {
-                ask(MiniAppQuestion.WriteAccess)
+                checkWriteAccess()
                 true
             }
 
@@ -92,13 +96,27 @@ internal class MiniAppRequests(
         onQuestion(asked)
     }
 
+    private fun checkWriteAccess() {
+        if (question != null || checkingWriteAccess) return
+        checkingWriteAccess = true
+        scope.launch {
+            val can = repository.writeAccess(route.botUserId, allow = false)
+            checkingWriteAccess = false
+            if (can is Outcome.Success) {
+                onEffect(MiniAppEffect.Answer(RequestAnswers.writeAccessRequested(allowed = true)))
+            } else {
+                ask(MiniAppQuestion.WriteAccess)
+            }
+        }
+    }
+
     private fun allowWriteAccess(yes: Boolean) {
         if (!yes) {
             onEffect(MiniAppEffect.Answer(RequestAnswers.writeAccessRequested(allowed = false)))
             return
         }
         scope.launch {
-            val allowed = repository.allowWriteAccess(route.botUserId)
+            val allowed = repository.writeAccess(route.botUserId, allow = true)
             if (allowed is Outcome.Failure) onEffect(MiniAppEffect.Failed(allowed.error))
             onEffect(MiniAppEffect.Answer(RequestAnswers.writeAccessRequested(allowed is Outcome.Success)))
         }
