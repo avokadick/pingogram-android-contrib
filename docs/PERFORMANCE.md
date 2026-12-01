@@ -295,7 +295,11 @@ from the first measurement on the owner's phone (`dumpsys meminfo` with one, two
 - The media viewer's first and last frames (`docs/audit/performance-review-2026-11.md`, M2): the video player is built
   off the main thread and freed a second after the viewer closes, its bottom bar (caption, toolbar and tooltips)
   composes once the opening transform settled, and the overlay's entry is destroyed (its view models cleared) a frame
-  after its content left the composition. `MediaViewerTransitionTest` checks the bottom bar's timing.
+  after its content left the composition. `MediaViewerTransitionTest` checks the bottom bar's timing. The player's
+  surface (a `TextureView`) and the pages beside the shown one (`beyondViewportPageCount = 1`) also wait for the
+  transform to settle, the thumbnail covering the video meanwhile; only the shown page shares its bounds with its
+  bubble, and the pager takes the pages' state without the toolbar's actions (`docs/audit/smoothness-audit-2026-12.md`,
+  F8, F10, F11; `ViewerEnterTest`).
 - No blur effects on media: a placeholder's minithumbnail is blurred once on its 40 px bitmap and drawn scaled up
   (`core:ui`'s `BlurredMinithumbnail`), and is not drawn under an image that has faded in. A `Modifier.blur` there
   re-rendered a layer the size of the media in every frame, under every media bubble while scrolling and on both sides

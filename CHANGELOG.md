@@ -47,6 +47,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 
 ### Changed
 - A photo you saw in the chat opens sharp from the start, without turning blurry while it grows into the viewer.
+- Videos open more smoothly, and the photo or video beside the one you opened is ready when you swipe to it.
 - Empty screens, errors, the Welcome screen and the sign-in steps show illustrations, animated briefly when they
   appear. The store reviewers' demo now opens by pressing and holding that picture on the Welcome screen. Muted
   words, Cleanup suggestions, Proxy, Backup & restore, Passcode lock, Two-step verification and Devices open with a

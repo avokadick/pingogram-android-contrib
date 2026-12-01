@@ -96,7 +96,8 @@ private fun KeyEvent.zoomKey(): ZoomKey? {
 }
 
 /**
- * The pages' keys and wheel for [content], which take the focus as the pages show, so that the keys work at once: Left
+ * The pages' keys and wheel for the [current] item, playing as [playback] says, which take the focus as the pages
+ * show, so that the keys work at once: Left
  * and Right turn to the page on that side (mirrored in right-to-left layouts, as the pager is) on the pager's own
  * animation, and Space plays or pauses the video shown ([MediaViewerEvent.PlayPause]). The wheel with Ctrl zooms the
  * photo shown around the pointer ([zoom], [wheelZoom]). Elsewhere (the toolbar's buttons) the arrows keep moving the
@@ -105,15 +106,15 @@ private fun KeyEvent.zoomKey(): ZoomKey? {
 @Composable
 internal fun Modifier.pagesKeys(
     pagerState: PagerState,
-    content: MediaViewerUiState.Content,
+    current: MediaItem,
+    playback: VideoPlayback?,
     zoom: ZoomState,
     onEvent: (MediaViewerEvent) -> Unit,
 ): Modifier {
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val current = content.current
-    val canPlay = current.media is ViewerMedia.Clip && content.playback?.messageId == current.messageId
+    val canPlay = current.media is ViewerMedia.Clip && playback?.messageId == current.messageId
     val currentCanPlay by rememberUpdatedState(canPlay)
     val currentOnEvent by rememberUpdatedState(onEvent)
     // The arrows turn the page as a swipe settles: on the default spatial spring.

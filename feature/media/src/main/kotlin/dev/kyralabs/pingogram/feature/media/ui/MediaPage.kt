@@ -85,7 +85,8 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * - **Container transform**: the fitted media shares its bounds with the bubble of the same message in the
  *   conversation ([sharedMediaViewerBounds]), growing out of it as the viewer opens and shrinking back into it as it
  *   closes, from exactly the corners the media shows in its bubble to square ones and back. Not while zoomed in: the
- *   zoomed photo fades out with the screen instead. The layers crop to the moving bounds, so a photo cropped in its
+ *   zoomed photo fades out with the screen instead; nor without [sharesBounds], as for the pages beside the shown
+ *   one. The layers crop to the moving bounds, so a photo cropped in its
  *   bubble uncrops as it grows.
  *
  * With [onDragOut], a long press then a move drags the item's file into another app ([detectDragOutAfterLongPress]),
@@ -107,6 +108,7 @@ internal fun MediaPage(
     videoSurface: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
     zoom: ZoomState? = null,
+    sharesBounds: Boolean = true,
     onSideTap: ((end: Boolean) -> Unit)? = null,
     onHold: ((held: Boolean) -> Unit)? = null,
     onCancelStream: (() -> Unit)? = null,
@@ -130,7 +132,7 @@ internal fun MediaPage(
             Modifier
                 .align(Alignment.Center)
                 .size(fittedDp)
-                .sharedMediaViewerBounds(item.messageId, enabled = !zoomed)
+                .sharedMediaViewerBounds(item.messageId, enabled = sharesBounds && !zoomed)
                 .zoomedBy(zoomState),
         ) {
             MediaLayers(item, files, playback, videoSurface)

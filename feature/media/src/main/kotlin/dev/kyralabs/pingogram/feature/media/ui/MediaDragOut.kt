@@ -50,16 +50,18 @@ internal class MediaDragOut(
 
 /**
  * What a long press then a move does on [item]'s page: drag its file out, for the shown item only, where Telegram lets
- * it leave the chat ([MediaActions.canSave]); its file is read when a drag starts. Null for the other pages.
+ * it leave the chat ([canSave], [MediaActions.canSave], read for the shown item only); its file is read from [files]
+ * when a drag starts. Null for the other pages.
  */
 internal fun MediaDragOut?.forPage(
-    content: MediaViewerUiState.Content,
+    files: Map<Int, FileState>,
     item: MediaItem,
     isShown: Boolean,
+    canSave: () -> Boolean,
 ): (() -> Boolean)? =
     this
-        ?.takeIf { isShown && content.actions.canSave && !item.isHidden }
-        ?.let { out -> { out.start(item.media, content.files) } }
+        ?.takeIf { isShown && !item.isHidden && canSave() }
+        ?.let { out -> { out.start(item.media, files) } }
 
 /** The viewer's [MediaDragOut]: the drag from the screen's view, its shadow in the theme's style. */
 @Composable
