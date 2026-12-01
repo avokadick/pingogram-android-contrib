@@ -25,11 +25,13 @@ import dev.kyralabs.pingogram.core.domain.repository.BlockListRepository
 import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.IdVisibilityRepository
 import dev.kyralabs.pingogram.core.domain.repository.MessageActionRepository
+import dev.kyralabs.pingogram.core.domain.repository.MiniAppSettingsRepository
 import dev.kyralabs.pingogram.core.domain.repository.SearchRepository
 import dev.kyralabs.pingogram.core.domain.repository.SecretChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.SharedMediaRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserProfileRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.navigation.ProfileRoute
 import dev.kyralabs.pingogram.core.ui.text.MentionTarget
 import dev.kyralabs.pingogram.core.ui.text.UiText
@@ -117,6 +119,7 @@ class ProfileViewModel internal constructor(
     sharedMediaRepository: SharedMediaRepository,
     private val searchRepository: SearchRepository,
     private val idVisibility: IdVisibilityRepository,
+    private val miniAppSettings: MiniAppSettingsRepository,
     private val clock: WallClock,
     private val timePatterns: TimePatterns,
     dispatcher: CoroutineDispatcher,
@@ -134,6 +137,7 @@ class ProfileViewModel internal constructor(
         sharedMediaRepository: SharedMediaRepository,
         searchRepository: SearchRepository,
         idVisibility: IdVisibilityRepository,
+        miniAppSettings: MiniAppSettingsRepository,
         clock: WallClock,
         timePatterns: TimePatterns,
         @Dispatcher(Default) dispatcher: CoroutineDispatcher,
@@ -149,6 +153,7 @@ class ProfileViewModel internal constructor(
         sharedMediaRepository,
         searchRepository,
         idVisibility,
+        miniAppSettings,
         clock,
         timePatterns,
         dispatcher,
@@ -257,6 +262,7 @@ class ProfileViewModel internal constructor(
         when (event) {
             ProfileEvent.Retry -> attempts.update { it + 1 }
             ProfileEvent.SendMessage -> openChat()
+            ProfileEvent.OpenMiniApp -> openMiniApp()
             ProfileEvent.StartSecretChat -> showDialog(ProfileDialog.SecretChat)
             ProfileEvent.ConfirmSecretChat -> startSecretChat()
             ProfileEvent.ToggleMute -> toggleMute()
@@ -408,6 +414,28 @@ class ProfileViewModel internal constructor(
                     photos.update { it.copy(isLoading = false, failed = true) }
                 }
             }
+        }
+    }
+
+    /**
+     * "Open app" (`docs/adr/0044-mini-apps.md`): the bot's main Mini App in its private chat, only while Settings'
+     * "Mini Apps" is on; a bot restricted for the user shows Telegram's reason, and TDLib is not asked for the Mini
+     * App. Where the bot cannot be read (no network), its error shows and nothing opens.
+     */
+    private fun openMiniApp() {
+        val name = (uiState.value as? ProfileUiState.Content)?.actions?.miniAppBotName ?: return
+        viewModelScope.launch {
+            val route = MiniAppRoute(userId, chatId.value ?: 0, MiniAppRoute.SOURCE_MAIN, botName = name)
+            val bot = userRepository.getUser(userId)
+            val restriction = (bot as? Outcome.Success)?.value?.restrictionReason.orEmpty()
+            effectChannel.send(
+                when {
+                    !miniAppSettings.enabled.first() -> ProfileEffect.MiniAppsOff
+                    bot is Outcome.Failure -> ProfileEffect.ShowError(bot.error)
+                    restriction.isNotEmpty() -> ProfileEffect.MiniAppRestricted(restriction)
+                    else -> ProfileEffect.OpenMiniApp(route)
+                },
+            )
         }
     }
 
@@ -640,8 +668,16 @@ class ProfileViewModel internal constructor(
             shareUsername = botLinkOf(user),
             isBot = user.type == UserType.Bot,
             blockName = user.firstName.ifBlank { user.lastName }.trim(),
+            miniAppBotName = miniAppBotNameOf(user),
         )
     }
+
+    /** A bot's name where it has a main Mini App, for its "Open app" pill; null for everyone else. */
+    private fun miniAppBotNameOf(user: User): String? =
+        listOf(user.firstName, user.lastName)
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
+            .takeIf { user.type == UserType.Bot && user.hasMainMiniApp && !user.isDeleted }
 
     /** Whether the private chat is muted; null where it cannot be changed: Saved Messages, a deleted account's chat. */
     private fun Sources.mutedOf(user: User): Boolean? = chat?.isMuted?.takeIf { user.id != myUserId && !user.isDeleted }

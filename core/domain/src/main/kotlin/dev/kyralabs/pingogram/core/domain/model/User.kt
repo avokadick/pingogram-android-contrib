@@ -52,6 +52,8 @@ data class User(
      * (td_api.tl `user.restriction_info.restriction_reason`); empty where it is not.
      */
     val restrictionReason: String = "",
+    /** A bot with a main Mini App, which its profile's "Open app" opens (td_api.tl `userTypeBot.has_main_web_app`). */
+    val hasMainMiniApp: Boolean = false,
 ) {
     override fun toString() = "User(id=$id, type=$type, status=$status, …)"
 }

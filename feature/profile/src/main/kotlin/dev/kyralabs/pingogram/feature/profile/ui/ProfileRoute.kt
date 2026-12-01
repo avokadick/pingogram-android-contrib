@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.sticker.LocalCustomEmoji
 import dev.kyralabs.pingogram.core.ui.sticker.rememberCustomEmojiRenderer
 import dev.kyralabs.pingogram.core.ui.text.bidiIsolated
@@ -42,7 +43,8 @@ import kotlinx.coroutines.launch
  * messages in the chat at their message through [onOpenMessage], and its links in the browser. The app navigates with
  * these, as features do not know each other. [onEditContact], where given, opens the contact editor for the user;
  * [onExportChat], where given, the export page of the private chat (`docs/adr/0021-chat-export.md`); [onChatWallpaper],
- * where given, the private chat's own wallpaper page (owner decision 2026-11-20).
+ * where given, the private chat's own wallpaper page (owner decision 2026-11-20); [onOpenMiniApp], where given, a bot's
+ * Mini App screen ("Open app"), which says Pingogram can't open it without.
  * Errors and what was done are snackbars; copied text goes to the clipboard (with a snackbar before Android 13, which
  * confirms copies itself), a phone number to the dialer (`ACTION_DIAL`, no permission), a username's link to the
  * system's share sheet. The dialogs, the note dialog and the report sheet show over the screen while the view model has
@@ -63,6 +65,7 @@ internal fun ProfileRoute(
     stories: ProfileStoriesSlot? = null,
     profileMusic: ProfileMusicSlot? = null,
     onChatDeleted: (() -> Unit)? = null,
+    onOpenMiniApp: ((MiniAppRoute) -> Unit)? = null,
     viewModel: ProfileViewModel = hiltViewModel(),
     notesViewModel: ChatNoteViewModel = hiltViewModel(),
 ) {
@@ -91,6 +94,7 @@ internal fun ProfileRoute(
         onOpenChat = onOpenChat,
         onOpenProfile = onOpenProfile,
         onChatDeleted = onChatDeleted ?: onBack ?: {},
+        onOpenMiniApp = onOpenMiniApp,
     )
     val userId = (state as? ProfileUiState.Content)?.header?.userId
     val exportChatId = (state as? ProfileUiState.Content)?.actions?.exportChatId
@@ -135,6 +139,7 @@ internal fun ProfileEffects(
     onOpenChat: (chatId: Long) -> Unit,
     onOpenProfile: (userId: Long) -> Unit,
     onChatDeleted: () -> Unit = {},
+    onOpenMiniApp: ((MiniAppRoute) -> Unit)? = null,
     copyText: Context.(text: String) -> Unit = Context::copyPlainText,
     dial: Context.(phoneNumber: String) -> Boolean = Context::dial,
     share: Context.(text: String) -> Unit = Context::shareText,
@@ -145,6 +150,7 @@ internal fun ProfileEffects(
     val currentOnOpenChat by rememberUpdatedState(onOpenChat)
     val currentOnOpenProfile by rememberUpdatedState(onOpenProfile)
     val currentOnChatDeleted by rememberUpdatedState(onChatDeleted)
+    val currentOnOpenMiniApp by rememberUpdatedState(onOpenMiniApp)
     LaunchedEffect(effects) {
         var snackbar: Job? = null
         effects.collect { effect ->
@@ -162,6 +168,10 @@ internal fun ProfileEffects(
 
                     is ProfileEffect.ShowError -> {
                         errorMessage(resources, effect.error, showDetails)
+                    }
+
+                    is ProfileEffect.OpenMiniApp, ProfileEffect.MiniAppsOff, is ProfileEffect.MiniAppRestricted -> {
+                        resources.miniApp(effect, currentOnOpenMiniApp)
                     }
 
                     is ProfileEffect.CopyText -> {
@@ -222,6 +232,30 @@ private fun Resources.notice(effect: ProfileEffect): String =
 
         else -> {
             ""
+        }
+    }
+
+/**
+ * A Mini App's effect: its screen opens through [open], with nothing to say; or a snackbar's text: Telegram's reason
+ * for a restricted bot, or that Pingogram can't open Mini Apps while they are off or where the app has no Mini App
+ * screen to open (a preview).
+ */
+private fun Resources.miniApp(
+    effect: ProfileEffect,
+    open: ((MiniAppRoute) -> Unit)?,
+): String =
+    when {
+        effect is ProfileEffect.MiniAppRestricted -> {
+            effect.reason
+        }
+
+        effect is ProfileEffect.OpenMiniApp && open != null -> {
+            open(effect.route)
+            ""
+        }
+
+        else -> {
+            getString(R.string.profile_mini_apps_off)
         }
     }
 
