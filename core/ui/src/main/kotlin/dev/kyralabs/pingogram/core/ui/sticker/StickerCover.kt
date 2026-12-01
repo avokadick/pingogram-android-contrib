@@ -20,7 +20,6 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import dev.kyralabs.pingogram.core.domain.model.Sticker
-import dev.kyralabs.pingogram.core.domain.model.StickerFormat
 import dev.kyralabs.pingogram.core.ui.image.TdlibFileImage
 
 /**
@@ -39,7 +38,7 @@ fun StickerCover(
     animate: Boolean = false,
 ) {
     val picture = sticker?.stillPicture()
-    val animated = LocalAnimatedStickers.current?.takeIf { animate && sticker?.format == StickerFormat.Tgs }
+    val animated = LocalAnimatedStickers.current?.takeIf { animate && sticker?.format?.isAnimated == true }
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         when {
             sticker == null -> {

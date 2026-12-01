@@ -85,7 +85,6 @@ import dev.kyralabs.pingogram.feature.chat.ui.keyword.ConversationCards
 import dev.kyralabs.pingogram.feature.chat.ui.muted.MutedMessageRow
 import dev.kyralabs.pingogram.feature.chat.ui.panel.EmojiPanelEvent
 import dev.kyralabs.pingogram.feature.chat.ui.panel.EmojiPanelUiState
-import dev.kyralabs.pingogram.feature.chat.ui.pinned.PinnedBarSlot
 import dev.kyralabs.pingogram.feature.chat.ui.preview.ChatPreviewStates
 import dev.kyralabs.pingogram.feature.chat.ui.saved.ConversationTabsSlot
 import dev.kyralabs.pingogram.feature.chat.ui.saved.LocalConversationTabs
@@ -364,7 +363,6 @@ private fun ChatScaffold(
                     ConversationCards(contentPadding)
                     // The chat's voice chat, joined on feature:calls' screen (ADR 0023).
                     state.header?.let { VoiceChatBarSlot(it.chatId, contentPadding) }
-                    PinnedBarSlot(state.pinnedBar, onEvent, contentPadding)
                     TranslateBarSlot(state.translateBar, onEvent, contentPadding)
                     ScheduledBarSlot(state.scheduledBar, onOpenScheduledMessages, contentPadding)
                     WelcomePackSlot(welcome, onWelcomeEvent, contentPadding)
@@ -520,7 +518,10 @@ internal fun BoxScope.ChatBody(
             FloatingDatePill(
                 items = content.items,
                 listState = listState,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = MaterialTheme.spacing.small),
+                modifier =
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = contentPadding.calculateTopPadding() + MaterialTheme.spacing.small),
             )
         }
     }

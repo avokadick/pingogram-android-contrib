@@ -67,7 +67,7 @@ class CustomEmojiRenderer(
     ): ImageBitmap? {
         val sticker = emoji.sticker
         val stickers = stickers
-        if (sticker.format == StickerFormat.Tgs && stickers != null) {
+        if (sticker.format.isAnimated && stickers != null) {
             stickers.cachedFirstFrame(sticker.file.id, sizePx, sizePx)?.let { return it.asImageBitmap() }
         }
         return sticker.stillPicture()?.let { loadedStills[StillKey(it, sizePx)] }
@@ -75,7 +75,7 @@ class CustomEmojiRenderer(
 
     /** Whether [emoji] may play: an animated one, with animations on; it needs its player even with a cached frame. */
     internal fun mayPlay(emoji: CustomEmoji): Boolean =
-        emoji.sticker.format == StickerFormat.Tgs && stickers?.animate == true && ValueAnimator.areAnimatorsEnabled()
+        emoji.sticker.format.isAnimated && stickers?.animate == true && ValueAnimator.areAnimatorsEnabled()
 
     /** The still picture of TDLib file [fileId] at [sizePx], kept in [loadedStills]. */
     internal suspend fun still(
@@ -166,7 +166,7 @@ internal suspend fun CustomEmojiRenderer.play(
 ) {
     val sticker = emoji.sticker
     val stickers = stickers
-    if (sticker.format == StickerFormat.Tgs && stickers != null) {
+    if (sticker.format.isAnimated && stickers != null) {
         val animation = stickers.animation(sticker.file.id)
         if (animation != null) {
             show(stickers.firstFrame(sticker.file.id, animation, sizePx, sizePx).asImageBitmap())

@@ -9,7 +9,9 @@ import dev.kyralabs.pingogram.core.data.di.Accounts
 import dev.kyralabs.pingogram.core.domain.repository.PowerSavingPolicy
 import dev.kyralabs.pingogram.core.domain.repository.StickerSettingsRepository
 import dev.kyralabs.pingogram.core.ui.sticker.AnimatedStickers
+import dev.kyralabs.pingogram.core.ui.sticker.CompositeStickerDecoder
 import dev.kyralabs.pingogram.core.ui.sticker.LottieStickerDecoder
+import dev.kyralabs.pingogram.core.ui.sticker.WebmStickerDecoder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
@@ -36,7 +38,7 @@ object AnimatedStickersModule {
     ): AnimatedStickers =
         AnimatedStickers(
             files = ActiveFileRepository(accounts),
-            decoder = LottieStickerDecoder(),
+            decoder = CompositeStickerDecoder(WebmStickerDecoder(), LottieStickerDecoder()),
             still =
                 powerSaving.inEffect
                     .map { it.stillStickers }

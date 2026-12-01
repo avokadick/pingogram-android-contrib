@@ -29,6 +29,7 @@ import dev.kyralabs.pingogram.core.domain.model.StickerFormat
 import dev.kyralabs.pingogram.core.ui.sticker.AnimatedSticker
 import dev.kyralabs.pingogram.core.ui.sticker.AnimatedStickers
 import dev.kyralabs.pingogram.core.ui.sticker.LocalAnimatedStickers
+import dev.kyralabs.pingogram.core.ui.sticker.isAnimated
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
@@ -126,7 +127,7 @@ internal fun StickerImage(
                     ?.id
             }
         }
-    val animated = LocalAnimatedStickers.current?.takeIf { animate && sticker.format == StickerFormat.Tgs }
+    val animated = LocalAnimatedStickers.current?.takeIf { animate && sticker.format.isAnimated }
     // 1 once the animation shows its first frame; read in the draw phase.
     val animationShown = remember(sticker.file.id) { mutableFloatStateOf(0f) }
     val hiddenByAnimation = Modifier.graphicsLayer { alpha = 1f - animationShown.floatValue }

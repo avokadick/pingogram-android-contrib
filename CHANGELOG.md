@@ -82,6 +82,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- Animated WebM video stickers and custom emoji now play with transparency in chats, the sticker panel, and emoji packs.
+- Pinned messages now float over the conversation so messages scroll cleanly underneath their rounded pill.
 - Round video messages now show the playing video and its playback controls in the conversation.
 - Custom emoji packs in the emoji panel now load their emojis as soon as the pack appears, without needing to tap
   each one first.

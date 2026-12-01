@@ -113,7 +113,12 @@ class AnimatedStickers(
         firstFrames[key]?.let { return it }
         val bitmap =
             withContext(renderDispatcher) {
-                createBitmap(width, height).also { animation.newRenderer().render(0, it) }
+                val renderer = animation.newRenderer()
+                try {
+                    createBitmap(width, height).also { renderer.render(0, it) }
+                } finally {
+                    renderer.close()
+                }
             }
         firstFrames.put(key, bitmap)
         return bitmap

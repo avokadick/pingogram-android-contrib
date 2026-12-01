@@ -1,6 +1,7 @@
 package dev.kyralabs.pingogram.core.ui.sticker
 
 import android.graphics.Bitmap
+import dev.kyralabs.pingogram.core.domain.model.StickerFormat
 import java.io.File
 
 // The seam between Pingogram and the library that draws animated stickers (docs/ARCHITECTURE.md, Files and media;
@@ -41,4 +42,18 @@ fun interface StickerFrameRenderer {
         frame: Int,
         bitmap: Bitmap,
     ): Boolean
+
+    /** Releases any native/codec resources held by this renderer. Called on the render thread when playback stops. */
+    fun close() {}
+}
+
+/** Whether [StickerFormat] is an animated sticker format supported by [AnimatedStickers]. */
+val StickerFormat.isAnimated: Boolean
+    get() = this == StickerFormat.Tgs || this == StickerFormat.Webm
+
+/** Tries each [decoders] in order until one recognizes and decodes the file. */
+class CompositeStickerDecoder(
+    private vararg val decoders: StickerAnimationDecoder,
+) : StickerAnimationDecoder {
+    override fun decode(file: File): StickerAnimation? = decoders.firstNotNullOfOrNull { it.decode(file) }
 }

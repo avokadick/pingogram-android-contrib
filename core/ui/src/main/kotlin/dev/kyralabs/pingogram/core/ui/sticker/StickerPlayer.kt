@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.WindowInfo
 import androidx.core.graphics.createBitmap
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -36,7 +37,7 @@ internal class StickerPlayer(
     private val draws: StateFlow<Long>,
     private val show: (ImageBitmap) -> Unit,
 ) {
-    private val renderer by lazy { animation.newRenderer() }
+    private var activeRenderer: StickerFrameRenderer? = null
     private val step = ceil(animation.frameRate / AnimatedStickers.MAX_FRAMES_PER_SECOND).toInt().coerceAtLeast(1)
     private val buffers = arrayOfNulls<Bitmap>(2)
     private val images = arrayOfNulls<ImageBitmap>(2)
@@ -67,6 +68,7 @@ internal class StickerPlayer(
                 playWhile { windowInfo.isWindowFocused && !stickers.still.value && (stickers.loop.value || !played) }
             } finally {
                 stickers.slots.release()
+                closeRenderer()
             }
             // Trying again would fail again, every frame.
             if (failed) awaitCancellation()
@@ -85,10 +87,21 @@ internal class StickerPlayer(
         val index = next
         withContext(stickers.renderDispatcher) {
             val bitmap = buffers[index] ?: createBitmap(width, height).also { buffers[index] = it }
-            renderer.render(frame, bitmap)
+            val temp = animation.newRenderer()
+            try {
+                temp.render(frame, bitmap)
+            } finally {
+                temp.close()
+            }
         }
         show(images[index] ?: checkNotNull(buffers[index]).asImageBitmap().also { images[index] = it })
         next = 1 - index
+    }
+
+    private suspend fun closeRenderer() {
+        val current = activeRenderer ?: return
+        activeRenderer = null
+        withContext(NonCancellable + stickers.renderDispatcher) { current.close() }
     }
 
     /** Returns once power saving lets it play, the window has the focus and the frames were drawn after asking. */
@@ -132,6 +145,7 @@ internal class StickerPlayer(
             val rendered =
                 withContext(stickers.renderDispatcher) {
                     val bitmap = buffers[index] ?: createBitmap(width, height).also { buffers[index] = it }
+                    val renderer = activeRenderer ?: animation.newRenderer().also { activeRenderer = it }
                     renderer.render(frame, bitmap)
                 }
             if (!rendered) {
