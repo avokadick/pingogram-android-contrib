@@ -54,11 +54,13 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
 /**
  * The profile's actions as pills under the header (`docs/DESIGN_SYSTEM.md` §6 "Profile actions"; owner decision
  * 2026-11-15, board 24): "Message" (Saved Messages on one's own profile) as a filled `Button`, the primary action, then
- * the mute toggle and "Call" (where the user can be called, through [LocalCallStarter]; a menu of a voice and a video
- * call where the user can get a video call, [CallButtonMenu]) as `FilledTonalButton`s, each its icon over its label,
- * sharing the row's width, all with `ButtonDefaults.shapes()`' press morph. "Secret chat" is in the top bar's ⋮ menu.
- * The mute toggle gives a `ToggleOn` or `ToggleOff` haptic. Pills that do not apply are left out; a deleted account's
- * one pill is "Delete chat", which asks first.
+ * "Open app" for a bot with a main Mini App ([ProfileActions.miniAppBotName], "Open app, Pizza Bot" for screen readers;
+ * owner decision 2026-12-01), the mute toggle and "Call" (where the user can be called, through [LocalCallStarter]; a
+ * menu of a voice and a video call where the user can get a video call, [CallButtonMenu]) as `FilledTonalButton`s,
+ * each its icon over its label, sharing the row's width or stacked ([ActionPillRow]), all with
+ * `ButtonDefaults.shapes()`' press morph. "Secret chat" is in the top bar's ⋮ menu. The mute toggle gives a `ToggleOn`
+ * or `ToggleOff` haptic. Pills that do not apply are left out; a deleted account's one pill is "Delete chat", which
+ * asks first.
  */
 @Composable
 internal fun ProfileActionsRow(
@@ -83,9 +85,9 @@ internal fun ProfileActionsRow(
                     ),
                 onClick = { onEvent(ProfileEvent.SendMessage) },
                 primary = true,
-                modifier = Modifier.weight(1f),
             )
         }
+        OpenAppPill(actions.miniAppBotName, onEvent)
         if (isMuted != null) {
             ActionPill(
                 icon = if (isMuted) UiR.drawable.ic_notifications else UiR.drawable.ic_notifications_off,
@@ -96,13 +98,12 @@ internal fun ProfileActionsRow(
                     )
                     onEvent(ProfileEvent.ToggleMute)
                 },
-                modifier = Modifier.weight(1f),
             )
         }
         DeleteOrSharePill(actions, onEvent)
         if (calls != null && callUserId != null) {
             // A voice call at once, or the voice and video menu where the user can get a video call.
-            CallButtonMenu(userId = callUserId, calls = calls, modifier = Modifier.weight(1f)) { onClick, menu ->
+            CallButtonMenu(userId = callUserId, calls = calls) { onClick, menu ->
                 ActionPill(
                     icon = UiR.drawable.ic_call_filled,
                     label = stringResource(R.string.profile_action_call),

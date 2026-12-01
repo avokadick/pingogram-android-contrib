@@ -18,6 +18,9 @@ import org.robolectric.Shadows.shadowOf
 /** A compact phone in portrait (`docs/TESTING.md`). */
 const val COMPACT = "w411dp-h891dp-xxhdpi"
 
+/** A narrow phone (360 dp), where the profile's action pills have the least room. */
+const val NARROW = "w360dp-h800dp-xxhdpi"
+
 /** A medium window (600–839 dp), e.g. a small tablet or a foldable in portrait, with one pane and the rail. */
 const val MEDIUM = "w700dp-h891dp-xxhdpi"
 
