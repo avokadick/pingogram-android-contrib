@@ -19,6 +19,8 @@ class UnifiedPushWake internal constructor(
     private val push: (slot: Int) -> PushRepository?,
     private val continueLater: (slot: Int) -> Unit,
     private val notice: (slot: Int) -> Unit,
+    /** Whether a push is the test push the user is waiting for ([UnifiedPushTest.recognize]), which wakes nothing. */
+    private val isTest: (UnifiedPushEvent.Push) -> Boolean = { false },
 ) {
     @Inject
     internal constructor(
@@ -26,17 +28,20 @@ class UnifiedPushWake internal constructor(
         graphs: AccountGraphs,
         work: UnifiedPushWakeWork,
         notice: UnifiedPushNotice,
+        test: UnifiedPushTest,
     ) : this(
         broadcast = controller::onBroadcast,
         push = { slot -> graphs.repositories(slot)?.pushRepository() },
         continueLater = work::enqueue,
         notice = notice::lost,
+        isTest = test::recognize,
     )
 
     /** Handles a distributor's broadcast; returns once the account caught up, or its catching up was handed on. */
     suspend fun handle(intent: Intent) {
         when (val event = broadcast(intent)) {
             is UnifiedPushEvent.Push -> {
+                if (isTest(event)) return
                 val account = push(event.slot) ?: return
                 if (!account.catchUp(RECEIVER_TIME)) continueLater(event.slot)
             }
