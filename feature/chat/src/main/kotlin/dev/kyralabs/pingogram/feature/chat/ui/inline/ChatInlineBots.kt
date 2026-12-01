@@ -320,9 +320,8 @@ internal class ChatInlineBots(
             }
 
             is InlineResultsButtonType.WebApp -> {
-                scope.launch {
-                    onEffect(miniApps.open(bot.userId, MiniAppRoute.SOURCE_KEYBOARD, type.url, button.text))
-                }
+                // No button text: only a reply keyboard button's Mini App sends data back (sendWebAppData).
+                scope.launch { onEffect(miniApps.open(bot.userId, MiniAppRoute.SOURCE_KEYBOARD, type.url)) }
             }
         }
     }

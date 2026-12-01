@@ -498,7 +498,7 @@ class ChatInlineBotsTest : ChatViewModelHarness() {
                     send(viewModel, InlineBotEvent.OpenButton)
                     val opened = (awaitItem() as ChatEffect.OpenMiniApp).route
                     assertEquals(
-                        listOf(GIF_BOT, MiniAppRoute.SOURCE_KEYBOARD, "https://app.example", "Open"),
+                        listOf(GIF_BOT, MiniAppRoute.SOURCE_KEYBOARD, "https://app.example", ""),
                         listOf(opened.botUserId, opened.source, opened.url, opened.buttonText),
                     )
                 }

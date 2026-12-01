@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.miniapp
 
+import android.content.res.Resources
 import android.os.SystemClock
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
@@ -23,11 +24,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.LinkTarget
+import dev.kyralabs.pingogram.core.ui.text.errorMessage
+import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageAnswers
 import dev.kyralabs.pingogram.feature.miniapp.bridge.Requested
 import dev.kyralabs.pingogram.feature.miniapp.web.MiniAppBridge
@@ -88,7 +92,7 @@ internal fun MiniAppScreenRoute(
     )
 }
 
-/** The route's own actions: closing, a link's target, the browser, haptics and its two snackbars. */
+/** The route's own actions: closing, a link's target, the browser, haptics and its snackbars. */
 @Composable
 private fun routeActions(
     snackbars: SnackbarHostState,
@@ -98,21 +102,36 @@ private fun routeActions(
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     val uriHandler = LocalUriHandler.current
-    val noPayments = stringResource(R.string.miniapp_no_payments)
-    val linkUnavailable = stringResource(R.string.miniapp_link_unavailable)
+    val resources = LocalResources.current
+    val showDetails = isDebuggable()
     val close by rememberUpdatedState(onClose)
     val openTarget by rememberUpdatedState(onOpenLinkTarget)
-    return remember(snackbars, haptics, uriHandler, noPayments, linkUnavailable) {
+    return remember(snackbars, haptics, uriHandler, resources) {
         MiniAppRouteActions(
             close = { close() },
             openTarget = { openTarget(it) },
             openLink = uriHandler::openUri,
             haptic = haptics::performHapticFeedback,
-            noPayments = { scope.launch { snackbars.showSnackbar(noPayments) } },
-            linkUnavailable = { scope.launch { snackbars.showSnackbar(linkUnavailable) } },
+            snackbar = { effect ->
+                val text = snackbarText(effect, resources, showDetails)
+                if (text.isNotEmpty()) scope.launch { snackbars.showSnackbar(text) }
+            },
         )
     }
 }
+
+/** What the snackbar of [effect] says: no payments, a link Pingogram does not open, or what failed. */
+private fun snackbarText(
+    effect: MiniAppEffect,
+    resources: Resources,
+    showDetails: Boolean,
+): String =
+    when (effect) {
+        MiniAppEffect.NoPayments -> resources.getString(R.string.miniapp_no_payments)
+        MiniAppEffect.LinkUnavailable -> resources.getString(R.string.miniapp_link_unavailable)
+        is MiniAppEffect.Failed -> errorMessage(resources, effect.error, showDetails)
+        else -> ""
+    }
 
 /** Watches each touch on the page without taking it from the page: the time it went down. */
 private suspend fun AwaitPointerEventScope.awaitTap(): Long {

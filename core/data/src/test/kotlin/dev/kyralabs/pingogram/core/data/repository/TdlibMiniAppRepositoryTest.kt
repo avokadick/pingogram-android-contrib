@@ -98,6 +98,21 @@ class TdlibMiniAppRepositoryTest {
         }
 
     @Test
+    fun `a custom method goes to the bot's backend through Telegram and returns its result`() =
+        runTest {
+            client.on(TdApi.SendWebAppCustomRequest::class, TdResult.Success(TdApi.CustomRequestResult("[1]")))
+
+            val result = repository().customRequest(BOT, "getItems", "{\"page\":1}")
+
+            assertEquals(Outcome.Success("[1]"), result)
+            val request = client.sentOf<TdApi.SendWebAppCustomRequest>().single()
+            assertEquals(
+                listOf(BOT, "getItems", "{\"page\":1}"),
+                listOf(request.botUserId, request.method, request.parameters),
+            )
+        }
+
+    @Test
     fun `a bot's main Mini App opens in the mode the bot asks for`() =
         runTest {
             client.on(

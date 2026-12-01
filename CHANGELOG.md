@@ -12,7 +12,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 ### Added
 - Mini Apps: bots' own websites open in Pingogram from their buttons, their menu, "Open app" on their profile and
   their links, once you turn on Settings → Chats → Mini Apps (off by default). The first time for each bot, Pingogram
-  says whose website it is, what Telegram gives it and where its privacy policy is.
+  says whose website it is, what Telegram gives it and where its privacy policy is. A Mini App opened from a bot's
+  keyboard button sends its answer back to the bot once, and Mini Apps reach their bot's server through Telegram.
 - Without Google's services: Settings → Notifications → Push through UnifiedPush wakes Pingogram for new messages
   through a push app such as ntfy, instead of keeping a connection open.
 - Settings → Notifications → Send test notification checks that push notifications reach you on your current network.

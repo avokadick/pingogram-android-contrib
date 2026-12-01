@@ -902,9 +902,10 @@ data object BookmarkTagsRoute
 /**
  * Bot [botUserId]'s Mini App opened in chat [chatId] (`docs/adr/0044-mini-apps.md`), `:feature:miniapp`: full window
  * above the screen it is opened from, titled with the bot's name ([botName]). [source] names a `MiniAppSource` (which
- * this module does not depend on): a button's [url] and [buttonText], or a link's [shortName], [startParameter] and
- * whether its bot asks to send the user messages ([requestsWriteAccess]), which the user is asked first, and whether
- * opening it adds the bot to the account's attachment menu ([addsToAttachmentMenu]), only once the user agreed.
+ * this module does not depend on): a button's [url], a reply keyboard button's text ([buttonText], which its Mini App's
+ * data answers), or a link's [shortName], [startParameter] and whether its bot asks to send the user messages
+ * ([requestsWriteAccess]), which the user is asked first, and whether opening it adds the bot to the account's
+ * attachment menu ([addsToAttachmentMenu]), only once the user agreed.
  */
 @Serializable
 data class MiniAppRoute(

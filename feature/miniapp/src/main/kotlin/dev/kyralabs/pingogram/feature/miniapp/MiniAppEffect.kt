@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.miniapp
 
+import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.LinkTarget
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppAnswer
@@ -45,4 +46,9 @@ sealed interface MiniAppEffect {
      * open, nothing), or could not be read: a snackbar, never a browser.
      */
     data object LinkUnavailable : MiniAppEffect
+
+    /** What the page asked of Telegram failed ([error]): a snackbar, and the Mini App stays open. */
+    data class Failed(
+        val error: DomainError,
+    ) : MiniAppEffect
 }

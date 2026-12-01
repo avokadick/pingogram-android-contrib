@@ -23,6 +23,10 @@ class FakeMiniAppRepository : MiniAppRepository {
     var mainMode: MiniAppMode = MiniAppMode.FullSize
     var found: Outcome<FoundMiniApp?> = Outcome.Success(null)
     var sendDataResult: Outcome<Unit> = Outcome.Success(Unit)
+    var customResult: Outcome<String> = Outcome.Success("{}")
+
+    /** The custom methods the pages invoked, as (method, parameters). */
+    val customRequests = mutableListOf<Pair<String, String>>()
 
     /** The URLs opened with [open], in order. */
     val opened = mutableListOf<String>()
@@ -89,6 +93,15 @@ class FakeMiniAppRepository : MiniAppRepository {
     ): Outcome<Unit> {
         sentData += buttonText to data
         return sendDataResult
+    }
+
+    override suspend fun customRequest(
+        botUserId: Long,
+        method: String,
+        parameters: String,
+    ): Outcome<String> {
+        customRequests += method to parameters
+        return customResult
     }
 
     override suspend fun mainApp(

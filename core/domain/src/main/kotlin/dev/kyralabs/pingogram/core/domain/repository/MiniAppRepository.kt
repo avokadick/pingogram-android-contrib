@@ -57,6 +57,16 @@ interface MiniAppRepository {
     ): Outcome<Unit>
 
     /**
+     * The answer of bot [botUserId]'s backend to its Mini App's custom [method] with [parameters] (both the page's, the
+     * parameters JSON), through Telegram (td_api.tl `sendWebAppCustomRequest`): the result's JSON.
+     */
+    suspend fun customRequest(
+        botUserId: Long,
+        method: String,
+        parameters: String,
+    ): Outcome<String>
+
+    /**
      * Bot [botUserId]'s main Mini App opened in chat [chatId] (its profile's "Open app", a `?startapp` link with
      * [startParameter]) (td_api.tl `getMainWebApp`).
      */

@@ -80,6 +80,13 @@ class TdlibMiniAppRepository
             data: String,
         ): Outcome<Unit> = client.request(TdApi.SendWebAppData(botUserId, buttonText, data)).map {}
 
+        override suspend fun customRequest(
+            botUserId: Long,
+            method: String,
+            parameters: String,
+        ): Outcome<String> =
+            client.request(TdApi.SendWebAppCustomRequest(botUserId, method, parameters)).map { it.result.orEmpty() }
+
         override suspend fun mainApp(
             chatId: Long,
             botUserId: Long,
