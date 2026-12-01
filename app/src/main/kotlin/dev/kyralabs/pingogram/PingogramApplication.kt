@@ -242,7 +242,7 @@ class PingogramApplication :
                 proxyAutoSwitch.get().start()
                 // Keeps the active account's chat wallpaper seeds, for the app's colors when they come from it.
                 chatWallpaperThemeSeeds.get().start()
-                // Deletes the Mini Apps' WebView profile of an account that left the device, and of each that leaves.
+                // Deletes the Mini Apps' WebView profile of each account that leaves; nothing of WebView at start.
                 miniAppProfiles.get().start()
             }
         }

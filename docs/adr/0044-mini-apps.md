@@ -142,7 +142,10 @@ Their behavior informs this record; no code is taken from them.
      answer unsupported until each gets its own decision.
 7. **Accounts and storage**: one WebView profile per account (`WebViewFeature.MULTI_PROFILE`), so accounts never share
    a bot's cookies or storage; where profiles are missing, a Mini App's cookies and storage are cleared when it
-   closes. Logging out deletes the account's profile.
+   closes. Logging out deletes the account's profile; one still in use then, or left by an account that went while
+   Pingogram was not running, is deleted when a Mini App next opens or closes, before a new account in the same slot
+   gets one. Nothing of WebView runs as the process starts (smoothness audit 2026-12, P1: profiles were first
+   checked at every start, loading WebView on the main thread in every process).
 8. **Privacy**: `PRIVACY.md` and `REQUIREMENTS.md` §6.2 gain that a Mini App, when the user opens one, is the bot's
    website: it loads from the bot's servers and whatever they load, gets the profile data Telegram passes, and sees
    what the user types into it; Pingogram sends it nothing else and sees nothing of it. The WebView's statistics are
@@ -161,8 +164,9 @@ Their behavior informs this record; no code is taken from them.
   privacy texts make it the user's choice, bot by bot.
 - A platform `WebView` inside `AndroidView` is an exception to "Compose only": there is no Compose WebView. Everything
   around it is Compose and Material 3 Expressive.
-- No effect on start-up: the WebView loads only when a Mini App opens (its first load costs Android a few hundred
-  milliseconds). The APK grows by androidx.webkit only.
+- No effect on start-up: the WebView loads only when a Mini App opens or closes, or an account that used one logs out
+  (its first load costs Android a few hundred milliseconds); `MiniAppProfilesTest` pins that starting touches none of
+  it. The APK grows by androidx.webkit only.
 - `docs/ARCHITECTURE.md` (bots), `docs/DESIGN_SYSTEM.md` (the Mini App screen and the rows that say "not yet"),
   `REQUIREMENTS.md`, `PRIVACY.md` and `CHANGELOG.md` change with the PRs that build it.
 
