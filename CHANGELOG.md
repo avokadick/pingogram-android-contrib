@@ -82,6 +82,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- Switching accounts now loads the new account's avatars, photos and animated stickers right away instead of reusing or
+  missing images from the previous account, and other accounts' avatars now show in the account switcher.
 - Notifications you swipe away no longer come back a few seconds later, and swiping away the summary keeps all of
   them away.
 - A chat you swiped away shows only its new messages when the next one arrives, not the ones you swiped away again.

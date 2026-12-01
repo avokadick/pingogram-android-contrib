@@ -89,13 +89,15 @@ class TdlibFileFetcher internal constructor(
 
     /** Creates a [TdlibFileFetcher] for each [TdlibFileImage]; register it in the app's `ImageLoader`. */
     class Factory(
-        private val fileRepository: FileRepository,
+        private val fileRepository: (accountSlot: Int?) -> FileRepository?,
     ) : Fetcher.Factory<TdlibFileImage> {
+        constructor(fileRepository: FileRepository) : this({ fileRepository })
+
         override fun create(
             data: TdlibFileImage,
             options: Options,
             imageLoader: ImageLoader,
-        ): Fetcher = TdlibFileFetcher(data, fileRepository)
+        ): Fetcher? = fileRepository(data.accountSlot)?.let { TdlibFileFetcher(data, it) }
     }
 }
 
