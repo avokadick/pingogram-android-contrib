@@ -1,6 +1,7 @@
 package dev.kyralabs.pingogram.feature.settings.ui.unifiedpush
 
 import androidx.compose.runtime.Immutable
+import dev.kyralabs.pingogram.core.domain.model.PushTestResult
 import dev.kyralabs.pingogram.core.domain.repository.PushDistributor
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -16,6 +17,9 @@ import kotlinx.collections.immutable.persistentListOf
  * @property distributor the name of the distributor app in use, while one is chosen and installed.
  * @property endpointHost the host of the push address the distributor gave, once it has; ntfy.sh's free tier limits
  *   how many notifications a day it passes on ([hasDailyLimit]).
+ * @property canTest the build can send a test push (`foss`); offered once push is registered ([showsTest]).
+ * @property isTesting a test push is out, waiting to come back.
+ * @property testResult what the last test push showed, until the user closes it.
  */
 @Immutable
 data class UnifiedPushSettingsUiState(
@@ -25,12 +29,18 @@ data class UnifiedPushSettingsUiState(
     val choices: ImmutableList<PushDistributor> = persistentListOf(),
     val distributor: String? = null,
     val endpointHost: String? = null,
+    val canTest: Boolean = false,
+    val isTesting: Boolean = false,
+    val testResult: PushTestResult? = null,
 ) {
     /** The push address is on ntfy.sh, whose free tier passes on about 250 notifications a day. */
     val hasDailyLimit: Boolean get() = endpointHost == NTFY_SH
 
     /** Push is set up: the distributor gave an address. */
     val isRegistered: Boolean get() = enabled && endpointHost != null
+
+    /** "Send test notification" shows: the build can test, and there is an address to test. */
+    val showsTest: Boolean get() = canTest && isRegistered
 
     private companion object {
         const val NTFY_SH = "ntfy.sh"
@@ -51,4 +61,13 @@ sealed interface UnifiedPushSettingsEvent {
 
     /** Closed the picker without choosing: the switch stays off. */
     data object DismissChoices : UnifiedPushSettingsEvent
+
+    /** Tapped "Send test notification": one test push, never more than one at a time. */
+    data object SendTest : UnifiedPushSettingsEvent
+
+    /** Closed the test's result. */
+    data object DismissTestResult : UnifiedPushSettingsEvent
+
+    /** Chose to set push up again after the test found the registration gone. */
+    data object SetUpAgain : UnifiedPushSettingsEvent
 }

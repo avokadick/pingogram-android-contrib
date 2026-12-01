@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.kyralabs.pingogram.core.domain.model.UnifiedPushRegistration
 import dev.kyralabs.pingogram.core.domain.repository.PushDistributors
 import dev.kyralabs.pingogram.core.domain.repository.UnifiedPushRepository
+import dev.kyralabs.pingogram.core.domain.repository.UnifiedPushTester
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +26,8 @@ import kotlin.jvm.optionals.getOrNull
  * The UnifiedPush switch of Settings → Notifications (`docs/adr/0043-unifiedpush-for-foss.md`, point 4): on, with one
  * distributor it is used, with several the user picks one (the one picked before, while installed, without asking),
  * and with none the switch stays off and says why. Turning it on or off only sets the switch; `UnifiedPushController`
- * registers and unregisters the accounts.
+ * registers and unregisters the accounts. Once registered, "Send test notification" sends one test push, only when
+ * tapped ([UnifiedPushTester]).
  */
 @HiltViewModel
 class UnifiedPushSettingsViewModel
@@ -33,10 +35,15 @@ class UnifiedPushSettingsViewModel
     constructor(
         private val repository: UnifiedPushRepository,
         distributors: Optional<PushDistributors>,
+        tester: Optional<UnifiedPushTester>,
     ) : ViewModel() {
         private val distributors = distributors.getOrNull()
+        private val tester = tester.getOrNull()
 
-        private val mutableUiState = MutableStateFlow(UnifiedPushSettingsUiState(isOffered = this.distributors != null))
+        private val mutableUiState =
+            MutableStateFlow(
+                UnifiedPushSettingsUiState(isOffered = this.distributors != null, canTest = this.tester != null),
+            )
         val uiState: StateFlow<UnifiedPushSettingsUiState> = mutableUiState.asStateFlow()
 
         /** The distributor chosen last, by package name. */
@@ -68,6 +75,29 @@ class UnifiedPushSettingsViewModel
                 UnifiedPushSettingsEvent.DismissChoices -> {
                     mutableUiState.update { it.copy(choices = persistentListOf()) }
                 }
+
+                UnifiedPushSettingsEvent.SendTest -> {
+                    sendTest()
+                }
+
+                UnifiedPushSettingsEvent.DismissTestResult -> {
+                    mutableUiState.update { it.copy(testResult = null) }
+                }
+
+                UnifiedPushSettingsEvent.SetUpAgain -> {
+                    mutableUiState.update { it.copy(testResult = null) }
+                    tester?.let { viewModelScope.launch { it.setUpAgain() } }
+                }
+            }
+        }
+
+        private fun sendTest() {
+            val tester = tester ?: return
+            if (uiState.value.isTesting) return
+            mutableUiState.update { it.copy(isTesting = true, testResult = null) }
+            viewModelScope.launch {
+                val result = tester.sendTest()
+                mutableUiState.update { it.copy(isTesting = false, testResult = result) }
             }
         }
 
