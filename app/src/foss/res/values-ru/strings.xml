@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keep_connected_channel">Соединение</string>
+    <string name="keep_connected_channel_description">Показывается, пока Pingogram поддерживает соединение в фоне</string>
+    <string name="keep_connected_notification_title">На связи для новых сообщений</string>
+    <string name="keep_connected_notification_text">Pingogram поддерживает соединение в фоне, чтобы сообщения приходили сразу</string>
+    <string name="keep_connected_turn_off">Выключить</string>
+    <string name="unified_push_lost_title">Push-уведомления остановлены</string>
+    <string name="unified_push_lost_text">Ваше push-приложение завершило регистрацию Pingogram. Включите push снова в разделе «Настройки → Уведомления» или используйте «Постоянное соединение».</string>
+    <string name="unified_push_checking">Проверка новых сообщений</string>
+</resources>

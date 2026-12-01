@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_chats">Чаты</string>
+    <string name="nav_contacts">Контакты</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="account_menu_switch">Переключиться на %1$s</string>
+    <string name="account_menu_add">Добавить аккаунт</string>
+    <string name="account_menu_current">Текущий аккаунт</string>
+    <plurals name="account_menu_unread_chats">
+        <item quantity="one">%1$d непрочитанный чат</item>
+        <item quantity="few">%1$d непрочитанных чата</item>
+        <item quantity="many">%1$d непрочитанных чатов</item>
+        <item quantity="other">%1$d непрочитанного чата</item>
+    </plurals>
+
+    <string name="shortcut_new_chat">Новый чат</string>
+    <string name="shortcut_new_chat_long">Начать новый чат</string>
+    <string name="shortcut_search">Поиск</string>
+    <string name="shortcut_search_long">Поиск чатов и сообщений</string>
+    <string name="shortcut_saved_messages">Избранное</string>
+    <string name="shortcut_saved_messages_long">Избранное</string>
+
+    <string name="widget_unread_label">Счётчик непрочитанных</string>
+    <string name="widget_unread_description">Сколько сообщений ждёт вас, а также ваши упоминания</string>
+    <string name="widget_unread_unread">непрочитано</string>
+    <plurals name="widget_unread_mentions">
+        <item quantity="one">%d упоминание</item>
+        <item quantity="few">%d упоминания</item>
+        <item quantity="many">%d упоминаний</item>
+        <item quantity="other">%d упоминания</item>
+    </plurals>
+    <string name="widget_unread_all_read">Всё прочитано</string>
+    <string name="widget_unread_signed_out">Войдите в Pingogram</string>
+    <string name="widget_unread_locked">Pingogram заблокирован</string>
+
+    <string name="widget_compose_label">Быстрое сообщение</string>
+    <string name="widget_compose_description">Начать текстовое или голосовое сообщение</string>
+    <string name="widget_compose_new">Новое</string>
+    <string name="widget_compose_message">Сообщение</string>
+    <string name="widget_compose_voice">Голос</string>
+    <string name="widget_compose_new_description">Новое сообщение</string>
+    <string name="widget_compose_voice_description">Новое голосовое сообщение</string>
+
+    <string name="widget_conversation_label">Переписка</string>
+    <string name="widget_conversation_description">Один чат и быстрый ответ</string>
+    <string name="widget_conversation_choose">Выберите чат</string>
+    <string name="widget_conversation_sign_in">Сначала войдите в Pingogram</string>
+    <string name="widget_conversation_failed">Сейчас не удаётся обновить</string>
+    <string name="widget_conversation_retry">Нажмите, чтобы повторить</string>
+    <string name="widget_conversation_empty">Сообщений пока нет</string>
+    <string name="widget_privacy_screen">Сообщения скрыты экраном конфиденциальности</string>
+    <string name="widget_conversation_reply">Ответить…</string>
+    <string name="widget_conversation_reply_to">Ответить: %1$s</string>
+    <string name="widget_conversation_picker_title">Выберите чат для виджета</string>
+    <string name="widget_conversation_picker_search">Поиск чатов</string>
+    <string name="widget_conversation_picker_clear">Очистить поиск</string>
+    <string name="widget_conversation_picker_none">Чаты не найдены</string>
+    <string name="widget_reply_to">Ответить</string>
+    <string name="widget_reply_placeholder">Сообщение</string>
+    <string name="widget_reply_send">Отправить</string>
+    <string name="widget_recent_chats_label">Недавние чаты</string>
+    <string name="widget_recent_chats_description">Ваши последние чаты и непрочитанные сообщения</string>
+    <string name="widget_title">Чаты</string>
+    <string name="widget_new_chat">Новый чат</string>
+    <string name="widget_signed_out">Войдите в Pingogram, чтобы видеть здесь свои чаты</string>
+    <string name="widget_locked">Pingogram заблокирован. Откройте его, чтобы увидеть чаты.</string>
+    <string name="widget_no_chats">Чатов пока нет</string>
+    <string name="widget_secret_chat">Секретный чат</string>
+    <string name="widget_preview_sender">%1$s: %2$s</string>
+    <string name="widget_muted">Без звука</string>
+    <string name="widget_unread_mention">Непрочитанное упоминание</string>
+    <plurals name="widget_unread_messages">
+        <item quantity="one">%d непрочитанное сообщение</item>
+        <item quantity="few">%d непрочитанных сообщения</item>
+        <item quantity="many">%d непрочитанных сообщений</item>
+        <item quantity="other">%d непрочитанного сообщения</item>
+    </plurals>
+
+    <string name="chats_no_chat_selected_title">Выберите чат, чтобы начать чтение</string>
+    <string name="chats_no_chat_selected_body">Сообщения из него появятся здесь, рядом со списком чатов.</string>
+
+    <string name="link_opening">Открытие ссылки…</string>
+    <string name="link_opening_cancel">Отмена</string>
+    <string name="link_not_supported">Pingogram пока не умеет открывать такие ссылки</string>
+    <string name="link_not_yet">Pingogram пока не может открыть эту ссылку</string>
+    <string name="link_open_in_browser">Открыть в браузере</string>
+    <string name="link_no_browser">На этом устройстве нет приложения для открытия этой ссылки</string>
+    <string name="proxy_switched">Переключено на %1$s</string>
+    <string name="link_login_code">Pingogram никогда не использует коды входа из ссылок. Никому не сообщайте этот код.</string>
+    <string name="link_not_found_username">Пользователь с таким именем не найден</string>
+    <string name="link_not_found_phone_number">По этому номеру телефона в Telegram никого не удалось найти</string>
+    <string name="link_not_found_user_token">Срок действия этой ссылки на контакт истёк</string>
+    <string name="link_not_found_message">Это сообщение недоступно</string>
+    <string name="link_not_found_chat">Этот канал или группа недоступны</string>
+    <string name="link_not_found_mini_app">У этого бота нет такого мини-приложения</string>
+    <string name="link_mini_apps_off">Pingogram пока не может открывать мини-приложения</string>
+
+    <string name="demo_banner_label">Демо</string>
+    <string name="demo_banner_text">Примеры чатов на этом устройстве. Без подключения к Telegram.</string>
+
+    <string name="tile_focus">Фокусировка</string>
+    <string name="tile_privacy_screen">Экран конфиденциальности</string>
+    <string name="tile_privacy_screen_on">Вкл.</string>
+    <string name="tile_privacy_screen_off">Выкл.</string>
+    <string name="tile_focus_off">Выкл.</string>
+    <string name="tile_focus_until">%1$s · до %2$s</string>
+    <string name="tile_new_message">Новое сообщение</string>
+</resources>

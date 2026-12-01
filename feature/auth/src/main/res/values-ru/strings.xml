@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_back">Назад</string>
+    <string name="auth_next">Далее</string>
+    <string name="auth_loading">Загрузка</string>
+    <string name="auth_logging_out">Выход из аккаунта…</string>
+    <string name="auth_connection_waiting_for_network">Ожидание сети…</string>
+    <string name="auth_connection_connecting_to_proxy">Подключение к прокси…</string>
+    <string name="auth_connection_connecting">Подключение…</string>
+    <string name="auth_connection_updating">Обновление…</string>
+    <string name="auth_offline_banner">Нет подключения к сети. Pingogram продолжит, как только вы снова выйдете в сеть.</string>
+    <string name="auth_flood_wait">Слишком много попыток. Попробуйте снова через %1$s.</string>
+    <string name="auth_terms_of_service">Условия использования</string>
+    <string name="auth_privacy_policy">Политика конфиденциальности</string>
+    <string name="auth_pingogram_privacy_policy">Политика конфиденциальности Pingogram</string>
+
+    <string name="auth_welcome_tagline">Ваш аккаунт Telegram в стиле Material 3 Expressive.</string>
+    <string name="auth_welcome_disclaimer">Неофициальный клиент, не разработанный Telegram.</string>
+    <string name="auth_app_language">Язык приложения: %1$s</string>
+    <string name="auth_start_messaging">Начать общение</string>
+    <string name="auth_welcome_agreement">Продолжая, вы принимаете Условия использования и Политику конфиденциальности Telegram.</string>
+
+    <string name="auth_phone_title">Ваш номер телефона</string>
+    <plurals name="auth_phone_too_short">
+        <item quantity="one">Слишком короткий для номеров (%1$s), в которых %2$d цифра. Проверьте номер или нажмите «Далее», и Telegram проверит его сам.</item>
+        <item quantity="few">Слишком короткий для номеров (%1$s), в которых %2$d цифры. Проверьте номер или нажмите «Далее», и Telegram проверит его сам.</item>
+        <item quantity="many">Слишком короткий для номеров (%1$s), в которых %2$d цифр. Проверьте номер или нажмите «Далее», и Telegram проверит его сам.</item>
+        <item quantity="other">Слишком короткий для номеров (%1$s), в которых %2$d цифры. Проверьте номер или нажмите «Далее», и Telegram проверит его сам.</item>
+    </plurals>
+    <string name="auth_phone_change_title">Сменить номер телефона</string>
+    <string name="auth_phone_description">Мы отправим код входа в Telegram на другие ваши устройства или по SMS.</string>
+    <string name="auth_qr_login">Войти по QR-коду</string>
+    <string name="auth_or">или</string>
+    <string name="auth_passkey_sign_in">Войти с помощью ключа доступа</string>
+    <string name="auth_passkey_note">Используется ключ доступа, добавленный в разделе «Конфиденциальность и безопасность». Код не нужен.</string>
+    <string name="auth_passkey_not_found">Ключ доступа для этого аккаунта не найден. Добавьте его в разделе «Конфиденциальность и безопасность» после входа.</string>
+    <string name="auth_passkey_unavailable">Ключи доступа пока недоступны в Pingogram</string>
+    <string name="auth_passkey_failed">Не удалось войти с помощью ключа доступа. Попробуйте ещё раз.</string>
+
+    <string name="auth_code_title">Введите код</string>
+    <string name="auth_code_open_fragment">Открыть Fragment</string>
+    <string name="auth_change_number">Неверный номер?</string>
+    <string name="auth_code_help">Не получили код?</string>
+    <string name="auth_ok">ОК</string>
+    <string name="auth_code_help_text">Убедитесь, что %1$s — ваш номер. Код может идти около минуты; когда закончится отсчёт, вы сможете запросить его другим способом.</string>
+
+    <string name="auth_password_title">Двухэтапная аутентификация</string>
+    <string name="auth_password_description">Ваш аккаунт защищён дополнительным паролем. Введите его, чтобы завершить вход.</string>
+    <string name="auth_password_label">Пароль</string>
+    <string name="auth_checking">Проверка…</string>
+    <string name="auth_password_show">Показать пароль</string>
+    <string name="auth_password_hint">Подсказка: %1$s</string>
+    <string name="auth_forgot_password">Забыли пароль?</string>
+    <string name="auth_password_no_recovery_email">Для этого аккаунта не указана почта для восстановления, поэтому сбросить пароль здесь нельзя. Попробуйте вспомнить его — возможно, поможет подсказка. Pingogram не предлагает сброс аккаунта.</string>
+    <string name="auth_recovery_title">Восстановление пароля</string>
+    <string name="auth_recovery_description">Мы отправили код восстановления на %1$s.</string>
+    <string name="auth_recovery_description_unknown">Мы отправили код восстановления на вашу резервную почту.</string>
+    <string name="auth_recovery_code_label">Код восстановления</string>
+    <string name="auth_new_password_title">Новый пароль</string>
+    <string name="auth_new_password_description">Код верный. Придумайте новый пароль для вашего аккаунта.</string>
+    <string name="auth_new_password_label">Новый пароль</string>
+    <string name="auth_new_password_confirmation_label">Повторите новый пароль</string>
+    <string name="auth_new_password_mismatch">Пароли не совпадают</string>
+    <string name="auth_new_password_hint_label">Подсказка (необязательно)</string>
+    <string name="auth_new_password_submit">Сохранить и войти</string>
+
+    <string name="auth_registration_title">Создайте профиль</string>
+    <string name="auth_registration_description">Этот номер ещё не зарегистрирован в Telegram. Укажите ваше имя, чтобы создать аккаунт.</string>
+    <string name="auth_first_name">Имя</string>
+    <string name="auth_last_name">Фамилия (необязательно)</string>
+    <string name="auth_signup_terms_notice">Регистрируясь, вы принимаете %1$s.</string>
+    <string name="auth_terms_read_full">Читать условия полностью</string>
+    <string name="auth_create_account">Создать аккаунт</string>
+    <plurals name="auth_terms_min_age">
+        <item quantity="one">Чтобы пользоваться Telegram, вам должно быть не менее %d года.</item>
+        <item quantity="few">Чтобы пользоваться Telegram, вам должно быть не менее %d лет.</item>
+        <item quantity="many">Чтобы пользоваться Telegram, вам должно быть не менее %d лет.</item>
+        <item quantity="other">Чтобы пользоваться Telegram, вам должно быть не менее %d лет.</item>
+    </plurals>
+    <string name="auth_terms_accept">Принять</string>
+    <string name="auth_terms_decline">Отклонить</string>
+
+    <string name="auth_qr_title">Вход по QR-коду</string>
+    <string name="auth_qr_step_open">Откройте Telegram на телефоне</string>
+    <string name="auth_qr_step_settings">Перейдите в Настройки › Устройства › Подключить устройство</string>
+    <string name="auth_qr_step_confirm">Наведите камеру того телефона на этот экран</string>
+    <string name="auth_qr_code_description">QR-код для входа. Отсканируйте его в Telegram на телефоне.</string>
+    <string name="auth_qr_use_phone">Войти по номеру телефона</string>
+    <string name="auth_qr_description">Отсканируйте код в Telegram на телефоне, где вы уже вошли в аккаунт.</string>
+
+    <string name="auth_email_title">Добавьте почту для входа</string>
+    <string name="auth_email_change_title">Изменить адрес почты</string>
+    <string name="auth_email_description">Telegram запрашивает почту, чтобы отправлять коды входа, когда SMS недоступны.</string>
+    <string name="auth_email_label">Эл. почта</string>
+    <string name="auth_email_supporting">Используется только для кодов входа и не отображается в профиле.</string>
+    <string name="auth_email_code_title">Проверьте почту</string>
+    <plurals name="auth_email_code_description_digits">
+        <item quantity="one">Мы отправили код из %1$d цифры на %2$s.</item>
+        <item quantity="few">Мы отправили код из %1$d цифр на %2$s.</item>
+        <item quantity="many">Мы отправили код из %1$d цифр на %2$s.</item>
+        <item quantity="other">Мы отправили код из %1$d цифр на %2$s.</item>
+    </plurals>
+    <string name="auth_email_code_description">Мы отправили код на %1$s.</string>
+    <string name="auth_email_resend">Отправить код снова</string>
+    <string name="auth_email_change">Изменить почту</string>
+    <string name="auth_email_open_app">Открыть почтовое приложение</string>
+    <string name="auth_email_reset">Сбросить адрес почты</string>
+    <string name="auth_email_reset_available">Нет доступа к этой почте? Сбросьте её, чтобы получить код по SMS.</string>
+    <string name="auth_email_reset_wait">Нет доступа к этой почте? Её можно сбросить — это займёт %1$s.</string>
+    <string name="auth_email_reset_pending">Адрес почты будет сброшен через %1$s.</string>
+    <string name="auth_email_reset_check">Проверить снова</string>
+
+    <string name="auth_premium_title">Требуется Telegram Premium</string>
+    <string name="auth_premium_description">Telegram разрешает вход в этот аккаунт только после покупки Telegram Premium.</string>
+    <string name="auth_premium_not_offered">Pingogram не продаёт подписки. Вы можете купить Telegram Premium в одном из официальных приложений Telegram, а затем войти здесь.</string>
+    <string name="auth_premium_support">Есть вопросы о покупке? Напишите в поддержку Telegram: %1$s.</string>
+    <string name="auth_premium_contact_support">Написать в поддержку</string>
+    <string name="auth_premium_change_number">Использовать другой номер</string>
+    <string name="auth_demo_title">Открыть демо?</string>
+    <string name="auth_demo_text">В нём показаны примеры чатов, сохранённые на этом телефоне, без аккаунта Telegram.</string>
+    <string name="auth_demo_cancel">Отмена</string>
+    <string name="auth_demo_open">Открыть</string>
+</resources>

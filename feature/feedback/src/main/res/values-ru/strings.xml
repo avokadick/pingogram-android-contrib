@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feedback_title">Отправить отзыв</string>
+    <string name="feedback_back">Назад</string>
+    <string name="feedback_intro">Опишите, что произошло, а затем поделитесь отчётом через выбранное приложение или откройте задачу на GitHub. Pingogram ничего не отправляет сам, и вы сможете сначала прочитать весь отчёт.</string>
+    <string name="feedback_description">Что произошло?</string>
+    <string name="feedback_description_hint">Что вы делали, чего ожидали и что произошло на самом деле</string>
+    <string name="feedback_section_report">В отчёте</string>
+    <string name="feedback_app">Приложение</string>
+    <string name="feedback_device">Устройство</string>
+    <string name="feedback_crash">Последний сбой</string>
+    <string name="feedback_crash_time">%1$s, в потоке %2$s</string>
+    <string name="feedback_no_crash">На этом устройстве не сохранено</string>
+    <string name="feedback_log">Журнал подключений</string>
+    <plurals name="feedback_log_lines">
+        <item quantity="one">%d строка с ошибками</item>
+        <item quantity="few">%d строки с ошибками</item>
+        <item quantity="many">%d строк с ошибками</item>
+        <item quantity="other">%d строки с ошибками</item>
+    </plurals>
+    <string name="feedback_log_empty">Пусто</string>
+    <string name="feedback_redacted">Сообщения, имена, номера телефонов, цитаты и токены удаляются из отчёта о сбое и журнала. Прочитайте отчёт перед отправкой.</string>
+    <string name="feedback_show_report">Показать отчёт</string>
+    <string name="feedback_hide_report">Скрыть отчёт</string>
+    <string name="feedback_copy">Копировать</string>
+    <string name="feedback_copy_label">Отчёт об ошибке</string>
+    <string name="feedback_copied">Отчёт скопирован</string>
+    <string name="feedback_delete_crash">Удалить отчёт о сбое</string>
+    <string name="feedback_crash_deleted">Отчёт о сбое удалён</string>
+    <string name="feedback_open_issue">Открыть задачу на GitHub</string>
+    <string name="feedback_share">Поделиться отчётом</string>
+    <string name="feedback_share_title">Поделиться отчётом</string>
+    <string name="feedback_no_browser">Нет приложения для открытия страницы задачи</string>
+    <string name="feedback_issue_note">Страница задачи вмещает лишь ту часть журнала, которая помещается в веб-адрес; прикрепите полный отчёт через «Поделиться».</string>
+</resources>

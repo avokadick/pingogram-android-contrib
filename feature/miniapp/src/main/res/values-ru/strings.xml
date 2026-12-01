@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miniapp_close">Закрыть</string>
+    <string name="miniapp_more_options">Ещё</string>
+    <string name="miniapp_reload">Обновить</string>
+    <string name="miniapp_settings">Настройки</string>
+    <string name="miniapp_failed_title">Не удалось открыть приложение</string>
+    <string name="miniapp_failed_body">Проверьте подключение и попробуйте ещё раз.</string>
+    <string name="miniapp_try_again">Повторить</string>
+    <string name="miniapp_insecure_title">Незащищённая страница</string>
+    <string name="miniapp_insecure_body">Адрес этого мини-приложения не защищён (HTTPS), поэтому Pingogram не открывает его.</string>
+    <string name="miniapp_popup_ok">ОК</string>
+    <string name="miniapp_popup_close">Закрыть</string>
+    <string name="miniapp_popup_cancel">Отмена</string>
+    <string name="miniapp_close_title">Закрыть %1$s?</string>
+    <string name="miniapp_close_body">Внесённые изменения могут не сохраниться.</string>
+    <string name="miniapp_close_confirm">Закрыть</string>
+    <string name="miniapp_close_keep">Отмена</string>
+    <string name="miniapp_no_payments">Pingogram не принимает платежи, поэтому этот платёж отменён.</string>
+    <string name="miniapp_link_unavailable">Pingogram не может открыть эту ссылку.</string>
+    <string name="miniapp_consent_title">Открыть %1$s?</string>
+    <string name="miniapp_consent_site">Откроется %1$s — сайт самого бота, созданный его разработчиком, а не Telegram или Pingogram.</string>
+    <string name="miniapp_consent_data">Telegram передаст ему ваше имя, имя пользователя, фото, язык и Telegram ID. Как распоряжаться этими данными, решает бот в соответствии со своей политикой конфиденциальности.</string>
+    <string name="miniapp_consent_data_no_policy">Telegram передаст ему ваше имя, имя пользователя, фото, язык и Telegram ID. Как распоряжаться этими данными, решает бот: отправьте боту /privacy, чтобы узнать, как он их использует.</string>
+    <string name="miniapp_consent_attachment_menu">При открытии %1$s также добавится в меню вложений вашего аккаунта Telegram, которое показывают другие приложения Telegram, и вы примете условия использования мини-приложений.</string>
+    <string name="miniapp_consent_policy">Политика конфиденциальности</string>
+    <string name="miniapp_consent_terms">Условия мини-приложений</string>
+    <string name="miniapp_consent_write_access">Разрешить %1$s отправлять мне сообщения</string>
+    <string name="miniapp_consent_cancel">Отмена</string>
+    <string name="miniapp_consent_open">Открыть</string>
+</resources>

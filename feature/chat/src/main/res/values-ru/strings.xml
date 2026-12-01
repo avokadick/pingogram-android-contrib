@@ -1,0 +1,888 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Верхняя панель чата (ChatTopBar) -->
+    <string name="chat_back">Назад</string>
+    <string name="chat_open_profile">Открыть профиль</string>
+    <string name="chat_open_info">Открыть сведения</string>
+    <string name="chat_more_options">Ещё</string>
+    <string name="chat_group_info">О группе</string>
+    <string name="chat_channel_info">О канале</string>
+    <string name="chat_notifications">Уведомления</string>
+    <string name="chat_subtitle_separator">" · "</string>
+    <plurals name="chat_subtitle_online">
+        <item quantity="one">%d в сети</item>
+        <item quantity="few">%d в сети</item>
+        <item quantity="many">%d в сети</item>
+        <item quantity="other">%d в сети</item>
+    </plurals>
+    <string name="chat_jump_to_mention">Перейти к упоминанию</string>
+    <plurals name="chat_unread_posts_divider">
+        <item quantity="one">%d непрочитанная публикация</item>
+        <item quantity="few">%d непрочитанные публикации</item>
+        <item quantity="many">%d непрочитанных публикаций</item>
+        <item quantity="other">%d непрочитанных публикаций</item>
+    </plurals>
+    <plurals name="chat_unread_messages_divider">
+        <item quantity="one">%d непрочитанное сообщение</item>
+        <item quantity="few">%d непрочитанных сообщения</item>
+        <item quantity="many">%d непрочитанных сообщений</item>
+        <item quantity="other">%d непрочитанных сообщений</item>
+    </plurals>
+    <plurals name="chat_unread_mentions">
+        <item quantity="one">%d непрочитанное упоминание</item>
+        <item quantity="few">%d непрочитанных упоминания</item>
+        <item quantity="many">%d непрочитанных упоминаний</item>
+        <item quantity="other">%d непрочитанных упоминаний</item>
+    </plurals>
+    <string name="chat_waiting_for_network">Ожидание сети…</string>
+    <string name="chat_connecting_to_proxy">Подключение к прокси…</string>
+    <string name="chat_connecting">Подключение…</string>
+    <string name="chat_updating">Обновление…</string>
+    <string name="chat_subtitle_bot">бот</string>
+    <plurals name="chat_subtitle_members">
+        <item quantity="one">%,d участник</item>
+        <item quantity="few">%,d участника</item>
+        <item quantity="many">%,d участников</item>
+        <item quantity="other">%,d участников</item>
+    </plurals>
+    <plurals name="chat_subtitle_subscribers">
+        <item quantity="one">%,d подписчик</item>
+        <item quantity="few">%,d подписчика</item>
+        <item quantity="many">%,d подписчиков</item>
+        <item quantity="other">%,d подписчиков</item>
+    </plurals>
+    <string name="chat_subtitle_group">группа</string>
+    <string name="chat_subtitle_channel">канал</string>
+
+    <!-- Сообщения (ChatScreen, MessageBubble) -->
+    <string name="chat_date_today">Сегодня</string>
+    <string name="chat_date_yesterday">Вчера</string>
+    <string name="chat_date_tomorrow">Завтра</string>
+    <string name="chat_unread_divider">Непрочитанные сообщения</string>
+    <string name="chat_edited">изм.</string>
+    <string name="chat_forwarded_from">Переслано от %1$s</string>
+    <string name="chat_forwarded_name_signed">%1$s (%2$s)</string>
+    <string name="chat_forward_open_source">Открыть источник</string>
+    <string name="chat_forward_source_hidden">Пользователь скрыл свой аккаунт при пересылке сообщений</string>
+    <string name="chat_reply_loading">Загрузка…</string>
+    <string name="chat_reply_deleted">Удалённое сообщение</string>
+    <string name="chat_reply_unavailable">Сообщение недоступно</string>
+    <string name="chat_reply_message">Сообщение</string>
+    <string name="chat_reply_open">Показать исходное сообщение</string>
+    <string name="chat_message_unavailable">Это сообщение больше недоступно</string>
+    <string name="chat_empty_title">Здесь пока нет сообщений</string>
+    <string name="chat_empty_body">Сообщения этого чата будут отображаться здесь.</string>
+    <string name="chat_error_title">Не удалось загрузить сообщения</string>
+    <string name="chat_not_found_title">Чат не найден</string>
+    <string name="chat_not_found_body">Этот чат не существует, или у вас больше нет к нему доступа.</string>
+    <string name="chat_retry">Повторить</string>
+    <string name="preview_sender_label">%1$s:</string>
+    <string name="chat_older_error">Не удалось загрузить более старые сообщения</string>
+    <string name="chat_newer_error">Не удалось загрузить более новые сообщения</string>
+    <plurals name="chat_next_channel_unread">
+        <item quantity="one">%d непрочитанное</item>
+        <item quantity="few">%d непрочитанных</item>
+        <item quantity="many">%d непрочитанных</item>
+        <item quantity="other">%d непрочитанных</item>
+    </plurals>
+    <string name="chat_next_channel_release">Отпустите, чтобы открыть</string>
+    <string name="chat_next_channel_action">Следующий канал: %1$s</string>
+    <string name="chat_next_topic_action">Следующая тема: %1$s</string>
+    <string name="chat_jump_to_bottom">К новым сообщениям</string>
+    <string name="chat_unread_badge">%1$d</string>
+    <string name="chat_unread_badge_overflow">%1$d+</string>
+    <string name="chat_reactions_more">+%1$d</string>
+    <string name="chat_not_sent_retry">Не отправлено · Нажмите, чтобы повторить</string>
+    <string name="chat_not_sent">Не отправлено</string>
+
+    <!-- Озвучивание с экрана -->
+    <string name="chat_bubble_description">%1$s, %2$s: %3$s, %4$s</string>
+    <string name="chat_bubble_description_incoming">%1$s, %2$s: %3$s</string>
+    <string name="chat_bubble_time_edited">%1$s, изменено</string>
+    <string name="chat_bubble_reply">Ответ для %1$s: %2$s</string>
+    <string name="chat_bubble_reaction">%1$s %2$d</string>
+    <string name="chat_bubble_spoiler">спойлер</string>
+    <string name="chat_status_pending">отправляется</string>
+    <string name="chat_status_failed">не отправлено</string>
+    <string name="chat_status_sent">отправлено</string>
+    <string name="chat_status_read">прочитано</string>
+    <string name="chat_reaction_custom_emoji">пользовательский эмодзи</string>
+    <string name="chat_reaction_paid">Звезда</string>
+    <plurals name="chat_unread_count">
+        <item quantity="one">%d непрочитанное сообщение</item>
+        <item quantity="few">%d непрочитанных сообщения</item>
+        <item quantity="many">%d непрочитанных сообщений</item>
+        <item quantity="other">%d непрочитанных сообщений</item>
+    </plurals>
+
+    <!-- Поле ввода (ChatBottomBar) -->
+    <string name="composer_placeholder">Сообщение</string>
+    <string name="composer_send">Отправить</string>
+    <string name="composer_send_silently">Отправить без звука</string>
+    <string name="composer_send_with_sound">Отправить со звуком</string>
+    <string name="bot_command_confirm_title">Отправить %1$s?</string>
+    <string name="bot_command_confirm_body">Команда будет отправлена в чат как сообщение, и бот ответит на неё.</string>
+    <string name="bot_command_confirm_send">Отправить</string>
+    <string name="bot_command_confirm_cancel">Отмена</string>
+    <string name="composer_undo">Отменить</string>
+    <string name="composer_redo">Повторить</string>
+    <string name="composer_schedule">Запланировать отправку</string>
+    <string name="composer_restricted">Вы не можете отправлять сообщения в этом чате</string>
+    <string name="composer_not_member">Вы не состоите в этой группе</string>
+    <string name="composer_join_group">Вступить в группу</string>
+    <string name="composer_join_channel">Подписаться</string>
+    <string name="composer_request_to_join">Подать заявку</string>
+    <string name="composer_message_channel">Написать каналу</string>
+    <string name="composer_message_channel_paid">Написать · %1$s ★</string>
+    <plurals name="composer_message_channel_paid_description">
+        <item quantity="one">Написать каналу, %d звезда Telegram за сообщение</item>
+        <item quantity="few">Написать каналу, %d звезды Telegram за сообщение</item>
+        <item quantity="many">Написать каналу, %d звёзд Telegram за сообщение</item>
+        <item quantity="other">Написать каналу, %d звёзд Telegram за сообщение</item>
+    </plurals>
+    <plurals name="composer_channel_charges">
+        <item quantity="one">Этот канал взимает %d ★ за сообщение. Pingogram пока не поддерживает оплату.</item>
+        <item quantity="few">Этот канал взимает %d ★ за сообщение. Pingogram пока не поддерживает оплату.</item>
+        <item quantity="many">Этот канал взимает %d ★ за сообщение. Pingogram пока не поддерживает оплату.</item>
+        <item quantity="other">Этот канал взимает %d ★ за сообщение. Pingogram пока не поддерживает оплату.</item>
+    </plurals>
+    <string name="composer_join_request_sent">Заявка отправлена. Вы сможете присоединиться, когда администратор её одобрит.</string>
+    <string name="composer_join_refused">Нельзя присоединиться к этому чату через Pingogram.</string>
+    <string name="composer_format_bold">Жирный</string>
+    <string name="composer_format_italic">Курсив</string>
+    <string name="composer_format_underline">Подчёркнутый</string>
+    <string name="composer_format_strikethrough">Зачёркнутый</string>
+    <string name="composer_format_monospace">Моноширинный</string>
+    <string name="composer_format_spoiler">Скрытый</string>
+    <string name="composer_format_link">Ссылка</string>
+    <string name="composer_link_title">Добавить ссылку</string>
+    <string name="composer_link_edit_title">Изменить ссылку</string>
+    <string name="composer_link_address">Адрес</string>
+    <string name="composer_link_save">Сохранить</string>
+    <string name="composer_link_remove">Удалить</string>
+    <string name="composer_cancel">Отмена</string>
+    <string name="composer_schedule_next">Далее</string>
+    <string name="composer_schedule_back">Назад</string>
+    <string name="composer_schedule_confirm">Запланировать</string>
+    <string name="composer_schedule_past">Выберите время в будущем</string>
+    <string name="composer_schedule_repeat">Повторять</string>
+    <string name="composer_schedule_repeat_never">Никогда</string>
+    <string name="composer_scheduled">Отправка запланирована на %1$s</string>
+    <string name="composer_reply_cancel">Отменить ответ</string>
+    <string name="composer_edit_title">Редактирование</string>
+    <string name="composer_edit_cancel">Отменить редактирование</string>
+    <string name="composer_edit_save">Сохранить изменения</string>
+    <string name="composer_bar_show">Показать сообщение</string>
+
+    <!-- Отправка от имени -->
+    <string name="send_as_button">Отправлять от имени %1$s</string>
+    <string name="send_as_title">Отправлять сообщения от имени</string>
+    <string name="send_as_account">Ваш аккаунт</string>
+    <string name="send_as_channel">Канал</string>
+    <string name="send_as_anonymous">Анонимный администратор</string>
+    <string name="send_as_group">Группа</string>
+    <string name="send_as_needs_premium">Нужен Telegram Premium</string>
+
+    <!-- Боты -->
+    <string name="bot_commands_button">Команды бота</string>
+    <string name="bot_mini_app_button">%1$s, мини-приложение</string>
+    <string name="bot_mini_apps_unsupported">Pingogram пока не умеет открывать мини-приложения</string>
+    <string name="bot_commands_title">Команды</string>
+    <string name="bot_commands_search">Поиск команд</string>
+    <string name="bot_commands_none_found">Команды не найдены</string>
+    <string name="bot_command_insert">Вставить %1$s</string>
+    <plurals name="bot_command_suggestions">
+        <item quantity="one">%d команда</item>
+        <item quantity="few">%d команды</item>
+        <item quantity="many">%d команд</item>
+        <item quantity="other">%d команд</item>
+    </plurals>
+    <string name="composer_insert_snippet">Вставить шаблон</string>
+    <string name="snippets_sheet_title">Шаблоны</string>
+    <plurals name="snippet_suggestions">
+        <item quantity="one">%d шаблон</item>
+        <item quantity="few">%d шаблона</item>
+        <item quantity="many">%d шаблонов</item>
+        <item quantity="other">%d шаблонов</item>
+    </plurals>
+    <string name="bot_start">Начать</string>
+    <string name="inline_result_send">Отправить</string>
+    <string name="inline_result_article">Статья</string>
+    <string name="inline_result_venue">Место</string>
+    <string name="inline_results_empty">Нет результатов</string>
+    <string name="inline_results_failed">Не удалось загрузить результаты</string>
+    <string name="inline_results_retry">Повторить</string>
+    <plurals name="inline_results_title">
+        <item quantity="one">%1$s, %2$d результат</item>
+        <item quantity="few">%1$s, %2$d результата</item>
+        <item quantity="many">%1$s, %2$d результатов</item>
+        <item quantity="other">%1$s, %2$d результатов</item>
+    </plurals>
+    <string name="inline_games_unsupported">Pingogram пока не поддерживает игры</string>
+    <string name="inline_location_title">Поделиться геопозицией с %1$s?</string>
+    <string name="inline_location_body">%1$s запрашивает ваше местоположение, чтобы показать результаты рядом. Геопозиция передаётся только этому боту вместе с вашим запросом. После перезапуска Pingogram спросит снова.</string>
+    <string name="inline_location_share">Поделиться геопозицией</string>
+    <string name="bot_intro_title">Что умеет этот бот?</string>
+
+    <!-- Панель эмодзи, стикеров и GIF -->
+    <string name="panel_open">Эмодзи и стикеры</string>
+    <string name="panel_keyboard">Показать клавиатуру</string>
+    <string name="panel_tab_emoji">Эмодзи</string>
+    <string name="panel_tab_stickers">Стикеры</string>
+    <string name="panel_tab_gifs">GIF</string>
+    <string name="panel_gifs_search">Поиск GIF</string>
+    <string name="chat_gif_caption_note">Ваш текст станет подписью к GIF</string>
+    <string name="chat_gif_caption_below_description">Подпись под GIF</string>
+    <string name="chat_gif_caption_above_description">Подпись над GIF</string>
+    <string name="chat_gif_caption_below">Внизу</string>
+    <string name="chat_gif_caption_above">Вверху</string>
+    <string name="panel_gifs_clear">Очистить поиск</string>
+    <string name="panel_gifs_empty_title">Нет сохранённых GIF</string>
+    <string name="panel_gifs_empty_body">Отправленные GIF появятся здесь. Воспользуйтесь поиском выше, чтобы найти нужный.</string>
+    <string name="panel_gifs_no_results">GIF не найдены</string>
+    <string name="panel_gifs_error_title">Не удалось загрузить GIF</string>
+    <string name="panel_gifs_retry">Повторить</string>
+    <string name="panel_gifs_send">Отправить</string>
+    <string name="panel_gifs_remove">Удалить из сохранённых GIF</string>
+    <string name="panel_backspace">Удалить</string>
+    <string name="panel_emoji_recent">Недавние</string>
+    <string name="panel_emoji_smileys">Смайлы и эмоции</string>
+    <string name="panel_emoji_people">Люди</string>
+    <string name="panel_emoji_animals">Животные и природа</string>
+    <string name="panel_emoji_food">Еда и напитки</string>
+    <string name="panel_emoji_travel">Путешествия и места</string>
+    <string name="panel_emoji_activities">Занятия</string>
+    <string name="panel_emoji_objects">Предметы</string>
+    <string name="panel_emoji_symbols">Символы</string>
+    <string name="panel_emoji_flags">Флаги</string>
+    <string name="panel_stickers_favorites">Избранные</string>
+    <string name="panel_stickers_recent">Недавние</string>
+    <string name="panel_stickers_empty_title">Стикеров пока нет</string>
+    <string name="panel_stickers_empty_body">Наборы стикеров, добавленные в Telegram, появятся здесь.</string>
+    <string name="panel_stickers_error_title">Не удалось загрузить стикеры</string>
+    <string name="panel_stickers_retry">Повторить</string>
+    <string name="panel_sticker_send">Отправить</string>
+
+    <!-- Голосовые сообщения и расшифровка -->
+    <string name="voice_record">Записать голосовое сообщение</string>
+    <string name="voice_record_action">Записать</string>
+    <string name="voice_slide_to_cancel">Смахните для отмены</string>
+    <string name="voice_slide_to_lock">Потяните вверх, чтобы продолжить запись</string>
+    <string name="voice_send">Отправить голосовое сообщение</string>
+    <string name="voice_delete">Удалить запись</string>
+    <string name="voice_state_recording">Идёт запись</string>
+    <string name="voice_state_paused">Пауза</string>
+    <string name="voice_pause">Приостановить запись</string>
+    <string name="voice_resume">Продолжить запись</string>
+    <string name="voice_trim_description">Обрезка: с %1$s до %2$s из %3$s</string>
+    <string name="voice_trim_start_later">Начать на секунду позже</string>
+    <string name="voice_trim_start_earlier">Начать на секунду раньше</string>
+    <string name="voice_trim_end_earlier">Закончить на секунду раньше</string>
+    <string name="voice_trim_end_later">Закончить на секунду позже</string>
+    <string name="transcription_transcribe">Расшифровать голосовое сообщение</string>
+    <string name="transcription_transcribe_video">Расшифровать видеосообщение</string>
+    <string name="transcription_hide">Скрыть текст</string>
+    <string name="transcription_transcribing">Расшифровка на этом телефоне…</string>
+    <string name="transcription_on_this_phone">На этом телефоне</string>
+    <string name="transcription_automatic">Расшифровано автоматически</string>
+    <string name="transcription_show_more">Показать полностью</string>
+    <string name="transcription_no_words">Слова не распознаны</string>
+    <string name="transcription_unavailable">Недоступно на этом устройстве.</string>
+    <string name="transcription_language_settings">Настройки языка Android</string>
+    <string name="transcription_failed">Не удалось расшифровать это сообщение.</string>
+    <string name="transcription_try_again">Повторить</string>
+    <string name="transcription_a11y_text">Текст, расшифрованный на этом телефоне: %1$s</string>
+    <string name="transcription_permission_rationale">Android разрешает приложениям использовать распознавание речи только при наличии доступа к микрофону. Pingogram при этом ничего не записывает.</string>
+    <string name="transcription_permission_allow">Разрешить</string>
+    <string name="transcription_permission_denied">Разрешите доступ к микрофону в настройках, чтобы расшифровывать голосовые сообщения</string>
+    <string name="transcription_permission_settings">Настройки</string>
+    <string name="transcription_no_settings">На этом телефоне нет раздела языков распознавания речи</string>
+    <string name="voice_permission_rationale">Для голосовых сообщений нужен доступ к микрофону</string>
+    <string name="voice_permission_allow">Разрешить</string>
+    <string name="voice_permission_denied">Разрешите доступ к микрофону в настройках, чтобы записывать голосовые сообщения</string>
+    <string name="voice_permission_settings">Настройки</string>
+    <string name="voice_hold_to_record">Удерживайте для записи, отпустите для отправки</string>
+    <string name="voice_recording_failed">Не удалось начать запись. Возможно, микрофон занят другим приложением.</string>
+
+    <!-- Меню вложений -->
+    <string name="attach">Прикрепить</string>
+    <string name="attach_gallery">Галерея</string>
+    <string name="attach_camera">Камера</string>
+    <string name="attach_file">Файл</string>
+    <string name="attach_location">Геопозиция</string>
+    <string name="attach_contact">Контакт</string>
+    <string name="attach_poll">Опрос</string>
+    <string name="attach_more">Ещё</string>
+    <string name="attach_no_camera_app">Приложение камеры не найдено</string>
+    <string name="attach_no_picker_app">Не найдено приложение для выбора</string>
+    <plurals name="attach_preview_photos">
+        <item quantity="one">%d фото</item>
+        <item quantity="few">%d фото</item>
+        <item quantity="many">%d фото</item>
+        <item quantity="other">%d фото</item>
+    </plurals>
+    <plurals name="attach_preview_videos">
+        <item quantity="one">%d видео</item>
+        <item quantity="few">%d видео</item>
+        <item quantity="many">%d видео</item>
+        <item quantity="other">%d видео</item>
+    </plurals>
+    <plurals name="attach_preview_items">
+        <item quantity="one">%d элемент</item>
+        <item quantity="few">%d элемента</item>
+        <item quantity="many">%d элементов</item>
+        <item quantity="other">%d элементов</item>
+    </plurals>
+    <plurals name="attach_preview_files">
+        <item quantity="one">%d файл</item>
+        <item quantity="few">%d файла</item>
+        <item quantity="many">%d файлов</item>
+        <item quantity="other">%d файлов</item>
+    </plurals>
+    <string name="attach_original">Отправить без сжатия</string>
+    <string name="attach_original_summary">Как файлы, в исходном размере и качестве. Данные о геопозиции и камере удаляются.</string>
+    <string name="attach_caption">Добавить подпись</string>
+    <string name="attach_item_photo">Фото %1$d из %2$d</string>
+    <string name="attach_item_video">Видео %1$d из %2$d, %3$s</string>
+    <string name="attach_item_preparing">Подготовка элемента %1$d из %2$d</string>
+    <string name="attach_item_file">Файл %1$s</string>
+    <string name="attach_remove">Удалить %1$s</string>
+    <string name="attach_cancel_upload">Отменить отправку</string>
+
+    <!-- Отправка геопозиции -->
+    <string name="location_title">Отправить геопозицию</string>
+    <string name="location_permission_body">Pingogram использует вашу геопозицию только для отправки в этот чат и только пока открыто это окно.</string>
+    <string name="location_permission_continue">Продолжить</string>
+    <string name="location_permission_denied_body">Чтобы отправить геопозицию, разрешите Pingogram доступ к ней в настройках приложения.</string>
+    <string name="location_permission_settings">Открыть настройки</string>
+    <string name="location_not_now">Не сейчас</string>
+    <string name="location_searching">Определение местоположения…</string>
+    <string name="location_refining">Уточнение координат…</string>
+    <string name="location_accuracy">Точность до %1$s</string>
+    <string name="location_found_description">%1$s. %2$s</string>
+    <string name="location_approximate">Приблизительная геопозиция</string>
+    <string name="location_use_precise">Использовать точную геопозицию</string>
+    <string name="location_open_in_maps">Открыть на карте</string>
+    <string name="location_not_found_title">Не удалось определить местоположение</string>
+    <string name="location_not_found_body">Проверьте, включена ли геолокация, или подойдите ближе к окну, затем попробуйте снова.</string>
+    <string name="location_try_again">Повторить</string>
+    <string name="location_north">%1$s° с. ш.</string>
+    <string name="location_south">%1$s° ю. ш.</string>
+    <string name="location_east">%1$s° в. д.</string>
+    <string name="location_west">%1$s° з. д.</string>
+    <string name="location_coordinates">%1$s, %2$s</string>
+    <string name="location_north_spoken">%1$s градуса северной широты</string>
+    <string name="location_south_spoken">%1$s градуса южной широты</string>
+    <string name="location_east_spoken">%1$s градуса восточной долготы</string>
+    <string name="location_west_spoken">%1$s градуса западной долготы</string>
+    <string name="location_off">Геолокация выключена</string>
+    <string name="location_off_settings">Настройки</string>
+
+    <!-- Создание опроса -->
+    <string name="poll_title">Новый опрос</string>
+    <string name="poll_question">Вопрос</string>
+    <string name="poll_options">Варианты ответа</string>
+    <string name="poll_option">Вариант %1$d</string>
+    <string name="poll_option_repeated">Такой вариант уже есть</string>
+    <string name="poll_add_option">Добавить вариант</string>
+    <string name="poll_remove_option">Удалить вариант %1$d</string>
+    <string name="poll_correct_option">Вариант %1$d — правильный ответ</string>
+    <string name="poll_choose_correct">Выберите правильные ответы</string>
+    <string name="poll_settings">Настройки</string>
+    <string name="poll_anonymous">Анонимное голосование</string>
+    <string name="poll_anonymous_channel">Опросы в каналах всегда анонимные</string>
+    <string name="poll_multiple">Выбор нескольких ответов</string>
+    <string name="poll_quiz">Режим викторины</string>
+    <string name="poll_quiz_note">Часть ответов правильные, а голос нельзя изменить</string>
+
+    <!-- Действия с сообщением, напоминания и закладки -->
+    <string name="message_actions">Действия с сообщением</string>
+    <string name="message_actions_close">Закрыть меню действий</string>
+    <string name="message_action_resend">Отправить снова</string>
+    <string name="message_action_reply">Ответить</string>
+    <string name="message_action_copy">Копировать текст</string>
+    <string name="message_action_listen">Прослушать</string>
+    <string name="message_action_forward">Переслать</string>
+    <string name="message_share">Поделиться</string>
+    <string name="message_action_bookmark">В закладки</string>
+    <string name="message_action_remind">Напомнить</string>
+    <string name="reminder_title">Напомнить</string>
+    <string name="reminder_when">Когда</string>
+    <string name="reminder_in_one_hour">Через 1 час</string>
+    <string name="reminder_this_evening">Сегодня вечером</string>
+    <string name="reminder_tomorrow_morning">Завтра утром</string>
+    <string name="reminder_next_week">На следующей неделе</string>
+    <string name="reminder_next_week_at">На следующей неделе · %1$s</string>
+    <string name="reminder_pick">Выбрать дату и время</string>
+    <string name="reminder_note">Заметка (необязательно)</string>
+    <string name="reminder_on_this_phone">Хранится на этом телефоне и не отправляется в Telegram.</string>
+    <string name="reminder_cancel">Отмена</string>
+    <string name="reminder_set">Сохранить напоминание</string>
+    <string name="reminder_delete">Удалить напоминание</string>
+    <string name="reminder_set_for">Напоминание установлено на %1$s</string>
+    <string name="reminder_undo">Отменить</string>
+    <string name="reminder_deleted">Напоминание удалено</string>
+    <string name="chat_bubble_reminder">Напоминание %1$s</string>
+    <string name="reminder_chip_open">Изменить напоминание</string>
+    <string name="drop_title">Перетащите, чтобы отправить в %1$s</string>
+    <string name="drop_media">Фото и видео. Перед отправкой можно добавить подпись.</string>
+    <string name="drop_files">Файлы. Перед отправкой можно добавить подпись.</string>
+    <string name="bookmark_title">Закладка</string>
+    <string name="bookmark_tags">Теги</string>
+    <string name="bookmark_new_tag">Новый тег</string>
+    <string name="bookmark_tag_name">Название тега</string>
+    <string name="bookmark_add_tag">Добавить</string>
+    <string name="bookmark_note">Заметка (необязательно)</string>
+    <string name="bookmark_on_this_phone">Закладки хранятся на этом телефоне и никогда не отправляются в Telegram. Собственные теги Избранного в Telegram работают отдельно и требуют Telegram Premium.</string>
+    <string name="bookmark_cancel">Отмена</string>
+    <string name="bookmark_save">Сохранить</string>
+    <string name="bookmark_remove">Удалить закладку</string>
+    <string name="bookmark_saved">Добавлено в закладки</string>
+    <string name="bookmark_removed">Закладка удалена</string>
+    <string name="bookmarks_title">Закладки</string>
+    <string name="bookmarks_back">Назад</string>
+    <string name="bookmarks_all">Все</string>
+    <plurals name="bookmarks_saved">
+        <item quantity="one">%d закладка на этом телефоне</item>
+        <item quantity="few">%d закладки на этом телефоне</item>
+        <item quantity="many">%d закладок на этом телефоне</item>
+        <item quantity="other">%d закладок на этом телефоне</item>
+    </plurals>
+    <string name="bookmarks_open_in_chat">Открыть в чате</string>
+    <string name="bookmarks_undo">Отменить</string>
+    <string name="bookmarks_empty_title">Закладок пока нет</string>
+    <string name="bookmarks_empty_body">Нажмите и удерживайте сообщение, затем выберите «В закладки», чтобы сохранить его здесь с тегами и заметкой. Закладки хранятся на этом телефоне.</string>
+    <plurals name="saved_bookmarks_card">
+        <item quantity="one">Закладки · %d</item>
+        <item quantity="few">Закладки · %d</item>
+        <item quantity="many">Закладки · %d</item>
+        <item quantity="other">Закладки · %d</item>
+    </plurals>
+    <string name="saved_bookmarks_on_this_phone">Из всех ваших чатов, хранятся на этом телефоне</string>
+    <string name="bookmarks_edit_tags">Изменить теги</string>
+    <string name="bookmarks_search">Поиск по закладкам</string>
+    <string name="bookmarks_no_matches">Закладки не найдены</string>
+    <string name="bookmark_tags_title">Изменить теги</string>
+    <string name="bookmark_tags_footer">Теги отображаются в этом порядке при добавлении закладки и на странице «Закладки». Они хранятся на этом телефоне.</string>
+    <plurals name="bookmark_tag_count">
+        <item quantity="one">%d закладка</item>
+        <item quantity="few">%d закладки</item>
+        <item quantity="many">%d закладок</item>
+        <item quantity="other">%d закладок</item>
+    </plurals>
+    <string name="bookmark_tag_rename">Переименовать %1$s</string>
+    <string name="bookmark_tag_delete">Удалить %1$s</string>
+    <string name="bookmark_tag_move_up">Переместить вверх</string>
+    <string name="bookmark_tag_move_down">Переместить вниз</string>
+    <string-array name="bookmark_tag_colors">
+        <item>Цвет: красный</item>
+        <item>Цвет: оранжевый</item>
+        <item>Цвет: фиолетовый</item>
+        <item>Цвет: зелёный</item>
+        <item>Цвет: бирюзовый</item>
+        <item>Цвет: синий</item>
+        <item>Цвет: розовый</item>
+        <item>Цвет: золотой</item>
+    </string-array>
+    <string name="bookmark_tag_delete_title">Удалить «%1$s»?</string>
+    <plurals name="bookmark_tag_delete_others">
+        <item quantity="one">У %d закладки сохранятся остальные теги.</item>
+        <item quantity="few">У %d закладок сохранятся остальные теги.</item>
+        <item quantity="many">У %d закладок сохранятся остальные теги.</item>
+        <item quantity="other">У %d закладок сохранятся остальные теги.</item>
+    </plurals>
+    <plurals name="bookmark_tag_delete_alone">
+        <item quantity="one">%d закладка только с этим тегом останется без тега.</item>
+        <item quantity="few">%d закладки только с этим тегом останутся без тега.</item>
+        <item quantity="many">%d закладок только с этим тегом останутся без тега.</item>
+        <item quantity="other">%d закладок только с этим тегом останутся без тега.</item>
+    </plurals>
+    <string name="bookmark_tag_delete_kept">Ни одна закладка не будет удалена.</string>
+    <string name="bookmark_tag_delete_unused">Этот тег не используется ни в одной закладке.</string>
+    <string name="bookmark_tag_delete_confirm">Удалить тег</string>
+    <string name="bookmark_tag_deleted">Тег «%1$s» удалён</string>
+    <string name="bookmark_tags_empty_title">Тегов пока нет</string>
+    <string name="bookmark_tags_empty_body">Теги помогают упорядочивать закладки. Создайте тег здесь или при добавлении сообщения в закладки.</string>
+    <string name="message_action_edit">Изменить</string>
+    <string name="message_action_pin">Закрепить</string>
+    <string name="message_action_pin_for_self">Закрепить только у меня</string>
+    <string name="message_action_unpin">Открепить</string>
+    <string name="message_action_delete">Удалить</string>
+    <string name="message_reaction_add">Поставить реакцию %1$s</string>
+    <string name="message_reaction_remove">Убрать реакцию %1$s</string>
+    <plurals name="message_reaction_count">
+        <item quantity="one">%1$s, %2$d реакция</item>
+        <item quantity="few">%1$s, %2$d реакции</item>
+        <item quantity="many">%1$s, %2$d реакций</item>
+        <item quantity="other">%1$s, %2$d реакций</item>
+    </plurals>
+    <string name="message_reactions_more">Ещё реакции</string>
+    <string name="message_reactions_all">Все реакции</string>
+    <string name="reaction_picker_title">Реакции</string>
+    <string name="reaction_picker_back">Назад к действиям с сообщением</string>
+    <string name="reaction_picker_on_message">На этом сообщении</string>
+    <string name="reaction_picker_top">Часто используемые</string>
+    <string name="reaction_picker_recent">Недавние</string>
+    <string name="reaction_picker_popular">Популярные</string>
+    <string name="message_copy_label">Текст сообщения</string>
+    <string name="message_copied">Текст скопирован</string>
+    <string name="message_action_unavailable">Это действие больше недоступно для данного сообщения</string>
+    <string name="message_delete_title">Удалить сообщение?</string>
+    <plurals name="message_delete_title_many">
+        <item quantity="one">Удалить %d сообщение?</item>
+        <item quantity="few">Удалить %d сообщения?</item>
+        <item quantity="many">Удалить %d сообщений?</item>
+        <item quantity="other">Удалить %d сообщений?</item>
+    </plurals>
+    <string name="message_delete_for_me_body">Сообщение будет удалено только у вас.</string>
+    <string name="message_delete_for_everyone_body">Сообщение будет удалено у всех участников чата.</string>
+    <string name="message_delete_choice_body">Сообщение будет удалено у вас.</string>
+    <string name="message_delete_also_for">Также удалить у %1$s</string>
+    <string name="message_delete_for_everyone">Удалить для всех</string>
+    <string name="message_delete_confirm">Удалить</string>
+    <string name="message_delete_cancel">Отмена</string>
+
+    <!-- Пересылка сообщений -->
+    <string name="forward_title">Переслать</string>
+    <plurals name="forward_title_many">
+        <item quantity="one">Переслать %d сообщение</item>
+        <item quantity="few">Переслать %d сообщения</item>
+        <item quantity="many">Переслать %d сообщений</item>
+        <item quantity="other">Переслать %d сообщений</item>
+    </plurals>
+    <plurals name="forward_selected">
+        <item quantity="one">Выбран %d чат</item>
+        <item quantity="few">Выбрано %d чата</item>
+        <item quantity="many">Выбрано %d чатов</item>
+        <item quantity="other">Выбрано %d чатов</item>
+    </plurals>
+    <string name="forward_search">Поиск чатов</string>
+    <string name="forward_search_clear">Очистить поиск</string>
+    <string name="forward_no_chats">Нет чатов для пересылки</string>
+    <string name="forward_nothing_found">Чаты не найдены</string>
+    <string name="forward_hide_sender">Скрыть имя отправителя</string>
+    <string name="forward_hide_captions">Скрыть подписи</string>
+    <string name="forward_comment">Добавить комментарий</string>
+    <string name="forward_send">Отправить</string>
+    <plurals name="forward_send_description">
+        <item quantity="one">Отправить в %d чат</item>
+        <item quantity="few">Отправить в %d чата</item>
+        <item quantity="many">Отправить в %d чатов</item>
+        <item quantity="other">Отправить в %d чатов</item>
+    </plurals>
+    <plurals name="forward_done">
+        <item quantity="one">Переслано в %d чат</item>
+        <item quantity="few">Переслано в %d чата</item>
+        <item quantity="many">Переслано в %d чатов</item>
+        <item quantity="other">Переслано в %d чатов</item>
+    </plurals>
+    <string name="forward_done_to">Переслано в %1$s</string>
+    <string name="forward_open_chat">Открыть</string>
+    <plurals name="forward_failed_some">
+        <item quantity="one">Не переслано в %1$d чат. %2$s</item>
+        <item quantity="few">Не переслано в %1$d чата. %2$s</item>
+        <item quantity="many">Не переслано в %1$d чатов. %2$s</item>
+        <item quantity="other">Не переслано в %1$d чатов. %2$s</item>
+    </plurals>
+
+    <!-- Отправка из других приложений -->
+    <string name="share_title">Отправить</string>
+    <plurals name="share_media">
+        <item quantity="one">%d фото или видео</item>
+        <item quantity="few">%d фото и видео</item>
+        <item quantity="many">%d фото и видео</item>
+        <item quantity="other">%d фото и видео</item>
+    </plurals>
+    <plurals name="share_files">
+        <item quantity="one">%d файл</item>
+        <item quantity="few">%d файла</item>
+        <item quantity="many">%d файлов</item>
+        <item quantity="other">%d файлов</item>
+    </plurals>
+    <string name="share_story">1 история</string>
+    <string name="share_voice_title">Записать голосовое сообщение</string>
+    <string name="share_voice_hint">Нажмите на чат, чтобы сразу начать запись</string>
+    <string name="share_text_description">Отправляемый текст: %1$s</string>
+    <string name="share_no_chats">Нет чатов для отправки</string>
+    <string name="share_open_chat">Открыть чат</string>
+    <string name="share_open_chat_hint">Вы сможете проверить и дополнить сообщение перед отправкой</string>
+    <string name="share_comment">Добавить комментарий</string>
+    <string name="share_send">Отправить</string>
+    <plurals name="share_done">
+        <item quantity="one">Отправлено в %d чат</item>
+        <item quantity="few">Отправлено в %d чата</item>
+        <item quantity="many">Отправлено в %d чатов</item>
+        <item quantity="other">Отправлено в %d чатов</item>
+    </plurals>
+    <plurals name="share_failed_some">
+        <item quantity="one">Не отправлено в %1$d из %2$d чатов. %3$s</item>
+        <item quantity="few">Не отправлено в %1$d из %2$d чатов. %3$s</item>
+        <item quantity="many">Не отправлено в %1$d из %2$d чатов. %3$s</item>
+        <item quantity="other">Не отправлено в %1$d из %2$d чатов. %3$s</item>
+    </plurals>
+    <string name="chat_call">Позвонить</string>
+    <string name="chat_call_back">Перезвонить</string>
+    <string name="chat_muted_message">Сообщение от %1$s · скрытое слово · Нажмите, чтобы показать</string>
+    <string name="chat_muted_show">Показать сообщение</string>
+    <string name="chat_join_group_call">Присоединиться</string>
+
+    <!-- Кнопки ботов под сообщениями -->
+    <string name="bot_button_link_action">%1$s, открывает ссылку</string>
+    <string name="bot_button_inline_action">%1$s, запускает встроенный запрос</string>
+    <plurals name="bot_buttons_count">
+        <item quantity="one">%d кнопка</item>
+        <item quantity="few">%d кнопки</item>
+        <item quantity="many">%d кнопок</item>
+        <item quantity="other">%d кнопок</item>
+    </plurals>
+    <string name="bot_unsupported_game">Pingogram пока не умеет открывать игры</string>
+    <string name="bot_unsupported_payment">Pingogram пока не поддерживает оплату</string>
+    <string name="bot_unsupported_inline_link">Pingogram пока не поддерживает эту кнопку</string>
+    <string name="bot_alert_ok">ОК</string>
+    <string name="bot_link_title">Открыть эту ссылку?</string>
+    <string name="bot_link_open">Открыть</string>
+    <string name="bot_dialog_cancel">Отмена</string>
+    <string name="bot_login_title">Открыть %1$s?</string>
+    <string name="bot_login_text">%1$s может авторизовать вас на %2$s через ваш аккаунт Telegram, передав имя, имя пользователя и фото.</string>
+    <string name="bot_login_as">Войти как %1$s</string>
+    <string name="bot_login_write">Разрешить %1$s отправлять мне сообщения</string>
+    <string name="bot_password_title">Введите пароль</string>
+    <string name="bot_password_text">%1$s запрашивает ваш пароль двухэтапной аутентификации для подтверждения этого действия.</string>
+    <string name="bot_password_label">Пароль</string>
+    <string name="bot_password_confirm">Подтвердить</string>
+    <string name="bot_chats_title">Выберите чат</string>
+    <string name="bot_chats_query">Запрос %1$s будет вставлен в поле ввода выбранного чата. Ничего не отправится, пока вы сами не отправите.</string>
+    <string name="bot_chats_none">Нет чатов, где можно использовать этого бота</string>
+
+    <!-- Поиск по чату -->
+    <string name="search_open">Поиск по чату</string>
+    <string name="search_placeholder">Поиск</string>
+    <string name="search_close">Закрыть поиск</string>
+    <string name="search_clear">Очистить поиск</string>
+    <string name="search_older">Более ранний результат</string>
+    <string name="search_newer">Более новый результат</string>
+    <string name="search_position">%1$d из %2$d</string>
+    <string name="search_position_more">%1$d из %2$d+</string>
+    <string name="search_no_results">Нет результатов</string>
+    <string name="search_searching">Поиск…</string>
+    <string name="search_failed">Не удалось выполнить поиск</string>
+    <string name="search_retry">Повторить</string>
+    <string name="search_by_sender">Поиск по отправителю</string>
+    <string name="search_jump_to_date">Перейти к дате</string>
+    <string name="search_sender_chip">Сообщения от %1$s</string>
+    <string name="search_sender_remove">Искать сообщения от всех</string>
+    <string name="search_sender_title">Искать сообщения от</string>
+    <string name="search_sender_search">Поиск участников</string>
+    <string name="search_sender_none">Участники не найдены</string>
+    <string name="search_sender_error">Не удалось загрузить участников</string>
+    <string name="search_sender_owner">Владелец</string>
+    <string name="search_sender_admin">Администратор</string>
+    <string name="chat_sender_channel">Канал</string>
+    <string name="search_date_title">Перейти к дате</string>
+    <string name="search_date_go">Перейти</string>
+    <string name="search_date_cancel">Отмена</string>
+    <string name="search_no_messages_for_day">В этот день и ранее сообщений нет</string>
+    <string name="chat_bubble_search_match">соответствует поиску</string>
+    <string name="chat_bubble_keyword_match">содержит слово из ваших уведомлений по ключевым словам</string>
+    <string name="bot_unsupported_managed_bot">Pingogram пока не умеет создавать ботов</string>
+    <string name="bot_keyboard_show">Показать клавиатуру бота</string>
+    <string name="bot_keyboard_hide">Показать клавиатуру</string>
+    <string name="bot_keyboard_pane">Клавиатура бота</string>
+    <string name="bot_phone_title">Поделиться номером телефона с %1$s?</string>
+    <string name="bot_phone_text">%1$s получит ваш номер телефона (%2$s) и ваше имя как контакт в этом чате.</string>
+    <string name="bot_phone_share">Поделиться</string>
+    <plurals name="bot_share_users_title">
+        <item quantity="one">Выберите до %1$d пользователя</item>
+        <item quantity="few">Выберите до %1$d пользователей</item>
+        <item quantity="many">Выберите до %1$d пользователей</item>
+        <item quantity="other">Выберите до %1$d пользователей</item>
+    </plurals>
+    <string name="bot_share_group_title">Выберите группу</string>
+    <string name="bot_share_channel_title">Выберите канал</string>
+    <string name="bot_share_users_note">%1$s получит выбранных пользователей с их именами, именами пользователей и фото, если они их не скрыли.</string>
+    <string name="bot_share_chat_note">%1$s получит выбранный чат с его названием, именем пользователя и фото.</string>
+    <string name="bot_share_rights_note">Показаны только чаты, где вы являетесь администратором. Telegram проверит права администратора, запрошенные ботом, при отправке.</string>
+    <string name="bot_share_bot_admin_note">Если %1$s ещё не является администратором там, отправка назначит его администратором с запрошенными правами.</string>
+    <string name="bot_share_bot_member_note">Если %1$s нет в чате, отправка добавит его.</string>
+    <string name="bot_share_no_users">Никто не соответствует требованиям бота</string>
+    <string name="bot_share_no_chats">Ни один из ваших чатов не соответствует требованиям бота</string>
+    <string name="bot_share">Поделиться</string>
+    <string name="poll_quiz_required">Бот запрашивает викторину</string>
+    <string name="poll_regular_required">Бот запрашивает обычный опрос без правильного ответа</string>
+
+    <!-- Отложенные сообщения (ScheduledMessagesBar, ScheduledMessagesScreen) -->
+    <plurals name="scheduled_bar_count">
+        <item quantity="one">%d отложенное сообщение</item>
+        <item quantity="few">%d отложенных сообщения</item>
+        <item quantity="many">%d отложенных сообщений</item>
+        <item quantity="other">%d отложенных сообщений</item>
+    </plurals>
+    <string name="scheduled_bar_next">Следующее: %1$s</string>
+    <string name="scheduled_bar_open_label">показать отложенные сообщения</string>
+    <string name="scheduled_title">Отложенные сообщения</string>
+    <string name="scheduled_back">Назад</string>
+    <string name="scheduled_empty_title">Нет отложенных сообщений</string>
+    <string name="scheduled_empty_body">Запланированные в этом чате сообщения отображаются здесь до отправки. Чтобы запланировать сообщение, удерживайте кнопку отправки.</string>
+    <string name="scheduled_error_title">Не удалось загрузить отложенные сообщения</string>
+    <string name="scheduled_retry">Повторить</string>
+    <string name="scheduled_when_user_online">Когда %1$s появится в сети</string>
+    <string name="scheduled_when_online">Когда появится в сети</string>
+    <string name="scheduled_meta_when_online">Когда в сети</string>
+    <string name="scheduled_sends_at">Отправится %1$s</string>
+    <string name="scheduled_sends_when_user_online">Отправится, когда %1$s появится в сети</string>
+    <string name="scheduled_sends_when_online">Отправится, когда собеседник появится в сети</string>
+    <string name="scheduled_day_time">%1$s, %2$s</string>
+    <string name="scheduled_repeat_daily">Ежедневно</string>
+    <string name="scheduled_repeat_weekly">Еженедельно</string>
+    <string name="scheduled_repeat_two_weeks">Раз в 2 недели</string>
+    <string name="scheduled_repeat_monthly">Ежемесячно</string>
+    <string name="scheduled_repeat_three_months">Раз в 3 месяца</string>
+    <string name="scheduled_repeat_six_months">Раз в 6 месяцев</string>
+    <string name="scheduled_repeat_yearly">Ежегодно</string>
+    <plurals name="scheduled_repeat_days">
+        <item quantity="one">Каждый %d день</item>
+        <item quantity="few">Каждые %d дня</item>
+        <item quantity="many">Каждые %d дней</item>
+        <item quantity="other">Каждые %d дней</item>
+    </plurals>
+    <plurals name="scheduled_repeat_minutes">
+        <item quantity="one">Каждую %d минуту</item>
+        <item quantity="few">Каждые %d минуты</item>
+        <item quantity="many">Каждые %d минут</item>
+        <item quantity="other">Каждые %d минут</item>
+    </plurals>
+    <string name="scheduled_bubble_repeats">повтор: %1$s</string>
+    <string name="scheduled_action_send_now">Отправить сейчас</string>
+    <string name="scheduled_action_reschedule">Изменить время</string>
+    <string name="scheduled_action_edit">Изменить</string>
+    <string name="scheduled_action_copy">Копировать текст</string>
+    <string name="scheduled_action_delete">Удалить</string>
+    <string name="scheduled_delete_title">Удалить отложенное сообщение?</string>
+    <string name="scheduled_delete_body">Оно не будет отправлено.</string>
+    <string name="scheduled_delete_confirm">Удалить</string>
+    <string name="scheduled_delete_cancel">Отмена</string>
+    <string name="scheduled_sent">Сообщение отправлено</string>
+    <string name="scheduled_deleted">Отложенное сообщение удалено</string>
+    <string name="scheduled_rescheduled">Отправка перенесена на %1$s</string>
+    <string name="scheduled_message_gone">Это сообщение уже было отправлено или удалено</string>
+    <string name="chat_wave">Помахать</string>
+    <string name="panel_sticker_suggestions">Подсказки стикеров</string>
+
+    <!-- Приветственное сообщение и ИИ-редактор -->
+    <string name="welcome_pack_label">Приветственное сообщение · видите только вы</string>
+    <string name="welcome_pack_title">Приветственное сообщение</string>
+    <string name="welcome_pack_got_it">Понятно</string>
+    <string name="welcome_pack_open">Открыть приветственное сообщение</string>
+    <string name="ai_editor_menu">Редактировать с ИИ</string>
+    <string name="ai_editor_title">Редактировать с ИИ</string>
+    <string name="ai_editor_consent_text">ИИ Telegram может исправить, переписать или перевести ваш текст. Текст отправляется ИИ Telegram только при нажатии «Исправить», «Переписать» или «Перевести». Ничего не отправится в чат, пока вы сами не отправите сообщение.</string>
+    <string name="ai_editor_not_now">Не сейчас</string>
+    <string name="ai_editor_continue">Продолжить</string>
+    <string name="ai_editor_mode_fix">Исправить</string>
+    <string name="ai_editor_mode_rewrite">Переписать</string>
+    <string name="ai_editor_mode_translate">Перевести</string>
+    <string name="ai_editor_action_fix">Исправить текст</string>
+    <string name="ai_editor_action_rewrite">Переписать</string>
+    <string name="ai_editor_action_translate">Перевести</string>
+    <string name="ai_editor_style">Стиль</string>
+    <string name="ai_editor_keep_style">Сохранить стиль</string>
+    <string name="ai_editor_custom_style">%1$s · свой</string>
+    <string name="ai_editor_no_styles">Telegram ещё не загрузил стили.</string>
+    <string name="ai_editor_language">Перевести на</string>
+    <string name="ai_editor_add_emoji">Добавить эмодзи</string>
+    <string name="ai_editor_working">ИИ Telegram работает…</string>
+    <string name="ai_editor_note">Ничего не отправится в чат, пока вы сами не отправите сообщение. Кнопка «Использовать» подставит результат в поле ввода.</string>
+    <string name="ai_editor_cancel">Отмена</string>
+    <string name="ai_editor_use">Использовать</string>
+    <string name="ai_editor_result_description">Результат: %1$s</string>
+    <plurals name="ai_editor_changes">
+        <item quantity="one">%d изменение</item>
+        <item quantity="few">%d изменения</item>
+        <item quantity="many">%d изменений</item>
+        <item quantity="other">%d изменений</item>
+    </plurals>
+    <string name="ai_editor_used">Текст заменён</string>
+    <string name="ai_editor_undo">Отменить</string>
+    <string name="ai_style_custom">Пользовательский стиль</string>
+    <plurals name="ai_style_used_by">
+        <item quantity="one">Пользовательский стиль · использует %1$s человек</item>
+        <item quantity="few">Пользовательский стиль · используют %1$s человека</item>
+        <item quantity="many">Пользовательский стиль · используют %1$s человек</item>
+        <item quantity="other">Пользовательский стиль · используют %1$s человек</item>
+    </plurals>
+    <plurals name="ai_style_limit">
+        <item quantity="one">Можно добавить %d пользовательский стиль. В Telegram Premium лимит выше.</item>
+        <item quantity="few">Можно добавить до %d пользовательских стилей. В Telegram Premium лимит выше.</item>
+        <item quantity="many">Можно добавить до %d пользовательских стилей. В Telegram Premium лимит выше.</item>
+        <item quantity="other">Можно добавить до %d пользовательских стилей. В Telegram Premium лимит выше.</item>
+    </plurals>
+    <string name="ai_style_before">До</string>
+    <string name="ai_style_after">После</string>
+    <string name="ai_style_add">Добавить стиль</string>
+    <string name="ai_style_remove">Удалить стиль</string>
+    <string name="ai_style_close">Закрыть</string>
+    <string name="ai_style_not_found">Стиль не найден</string>
+    <string name="ai_style_try_again">Повторить</string>
+
+    <!-- Панель действий с новым собеседником -->
+    <string name="action_bar_not_contact_named">%1$s нет в ваших контактах</string>
+    <string name="action_bar_not_contact">Нет в ваших контактах</string>
+    <string name="action_bar_spam">Незнакомый пользователь добавил вас сюда</string>
+    <string name="action_bar_share_phone_title_named">%1$s не видит ваш номер телефона</string>
+    <string name="action_bar_share_phone_title">Этот контакт не видит ваш номер телефона</string>
+    <string name="action_bar_join_group_named">Заявка от %1$s в %2$s (%3$s)</string>
+    <string name="action_bar_join_channel_named">Заявка от %1$s в ваш канал %2$s (%3$s)</string>
+    <string name="action_bar_join_group">Заявка в %1$s (%2$s)</string>
+    <string name="action_bar_join_channel">Заявка в ваш канал %1$s (%2$s)</string>
+    <string name="action_bar_registered">Регистрация в Telegram: %1$s</string>
+    <string name="action_bar_phone_country">Номер телефона: %1$s</string>
+    <string name="action_bar_name_changed">Имя изменено: %1$s</string>
+    <string name="action_bar_photo_changed">Фото изменено: %1$s</string>
+    <string name="action_bar_block">Заблокировать</string>
+    <string name="action_bar_report">Пожаловаться</string>
+    <string name="action_bar_add_contact">Добавить контакт</string>
+    <string name="action_bar_share_phone">Поделиться номером телефона</string>
+    <string name="action_bar_close">Закрыть</string>
+    <string name="action_bar_cancel">Отмена</string>
+    <string name="action_bar_block_title_named">Заблокировать %1$s?</string>
+    <string name="action_bar_block_title">Заблокировать этого пользователя?</string>
+    <string name="action_bar_block_text">Пользователь не сможет писать или звонить вам. Разблокировать его можно в разделе «Конфиденциальность и безопасность».</string>
+    <string name="action_bar_blocked">Заблокировано</string>
+    <string name="action_bar_contact_added">Добавлено в контакты</string>
+    <string name="action_bar_phone_shared">Номер телефона отправлен</string>
+
+    <!-- Перетаскивание и совпадения по ключевым словам -->
+    <string name="drag_out_photo">Фото</string>
+    <string name="drag_out_video">Видео</string>
+    <string name="drag_out_file">Файл</string>
+    <plurals name="drag_out_items">
+        <item quantity="one">%d элемент</item>
+        <item quantity="few">%d элемента</item>
+        <item quantity="many">%d элементов</item>
+        <item quantity="other">%d элементов</item>
+    </plurals>
+    <string name="keyword_match_word">"Слово: %1$s · "</string>
+    <string name="keyword_match_position">%1$d из %2$d</string>
+    <string name="keyword_match_position_spoken">Совпадение %1$d из %2$d</string>
+    <string name="keyword_match_pane">Совпадения по ключевым словам</string>
+
+    <!-- Прослушивание публикаций и экран конфиденциальности -->
+    <string name="listen_pane">Прослушивание</string>
+    <string name="listen_position">Прослушивание · %1$d из %2$d</string>
+    <string name="listen_position_spoken">Публикация %1$d из %2$d</string>
+    <string name="listen_pause">Пауза</string>
+    <string name="listen_resume">Воспроизвести</string>
+    <string name="listen_next">Следующая публикация</string>
+    <string name="listen_stop">Остановить прослушивание</string>
+    <string name="listen_unread">Прослушать непрочитанные публикации</string>
+    <string name="listen_no_offline_voice">На этом телефоне нет голоса для чтения на этом языке офлайн</string>
+    <string name="listen_voices">Голоса</string>
+    <string name="listen_unavailable">Сейчас этот телефон не может читать вслух</string>
+    <string name="listen_nothing">Нечего читать вслух</string>
+    <string name="listen_not_loaded">Не удалось загрузить публикации</string>
+    <string name="keyword_match_older">Более раннее совпадение</string>
+    <string name="keyword_match_newer">Более новое совпадение</string>
+    <string name="keyword_match_close">Закрыть совпадения по ключевым словам</string>
+    <string name="chat_privacy_hidden">Сообщение от %1$s, скрыто экраном конфиденциальности</string>
+    <string name="chat_privacy_show">Показать</string>
+</resources>

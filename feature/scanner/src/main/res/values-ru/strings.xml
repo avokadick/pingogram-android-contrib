@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scanner_title">Сканировать QR-код</string>
+    <string name="scanner_close">Закрыть</string>
+    <string name="scanner_torch">Фонарик</string>
+    <string name="scanner_from_image">Сканировать с изображения</string>
+    <string name="scanner_hint_any">Наведите камеру на QR-код Telegram</string>
+    <string name="scanner_hint_device">Наведите камеру на QR-код, показанный в Telegram на компьютере</string>
+    <string name="scanner_rationale_title">Сканирование QR-кодов</string>
+    <string name="scanner_rationale_body">Pingogram использует камеру только для чтения QR-кодов. Всё, что видит камера, остаётся на вашем телефоне.</string>
+    <string name="scanner_denied_body">Чтобы сканировать камерой, разрешите Pingogram доступ к ней в настройках приложения. Вы также можете отсканировать QR-код с изображения.</string>
+    <string name="scanner_continue">Продолжить</string>
+    <string name="scanner_open_settings">Открыть настройки</string>
+    <string name="scanner_no_camera_title">Нет камеры</string>
+    <string name="scanner_no_camera_body">На этом устройстве нет камеры, доступной для Pingogram. Вы можете отсканировать QR-код с изображения.</string>
+    <string name="scanner_resolving">Открытие ссылки…</string>
+    <string name="scanner_not_telegram">Этот QR-код не является ссылкой Telegram</string>
+    <string name="scanner_not_login">Это не код для входа</string>
+    <string name="scanner_not_login_body">Откройте Telegram на компьютере, выберите вход по QR-коду и отсканируйте показанный код.</string>
+    <string name="scanner_login_code">Это код для входа</string>
+    <string name="scanner_login_code_body">Никому не показывайте его: кто-то может пытаться войти в ваш аккаунт.</string>
+    <string name="scanner_not_found">По этой ссылке ничего не найдено</string>
+    <string name="scanner_unsupported">Pingogram пока не умеет открывать такие ссылки</string>
+    <string name="scanner_no_code">QR-код не найден</string>
+    <string name="scanner_no_code_body">Выберите изображение, на котором QR-код чёткий и занимает большую часть кадра.</string>
+    <string name="scanner_image_unreadable">Не удалось прочитать это изображение</string>
+    <string name="scanner_failed">Не удалось открыть эту ссылку</string>
+    <string name="scanner_copy">Копировать</string>
+    <string name="scanner_scan_again">Сканировать снова</string>
+</resources>

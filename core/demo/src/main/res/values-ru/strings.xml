@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="demo_me_first_name">Сэм</string>
+    <string name="demo_me_last_name">Пример</string>
+
+    <string name="demo_ada_first_name">Ада</string>
+    <string name="demo_ada_last_name">Пример</string>
+    <string name="demo_ben_first_name">Бен</string>
+    <string name="demo_ben_last_name">Образец</string>
+    <string name="demo_chloe_first_name">Хлоя</string>
+    <string name="demo_chloe_last_name">Тест</string>
+    <string name="demo_dev_first_name">Дев</string>
+    <string name="demo_dev_last_name">Демо</string>
+    <string name="demo_finn_first_name">Финн</string>
+    <string name="demo_finn_last_name">Макет</string>
+    <string name="demo_dev_join_request">Увидел канал в тестовом посте.</string>
+    <string name="demo_finn_join_request">Хочу получать еженедельные новости, пожалуйста.</string>
+    <string name="demo_link_newsletter">Рассылка</string>
+    <string name="demo_stat_subscribers">Подписчики</string>
+    <string name="demo_stat_joined">Подписались</string>
+    <string name="demo_stat_left">Отписались</string>
+    <string name="demo_stat_views">Просмотры</string>
+    <string name="demo_stat_messages">Сообщения</string>
+    <string name="demo_bot_name">Тестовый бот</string>
+    <string name="demo_story_caption">Тестовая история, созданная на этом телефоне.</string>
+    <string name="demo_folder_unread">Непрочитанные</string>
+    <string name="demo_folder_unread_description">Чаты с непрочитанными сообщениями</string>
+    <string name="demo_folder_personal">Личные</string>
+    <string name="demo_folder_personal_description">Только чаты с людьми</string>
+    <string name="demo_ada_bio">Вымышленный профиль для демо. Любит поезда и чай.</string>
+
+    <string name="demo_group_title">Команда запуска</string>
+    <string name="demo_channel_title">Еженедельный пример</string>
+    <string name="demo_channel_description">Вымышленные новости для демо, раз в неделю.</string>
+    <string name="demo_folder_work">Работа</string>
+
+    <string name="demo_ada_hello">Привет! Добро пожаловать в демо 👋</string>
+    <string name="demo_ada_explain">Всё здесь — примеры данных, сохранённые на этом телефоне. Можете ответить: ваши сообщения останутся на этом устройстве.</string>
+    <string name="demo_me_reply_ada">Выглядит отлично!</string>
+    <string name="demo_ada_photo_caption">Вид из офиса</string>
+    <string name="demo_ada_formatting">Сообщения могут быть **жирными**, __курсивом__ или `кодом`, со ссылками вроде https://example.org</string>
+
+    <string name="demo_ben_slides">Сможешь посмотреть слайды до пятницы?</string>
+    <string name="demo_me_reply_ben">Конечно, пришлю заметки сегодня вечером.</string>
+    <string name="demo_chloe_agenda">Черновик повестки: цели, сроки, вопросы.</string>
+
+    <string name="demo_group_morning">Доброе утро, команда!</string>
+    <string name="demo_group_poll_question">Когда проведём встречу?</string>
+    <string name="demo_group_poll_monday">Понедельник</string>
+    <string name="demo_group_poll_wednesday">Среда</string>
+    <string name="demo_group_poll_friday">Пятница</string>
+    <string name="demo_group_spanish_translation">Кто-нибудь хочет кофе перед встречей?</string>
+    <string name="demo_sticker_set_pings">Пинги</string>
+    <string name="demo_sticker_set_shapes">Кольца</string>
+    <string name="demo_group_checklist">Чек-лист запуска: дизайн готов, тексты готовы, тестирование в процессе.</string>
+
+    <string name="demo_channel_welcome">Добро пожаловать в **Еженедельный пример** — канал вымышленных новостей.</string>
+    <string name="demo_channel_colors">Цвета этой недели.</string>
+    <string name="demo_rich_kicker">ЛОНГРИД</string>
+    <string name="demo_rich_title">Как устроен этот пост</string>
+    <string name="demo_rich_intro">Некоторые каналы публикуют статьи с заголовками, разделами, списками и фото. Нажмите на раздел, чтобы раскрыть его.</string>
+    <string name="demo_rich_section_inside">Что внутри</string>
+    <string name="demo_rich_item_headings">Заголовки и абзацы</string>
+    <string name="demo_rich_item_lists">Списки вроде этого</string>
+    <string name="demo_rich_item_photos">Фото, созданное на этом телефоне</string>
+    <string name="demo_rich_photo_caption">Вторая палитра этой недели.</string>
+    <string name="demo_rich_section_more">Ещё кое-что</string>
+    <string name="demo_rich_more">Разделы остаются открытыми или закрытыми так, как вы их оставили во время чтения.</string>
+    <string name="demo_channel_tip">Совет: нажмите и удерживайте сообщение, чтобы поставить реакцию или ответить.</string>
+
+    <string name="demo_saved_ideas">Идеи на выходные: прокатиться на велосипеде, испечь хлеб.</string>
+    <string name="demo_saved_note">Сохранённые здесь заметки остаются на этом телефоне.</string>
+
+    <string name="demo_dev_old">Спасибо за помощь в прошлом месяце!</string>
+
+    <string name="demo_forum_title">Книжный клуб</string>
+    <string name="demo_topic_general">Основная</string>
+    <string name="demo_topic_reading">Список чтения</string>
+    <string name="demo_topic_meetups">Встречи</string>
+    <string name="demo_forum_welcome">Добро пожаловать! Поздоровайтесь здесь, а для остального выберите тему.</string>
+    <string name="demo_forum_reading">В этом месяце читаем роман о смотрителе маяка. Кто с нами?</string>
+    <string name="demo_forum_reading_reply">Я! Уже на половине.</string>
+    <string name="demo_forum_meetup">Следующая встреча: в четверг в 19:00, в том же кафе, что и в прошлый раз.</string>
+
+    <string name="demo_discussion_title">Чат «Еженедельного примера»</string>
+    <string name="demo_comment_ada">Поздравляю с первым выпуском!</string>
+    <string name="demo_comment_ben">Подписался. Жду следующий.</string>
+
+    <string name="demo_photo_walks_title">Фотопрогулки</string>
+    <string name="demo_photo_walks_description">Прогулка с камерами каждое воскресное утро.</string>
+    <string name="demo_photo_walks_message">Воскресная прогулка: встречаемся у старой гавани в 9:00.</string>
+    <string name="demo_book_swap_title">Обмен книгами</string>
+    <string name="demo_book_swap_description">Принесите книгу, возьмите книгу. Новых участников одобряют администраторы.</string>
+    <string name="demo_news_title">Тестовые новости</string>
+    <string name="demo_news_description">Публичный канал демо-режима. Подпишитесь, чтобы следить за ним.</string>
+    <string name="demo_news_post">Добро пожаловать в «Тестовые новости»: по одной вымышленной истории в день.</string>
+    <string name="demo_folder_hobbies">Хобби</string>
+    <string name="demo_ada_links">Присоединяйтесь к нашим фотопрогулкам: https://t.me/+DemoPhotoWalks В обмене книгами нужна заявка: https://t.me/+DemoBookSwap А вот новости: https://t.me/sample_news Или попробуйте тестового бота: @sample_login_bot</string>
+    <string name="demo_ben_folder">Моя папка с чатами по интересам: https://t.me/addlist/DemoHobbies</string>
+
+    <string name="demo_report_title">Что не так?</string>
+    <string name="demo_report_spam">Спам</string>
+    <string name="demo_report_fake">Фейковый аккаунт</string>
+    <string name="demo_report_other">Другое</string>
+
+    <string name="demo_bot_short_description">Тестовый бот, показывающий возможности ботов.</string>
+    <string name="demo_bot_description">Этот тестовый бот работает прямо на этом телефоне. Он отвечает на команды, показывает кнопки и клавиатуру, а также предлагает результаты, если ввести @sample_login_bot в чате.</string>
+    <string name="demo_bot_command_start">Запустить бота</string>
+    <string name="demo_bot_command_help">Что умеет бот</string>
+    <string name="demo_bot_command_keyboard">Показать клавиатуру бота</string>
+    <string name="demo_bot_welcome">Привет! Нажмите кнопку ниже или воспользуйтесь клавиатурой.</string>
+    <string name="demo_bot_help">Команды: /start показывает кнопки, /keyboard — клавиатуру. Введите @sample_login_bot в любом чате, чтобы увидеть результаты.</string>
+    <string name="demo_bot_keyboard">Вот клавиатура.</string>
+    <string name="demo_bot_echo">Вы сказали: %1$s</string>
+    <string name="demo_bot_thanks_contact">Спасибо за ваш номер.</string>
+    <string name="demo_bot_thanks_location">Спасибо, я получил вашу геопозицию.</string>
+    <string name="demo_bot_thanks_poll">Отличный опрос!</string>
+    <string name="demo_bot_thanks_shared">Спасибо, я получил: %1$s.</string>
+    <string name="demo_bot_button_hello">Поздороваться</string>
+    <string name="demo_bot_button_alert">Показать оповещение</string>
+    <string name="demo_bot_button_login">Войти на example.org</string>
+    <string name="demo_bot_button_open">Открыть example.org</string>
+    <string name="demo_bot_hello_answer">Привет от тестового бота!</string>
+    <string name="demo_bot_alert_answer">Это оповещение от тестового бота.</string>
+    <string name="demo_bot_key_hello">Привет</string>
+    <string name="demo_bot_key_phone">Поделиться номером</string>
+    <string name="demo_bot_key_location">Отправить геопозицию</string>
+    <string name="demo_bot_key_poll">Создать опрос</string>
+    <string name="demo_bot_key_person">Выбрать человека</string>
+    <string name="demo_bot_key_group">Выбрать группу</string>
+    <string name="demo_bot_placeholder">Сообщение боту</string>
+    <string name="demo_bot_inline_placeholder">Поиск примеров</string>
+    <string name="demo_bot_result_harbour">Старая гавань</string>
+    <string name="demo_bot_result_harbour_description">Лодки на рассвете, пример статьи.</string>
+    <string name="demo_bot_result_lighthouse">Маяк</string>
+    <string name="demo_bot_result_lighthouse_description">Прогулка до конца пирса.</string>
+    <string name="demo_bot_result_market">Рынок</string>
+    <string name="demo_bot_result_market_description">Прилавки субботним утром.</string>
+
+    <string name="demo_voice_chat_title">Вечер чтения</string>
+</resources>

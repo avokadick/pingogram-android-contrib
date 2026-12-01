@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_private_chats">Личные чаты</string>
+    <string name="notification_channel_private_chats_description">Новые сообщения в личных и секретных чатах</string>
+    <string name="notification_channel_groups">Группы</string>
+    <string name="notification_channel_groups_description">Новые сообщения в группах</string>
+    <string name="notification_channel_channels">Каналы</string>
+    <string name="notification_channel_channels_description">Новые публикации в каналах</string>
+    <string name="notification_channel_calls">Звонки</string>
+    <string name="notification_channel_calls_description">Входящие звонки с вашим рингтоном</string>
+    <string name="notification_channel_ongoing_calls">Текущие звонки</string>
+    <string name="notification_channel_ongoing_calls_description">Идущий сейчас звонок</string>
+    <string name="call_notification_incoming">Входящий голосовой звонок</string>
+    <string name="call_notification_incoming_focus">Входящий звонок · Фокусировка включена</string>
+    <string name="call_notification_voice_chat">Голосовой чат</string>
+    <string name="call_notification_stop_sharing">Остановить показ</string>
+    <string name="notification_channel_other">Прочее</string>
+    <string name="notification_channel_other_description">Всё остальное, например отправка ответов</string>
+    <string name="notification_channel_transfers">Передача файлов</string>
+    <string name="notification_channel_transfers_description">Ход отправки и загрузки файлов, а также экспорта чатов</string>
+    <string name="notification_channel_reminders">Напоминания</string>
+    <string name="notification_channel_reminders_description">Заданные вами напоминания о сообщениях, хранящиеся на этом телефоне. Они срабатывают, даже если звук в чате выключен.</string>
+    <string name="reminder_notification_title">Напоминание · %1$s</string>
+    <string name="reminder_notification_deleted">Сообщение было удалено</string>
+    <string name="reminder_notification_title_locked">Напоминание</string>
+    <string name="reminder_notification_locked">Сообщение в закрытом чате</string>
+    <string name="reminder_action_open">Открыть</string>
+    <string name="reminder_action_snooze">Отложить на 1 ч</string>
+    <string name="birthday_notification_title">День рождения: %1$s</string>
+    <string name="birthday_notification_title_unnamed">Сегодня день рождения</string>
+    <string name="birthday_notification_text">Сегодня день рождения. Отправить поздравление?</string>
+    <string name="notification_channel_keyword_alerts">Оповещения по ключевым словам</string>
+    <string name="notification_channel_keyword_alerts_description">Сообщения с вашими ключевыми словами из чатов без звука, найденные на этом телефоне.</string>
+    <string name="notification_channel_daily_digest">Ежедневный дайджест</string>
+    <string name="notification_channel_daily_digest_description">Одна спокойная утренняя сводка непрочитанных чатов, упоминаний и напоминаний.</string>
+    <plurals name="daily_digest_unread">
+        <item quantity="one">%d непрочитанный чат</item>
+        <item quantity="few">%d непрочитанных чата</item>
+        <item quantity="many">%d непрочитанных чатов</item>
+        <item quantity="other">%d непрочитанного чата</item>
+    </plurals>
+    <plurals name="daily_digest_mentions">
+        <item quantity="one">%d упоминание вас</item>
+        <item quantity="few">%d упоминания вас</item>
+        <item quantity="many">%d упоминаний вас</item>
+        <item quantity="other">%d упоминания вас</item>
+    </plurals>
+    <plurals name="daily_digest_reminders">
+        <item quantity="one">%d напоминание сегодня</item>
+        <item quantity="few">%d напоминания сегодня</item>
+        <item quantity="many">%d напоминаний сегодня</item>
+        <item quantity="other">%d напоминания сегодня</item>
+    </plurals>
+    <string name="daily_digest_text">Нажмите, чтобы посмотреть</string>
+    <plurals name="daily_digest_more">
+        <item quantity="one">%1$s и ещё %2$d</item>
+        <item quantity="few">%1$s и ещё %2$d</item>
+        <item quantity="many">%1$s и ещё %2$d</item>
+        <item quantity="other">%1$s и ещё %2$d</item>
+    </plurals>
+    <string name="keyword_alert_subtext">Слово: %1$s · без звука</string>
+    <string name="keyword_alert_open">Открыть</string>
+    <string name="keyword_alert_mark_as_read">Прочитано</string>
+    <string name="keyword_alert_group">Оповещения по ключевым словам</string>
+    <plurals name="keyword_alert_group_count">
+        <item quantity="one">%1$d сообщение с вашими словами</item>
+        <item quantity="few">%1$d сообщения с вашими словами</item>
+        <item quantity="many">%1$d сообщений с вашими словами</item>
+        <item quantity="other">%1$d сообщения с вашими словами</item>
+    </plurals>
+
+    <string name="notification_new_message">Новое сообщение</string>
+    <string name="notification_spoiler">Спойлер</string>
+    <string name="notification_new_secret_chat">Создан секретный чат</string>
+    <string name="notification_incoming_call">Входящий звонок</string>
+    <string name="notification_someone">Кто-то</string>
+    <string name="notification_unknown_chat">Чат</string>
+    <string name="notification_you">Вы</string>
+    <plurals name="notification_new_messages">
+        <item quantity="one">%d новое сообщение</item>
+        <item quantity="few">%d новых сообщения</item>
+        <item quantity="many">%d новых сообщений</item>
+        <item quantity="other">%d нового сообщения</item>
+    </plurals>
+    <string name="notification_reply">Ответить</string>
+    <string name="notification_reply_label">Сообщение</string>
+    <string name="notification_mark_as_read">Прочитано</string>
+    <string name="notification_working">Обновление чатов…</string>
+
+    <plurals name="transfer_sending">
+        <item quantity="one">Отправка %d файла</item>
+        <item quantity="few">Отправка %d файлов</item>
+        <item quantity="many">Отправка %d файлов</item>
+        <item quantity="other">Отправка %d файла</item>
+    </plurals>
+    <plurals name="transfer_downloading">
+        <item quantity="one">Загрузка %d файла</item>
+        <item quantity="few">Загрузка %d файлов</item>
+        <item quantity="many">Загрузка %d файлов</item>
+        <item quantity="other">Загрузка %d файла</item>
+    </plurals>
+    <plurals name="transfer_sending_and_downloading">
+        <item quantity="one">Отправка и загрузка %d файла</item>
+        <item quantity="few">Отправка и загрузка %d файлов</item>
+        <item quantity="many">Отправка и загрузка %d файлов</item>
+        <item quantity="other">Отправка и загрузка %d файла</item>
+    </plurals>
+    <string name="transfer_progress">%1$s из %2$s</string>
+    <string name="transfer_percent">%d%%</string>
+    <string name="transfer_cancel">Отмена</string>
+
+    <string name="chat_export_notification_title">Экспорт: %1$s</string>
+    <plurals name="chat_export_notification_messages">
+        <item quantity="one">%s сообщение</item>
+        <item quantity="few">%s сообщения</item>
+        <item quantity="many">%s сообщений</item>
+        <item quantity="other">%s сообщения</item>
+    </plurals>
+    <string name="chat_export_notification_waiting">Ожидание Telegram: %d с</string>
+    <string name="chat_export_notification_cancel">Отмена</string>
+    <string name="chat_export_notification_done">Экспорт завершён: %1$s</string>
+    <string name="chat_export_notification_failed">Не удалось экспортировать %1$s</string>
+
+    <string name="chat_export_file_exported_on">Экспортировано из Pingogram %1$s</string>
+    <plurals name="chat_export_file_messages">
+        <item quantity="one">%s сообщение</item>
+        <item quantity="few">%s сообщения</item>
+        <item quantity="many">%s сообщений</item>
+        <item quantity="other">%s сообщения</item>
+    </plurals>
+    <string name="chat_export_file_forwarded_from">Переслано от %1$s</string>
+    <string name="chat_export_file_in_reply_to">В ответ на это сообщение</string>
+    <string name="chat_export_file_reply_not_exported">В ответ на сообщение, не вошедшее в экспорт</string>
+    <string name="chat_export_file_edited">изменено</string>
+    <string name="chat_export_file_not_exported">%1$s: не экспортировано</string>
+    <string name="chat_export_file_too_large">%1$s: не экспортировано (превышен лимит размера)</string>
+    <string name="chat_export_file_self_destructing">%1$s: не экспортировано (самоуничтожается после просмотра)</string>
+    <string name="chat_export_file_unavailable">%1$s: не экспортировано (больше недоступно)</string>
+    <string name="chat_export_file_no_messages">Нет сообщений</string>
+</resources>
