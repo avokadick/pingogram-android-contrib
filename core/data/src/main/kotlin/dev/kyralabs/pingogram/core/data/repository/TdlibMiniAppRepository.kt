@@ -120,6 +120,12 @@ class TdlibMiniAppRepository
                 )
             return client.request(link).map { it.toMiniAppUrl() }
         }
+
+        override suspend fun addToAttachmentMenu(
+            botUserId: Long,
+            allowWriteAccess: Boolean,
+        ): Outcome<Unit> =
+            client.request(TdApi.ToggleBotIsAddedToAttachmentMenu(botUserId, true, allowWriteAccess)).map {}
     }
 
 /** The platform name every Mini App sees (`tgWebAppPlatform`). */

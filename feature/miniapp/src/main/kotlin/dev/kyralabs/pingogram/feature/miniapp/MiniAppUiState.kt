@@ -39,11 +39,13 @@ sealed interface MiniAppPage {
 /**
  * What the user is asked before a bot's Mini App opens (`docs/adr/0044-mini-apps.md` point 3): the site it loads
  * ([host]), the bot's [privacyPolicyUrl] (null: sending `/privacy` to the bot), and whether the bot asks to send them
- * messages ([asksWriteAccess], a link's checkbox).
+ * messages ([asksWriteAccess], a link's checkbox), and whether opening adds the bot to the account's attachment menu
+ * ([addsToAttachmentMenu]).
  */
 @Immutable
 data class MiniAppConsent(
     val host: String,
     val privacyPolicyUrl: String?,
     val asksWriteAccess: Boolean,
+    val addsToAttachmentMenu: Boolean = false,
 )

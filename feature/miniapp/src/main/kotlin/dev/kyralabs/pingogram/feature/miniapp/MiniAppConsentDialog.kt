@@ -31,10 +31,11 @@ import dev.kyralabs.pingogram.core.ui.theme.spacing
 /**
  * Before the first open of a bot's Mini App on this account (`docs/adr/0044-mini-apps.md` point 3), an `AlertDialog`:
  * "Open Pizza Bot?", that it is the bot's own website ([MiniAppConsent.host]) made by its developer, not by Telegram
- * or Pingogram; what Telegram gives it, and that its privacy policy says what it does with it (or to send `/privacy`
- * to the bot without one); "Privacy policy" and Telegram's "Mini Apps terms" as buttons that open them in the browser;
- * for a link whose bot asks, "Allow Pizza Bot to send me messages" as a checkbox row, on at first as the login
- * button's dialog. "Cancel" closes the Mini App, "Open" opens it ([onOpen] with the checkbox).
+ * or Pingogram; for a link's bot that Telegram adds to the attachment menu, that opening it adds the bot there and
+ * accepts the Mini Apps terms; what Telegram gives it, and that its privacy policy says what it does with it (or to
+ * send `/privacy` to the bot without one); "Privacy policy" and Telegram's "Mini Apps terms" as buttons that open
+ * them in the browser; for a link whose bot asks, "Allow Pizza Bot to send me messages" as a checkbox row, on at
+ * first as the login button's dialog. "Cancel" closes the Mini App, "Open" opens it ([onOpen] with the checkbox).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -54,6 +55,9 @@ internal fun MiniAppConsentDialog(
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
             ) {
                 Text(stringResource(R.string.miniapp_consent_site, consent.host))
+                if (consent.addsToAttachmentMenu) {
+                    Text(stringResource(R.string.miniapp_consent_attachment_menu, botName))
+                }
                 Text(stringResource(dataNotice(hasPolicy = consent.privacyPolicyUrl != null)))
                 ConsentLinks(consent.privacyPolicyUrl)
                 if (consent.asksWriteAccess) {

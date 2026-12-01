@@ -158,9 +158,19 @@ class MiniAppViewModel internal constructor(
                 val asked = (consent as? Outcome.Success)?.value
                 val page =
                     when {
-                        consent is Outcome.Failure -> MiniAppPage.Failed(consent.error)
-                        asked != null -> MiniAppPage.Asking(asked)
-                        else -> address(options).toPage()
+                        consent is Outcome.Failure -> {
+                            MiniAppPage.Failed(consent.error)
+                        }
+
+                        asked != null -> {
+                            MiniAppPage.Asking(asked)
+                        }
+
+                        else -> {
+                            // A link's bot for the attachment menu is added first; a failure opens nothing.
+                            val added = asking.addToMenu(allowsWriteAccess)
+                            if (added is Outcome.Failure) MiniAppPage.Failed(added.error) else address(options).toPage()
+                        }
                     }
                 mutableUiState.update { it.copy(page = page) }
             }
