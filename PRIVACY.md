@@ -30,6 +30,12 @@ your data. It applies to every build: the ones on GitHub, Google Play, Samsung G
   only sees that something arrived. To make the token, Firebase creates a random installation ID on the phone and
   registers it with Google; logging out deletes the token, not this ID. The GitHub builds without Google services send
   no token.
+- **A push address** (builds without Google services, only if you turn on "Push through UnifiedPush"): your push app,
+  such as ntfy, gives Pingogram an address on its server, and Pingogram registers it with Telegram for each account,
+  with a key made on your phone. Telegram sends a push there when a new message arrives; it only wakes Pingogram,
+  which then fetches the message from Telegram. The push app's server (ntfy.sh by default, or a server you choose)
+  sees when a push arrives and how big it is, not what it says. Pingogram itself still talks only to Telegram.
+  Turning it off or logging out removes the address from Telegram and from your push app.
 
 ## What stays on your phone
 
