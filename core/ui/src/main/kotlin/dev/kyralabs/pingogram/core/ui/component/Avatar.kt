@@ -102,6 +102,7 @@ import kotlinx.coroutines.launch
  * @param selected shows the selected look instead of the avatar.
  * @param onSelection the avatar sits on a selected or open row, whose `secondaryContainer` would swallow a
  *   container-colored placeholder.
+ * @param accountSlot the TDLib account slot that owns [photo], or null for the active account.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -118,10 +119,11 @@ fun Avatar(
     shape: AvatarShape = AvatarShape.Circle,
     selected: Boolean = false,
     onSelection: Boolean = false,
+    accountSlot: Int? = null,
 ) {
     val fileId = photo?.small?.id
     // From 0 while the photo loads to 1 once it shows; starts over for another photo.
-    val photoAlpha = if (fileId != null) remember(fileId) { Animatable(0f) } else null
+    val photoAlpha = if (fileId != null) remember(fileId, accountSlot) { Animatable(0f) } else null
     val colors = MaterialTheme.colorScheme
     // The vivid fills (docs/DESIGN_SYSTEM.md §13.2); on a selected row the selected placeholder colors.
     val placeholderColors =
@@ -168,6 +170,7 @@ fun Avatar(
                 photoShape = rememberAvatarClip(clipShape, shape),
                 alpha = photoAlpha,
                 modifier = Modifier.matchParentSize(),
+                accountSlot = accountSlot,
             )
         }
     }
@@ -192,15 +195,16 @@ private fun AvatarPhoto(
     photoShape: AvatarClip,
     alpha: Animatable<Float, AnimationVector1D>,
     modifier: Modifier,
+    accountSlot: Int? = null,
 ) {
     val context = LocalPlatformContext.current
     val sizePx = with(LocalDensity.current) { size.roundToPx().coerceAtLeast(1) }
     val mask = photoShape.mask
     val request =
-        remember(context, fileId, sizePx, mask) {
+        remember(context, fileId, accountSlot, sizePx, mask) {
             ImageRequest
                 .Builder(context)
-                .data(TdlibFileImage(fileId))
+                .data(TdlibFileImage(fileId, accountSlot = accountSlot))
                 .size(sizePx)
                 .apply { if (mask != null) transformations(mask) }
                 .build()

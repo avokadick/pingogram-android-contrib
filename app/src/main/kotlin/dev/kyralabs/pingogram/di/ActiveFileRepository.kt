@@ -36,6 +36,17 @@ internal class ActiveFileRepository(
         accounts.active.fileRepository().cancelDownload(fileId)
 }
 
+/**
+ * The [FileRepository] for [slot], or the active account's when [slot] is null (or while demo mode is on). Returns
+ * null when [slot] is no longer on the device so a stale request never reads another account's file id.
+ */
+internal fun Accounts.fileRepositoryFor(slot: Int?): FileRepository? =
+    if (slot == null || isDemo.value) {
+        active.fileRepository()
+    } else {
+        all().firstOrNull { it.slot.index == slot }?.component?.fileRepository()
+    }
+
 /** Identifies the currently active TDLib/demo instance for cache invalidation. */
 internal fun Accounts.activeAccountKey(): String = if (isDemo.value) "demo" else "slot:${registry.value.active}"
 

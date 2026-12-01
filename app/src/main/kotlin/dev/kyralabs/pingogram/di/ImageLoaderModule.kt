@@ -42,7 +42,7 @@ object ImageLoaderModule {
         var loader: ImageLoader? = null
         return tdlibImageLoader(
             context = context,
-            fileRepository = ActiveFileRepository(accounts),
+            fileRepositoryFor = accounts::fileRepositoryFor,
             currentAccount = accounts::activeAccountKey,
             onAccountChanged = { loader?.memoryCache?.clear() },
         ).also { imageLoader ->
@@ -73,6 +73,19 @@ internal fun tdlibImageLoader(
     currentAccount: (() -> String)? = null,
     onAccountChanged: () -> Unit = {},
 ): ImageLoader =
+    tdlibImageLoader(
+        context = context,
+        fileRepositoryFor = { fileRepository },
+        currentAccount = currentAccount,
+        onAccountChanged = onAccountChanged,
+    )
+
+internal fun tdlibImageLoader(
+    context: Context,
+    fileRepositoryFor: (accountSlot: Int?) -> FileRepository?,
+    currentAccount: (() -> String)? = null,
+    onAccountChanged: () -> Unit = {},
+): ImageLoader =
     ImageLoader
         .Builder(context)
         .components {
@@ -81,7 +94,7 @@ internal fun tdlibImageLoader(
             } else {
                 add(TdlibFileImageKeyer())
             }
-            add(TdlibFileFetcher.Factory(fileRepository))
+            add(TdlibFileFetcher.Factory(fileRepositoryFor))
         }.memoryCache { MemoryCache.Builder().maxSizePercent(context, MEMORY_CACHE_PERCENT).build() }
         .diskCache(null)
         .allowHardware(true)
@@ -112,7 +125,7 @@ private class ActiveAccountImageKeyer(
                 }
             }
         }
-        return TdlibFileImageKeyer.keyOf(data.fileId)
+        return TdlibFileImageKeyer.keyOf(data.fileId, data.accountSlot)
     }
 }
 

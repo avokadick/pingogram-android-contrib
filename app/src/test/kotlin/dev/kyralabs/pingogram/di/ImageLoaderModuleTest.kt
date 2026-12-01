@@ -2,6 +2,8 @@ package dev.kyralabs.pingogram.di
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.Color
+import coil3.BitmapImage
 import coil3.ColorImage
 import coil3.ImageLoader
 import coil3.annotation.ExperimentalCoilApi
@@ -166,13 +168,70 @@ class ImageLoaderModuleTest {
             assertEquals(2, clears)
         }
 
-    private fun ImageLoader.load(fileId: Int): SuccessResult =
+    @OptIn(ExperimentalCoilApi::class)
+    @Test
+    fun `loads non-active account files from their own repository without cache collisions`() {
+        val firstFile = folder.newFile("slot0.png")
+        val secondFile = folder.newFile("slot1.png")
+        Bitmap
+            .createBitmap(SIZE_PX, SIZE_PX, Bitmap.Config.ARGB_8888)
+            .apply { eraseColor(Color.RED) }
+            .also { bitmap -> firstFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 0, it) } }
+        Bitmap
+            .createBitmap(SIZE_PX, SIZE_PX, Bitmap.Config.ARGB_8888)
+            .apply { eraseColor(Color.BLUE) }
+            .also { bitmap -> secondFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 0, it) } }
+
+        val firstRepo = DownloadedFiles(mapOf(FILE_ID to firstFile.path))
+        val secondRepo = DownloadedFiles(mapOf(FILE_ID to secondFile.path))
+        val repos = mapOf(0 to firstRepo, 1 to secondRepo)
+        val imageLoader =
+            tdlibImageLoader(
+                context = context,
+                fileRepositoryFor = { slot -> if (slot == null) firstRepo else repos[slot] },
+                currentAccount = { "slot:0" },
+            ).newBuilder()
+                .mainCoroutineContext(Dispatchers.Unconfined)
+                .build()
+
+        val activeFirst = imageLoader.load(FILE_ID)
+        val otherFirst = imageLoader.load(FILE_ID, accountSlot = 1)
+        val activeCached = imageLoader.load(FILE_ID)
+        val otherCached = imageLoader.load(FILE_ID, accountSlot = 1)
+
+        assertEquals(DataSource.DISK, activeFirst.dataSource)
+        assertEquals(DataSource.DISK, otherFirst.dataSource)
+        assertEquals(DataSource.MEMORY_CACHE, activeCached.dataSource)
+        assertEquals(DataSource.MEMORY_CACHE, otherCached.dataSource)
+        assertEquals(Color.RED, (activeCached.image as BitmapImage).bitmap.getPixel(0, 0))
+        assertEquals(Color.BLUE, (otherCached.image as BitmapImage).bitmap.getPixel(0, 0))
+
+        val missingSlot =
+            runBlocking {
+                withTimeout(10.seconds) {
+                    imageLoader.execute(
+                        ImageRequest
+                            .Builder(context)
+                            .data(TdlibFileImage(FILE_ID, accountSlot = MISSING_SLOT))
+                            .size(SIZE_PX)
+                            .allowHardware(false)
+                            .build(),
+                    )
+                }
+            }
+        assertTrue(missingSlot is ErrorResult)
+    }
+
+    private fun ImageLoader.load(
+        fileId: Int,
+        accountSlot: Int? = null,
+    ): SuccessResult =
         runBlocking {
             withTimeout(10.seconds) {
                 val request =
                     ImageRequest
                         .Builder(context)
-                        .data(TdlibFileImage(fileId))
+                        .data(TdlibFileImage(fileId, accountSlot = accountSlot))
                         .size(SIZE_PX)
                         // Robolectric has no hardware bitmaps.
                         .allowHardware(false)
@@ -186,6 +245,7 @@ class ImageLoaderModuleTest {
     private companion object {
         const val FILE_ID = 7
         const val SIZE_PX = 4
+        const val MISSING_SLOT = 99
     }
 }
 

@@ -14,26 +14,32 @@ import coil3.request.Options
  * downloaded it.
  *
  * File ids belong to one TDLib instance: after logout the next session reuses them for other files, so the app clears
- * the memory cache when TDLib closes.
+ * the memory cache when TDLib closes. When an image belongs to a specific account (such as a non-active account in an
+ * account switcher), [accountSlot] tells the fetcher which account's TDLib holds [fileId] and scopes the memory cache
+ * key to that slot.
  */
 data class TdlibFileImage(
     val fileId: Int,
     val download: Boolean = true,
+    val accountSlot: Int? = null,
 )
 
 /**
- * Keys the memory cache by file id (Coil adds the requested size), whether or not the request downloads. Without a
- * keyer Coil would not cache [TdlibFileImage]s in memory at all.
+ * Keys the memory cache by file id (and [TdlibFileImage.accountSlot], when specified; Coil adds the requested size),
+ * whether or not the request downloads. Without a keyer Coil would not cache [TdlibFileImage]s in memory at all.
  */
 class TdlibFileImageKeyer : Keyer<TdlibFileImage> {
     override fun key(
         data: TdlibFileImage,
         options: Options,
-    ): String = keyOf(data.fileId)
+    ): String = keyOf(data.fileId, data.accountSlot)
 
     companion object {
         /** The memory cache key of TDLib file [fileId], before Coil adds the size it was decoded at. */
-        fun keyOf(fileId: Int): String = "tdlib-file:$fileId"
+        fun keyOf(
+            fileId: Int,
+            accountSlot: Int? = null,
+        ): String = if (accountSlot == null) "tdlib-file:$fileId" else "tdlib-file:slot:$accountSlot:$fileId"
     }
 }
 
