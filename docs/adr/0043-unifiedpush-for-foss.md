@@ -144,8 +144,12 @@ whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push 
 
 - Telegram's servers learn the endpoint (the distributor's server and a random path) and send each push there; the
   distributor's server (ntfy.sh, the user's own server, Mozilla's or Nextcloud's) sees when a push arrives for that
-  endpoint and its size, and holds an encrypted body it cannot read. Pingogram itself still talks only to Telegram;
-  the distributor app talks to its server. `PRIVACY.md` and `REQUIREMENTS.md` §6.2 say so when it is built.
+  endpoint and its size, and holds an encrypted body it cannot read. The distributor app talks to its server;
+  Pingogram itself talks only to Telegram, with one exception (owner, 2026-12-01): "Send test notification" posts one
+  push to the account's own endpoint, encrypted with its own key (RFC 8291), with Android's `HttpsURLConnection`. Only
+  when the user taps it, only to the endpoint the distributor gave, HTTPS only under the unchanged cleartext-off
+  network config, off the main thread with a 10 s timeout, and nothing sent but the encrypted test push. `PRIVACY.md`
+  and `REQUIREMENTS.md` §6.2 name it.
 - A forged message (anyone who learns the endpoint) can only make Pingogram connect and find nothing new.
 
 ## Left to the owner
@@ -163,6 +167,8 @@ whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push 
 - A wake-up is slower than FCM's content push by a connection's time; "Keep connected" stays for users without a
   distributor.
 - Nothing changes in `gms`.
+- ntfy.sh's free tier passes on about 250 notifications a day; Telegram gets its refusal, not Pingogram, so the app
+  cannot see it. "Send test notification" lets the user check, on tap, for the network the phone is on now.
 
 ## Sources
 

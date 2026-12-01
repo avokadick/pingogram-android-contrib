@@ -34,8 +34,12 @@ your data. It applies to every build: the ones on GitHub, Google Play, Samsung G
   such as ntfy, gives Pingogram an address on its server, and Pingogram registers it with Telegram for each account,
   with a key made on your phone. Telegram sends a push there when a new message arrives; it only wakes Pingogram,
   which then fetches the message from Telegram. The push app's server (ntfy.sh by default, or a server you choose)
-  sees when a push arrives and how big it is, not what it says. Pingogram itself still talks only to Telegram.
-  Turning it off or logging out removes the address from Telegram and from your push app.
+  sees when a push arrives and how big it is, not what it says. Turning it off or logging out removes the address
+  from Telegram and from your push app.
+- **A test push** (the same builds, only when you tap "Send test notification"): the one time Pingogram itself
+  contacts a server that isn't Telegram's. It sends one push to your push app's server, at the address that server
+  gave, over HTTPS, encrypted with your phone's key, holding nothing but random bytes, to check that the push comes
+  back. Otherwise Pingogram talks only to Telegram.
 
 ## What stays on your phone
 
