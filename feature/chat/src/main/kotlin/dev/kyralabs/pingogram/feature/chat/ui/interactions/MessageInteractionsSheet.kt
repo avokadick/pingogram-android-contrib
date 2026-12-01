@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.ui.component.Avatar
 import dev.kyralabs.pingogram.core.ui.component.PingogramBottomSheet
@@ -52,10 +53,12 @@ import dev.kyralabs.pingogram.core.ui.text.userContent
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.feature.chat.R
+import dev.kyralabs.pingogram.feature.chat.ui.OnDemand
 import dev.kyralabs.pingogram.feature.chat.ui.ReactionGlyph
 import dev.kyralabs.pingogram.feature.chat.ui.ReactionLabel
 import dev.kyralabs.pingogram.feature.chat.ui.insetContentPadding
 import dev.kyralabs.pingogram.feature.chat.ui.sheetRowInsets
+import dev.kyralabs.pingogram.feature.chat.ui.viewModelOrNull
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -379,4 +382,23 @@ internal fun MessageInteractionsHost(
     }
     val sheet by viewModel.sheet.collectAsStateWithLifecycle()
     sheet?.let { MessageInteractionsBottomSheet(it, viewModel::onEvent, snackbars) }
+}
+
+/**
+ * [MessageInteractionsHost], its view model (keyed by [key], the chat and topic) made once the first request asks for
+ * it ([OnDemand]).
+ */
+@Composable
+internal fun MessageInteractionsOnDemand(
+    interactions: OnDemand<MessageInteractionsRequest>,
+    key: String,
+    onOpenProfile: ((userId: Long) -> Unit)?,
+    onOpenChat: (chatId: Long) -> Unit,
+) {
+    val viewModel =
+        interactions.viewModelOrNull(
+            create = { hiltViewModel<MessageInteractionsViewModel>(key = "interactions-$key") },
+            deliver = MessageInteractionsViewModel::open,
+        ) ?: return
+    MessageInteractionsHost(viewModel, onOpenProfile, onOpenChat)
 }

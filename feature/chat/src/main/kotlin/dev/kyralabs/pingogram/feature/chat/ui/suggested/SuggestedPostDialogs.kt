@@ -15,17 +15,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.ui.text.errorText
 import dev.kyralabs.pingogram.core.ui.text.userContent
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.feature.chat.R
+import dev.kyralabs.pingogram.feature.chat.ui.OnDemand
 import dev.kyralabs.pingogram.feature.chat.ui.SuggestedPostEvent
+import dev.kyralabs.pingogram.feature.chat.ui.viewModelOrNull
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
@@ -114,3 +119,25 @@ private val SuggestedPostDialog.texts: DialogTexts
                 R.string.suggested_post_decline,
             )
         }
+
+/**
+ * The answer dialog of chat [chatId]'s suggested posts ([SuggestedPostAnswerDialog]), its view model made once the
+ * first answer asks for it ([OnDemand]).
+ */
+@Composable
+internal fun SuggestedPostDialogOnDemand(
+    suggestedPosts: OnDemand<SuggestedPostEvent>,
+    chatId: Long,
+) {
+    val viewModel =
+        suggestedPosts.viewModelOrNull(
+            create = {
+                hiltViewModel<SuggestedPostsViewModel, SuggestedPostsViewModel.Factory>(key = "suggested-$chatId") {
+                    it.create(chatId)
+                }
+            },
+            deliver = SuggestedPostsViewModel::onEvent,
+        ) ?: return
+    val dialog by viewModel.dialog.collectAsStateWithLifecycle()
+    dialog?.let { SuggestedPostAnswerDialog(it, viewModel.comment, viewModel::onEvent) }
+}

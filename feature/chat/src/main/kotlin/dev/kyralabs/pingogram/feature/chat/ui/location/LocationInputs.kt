@@ -21,12 +21,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.DeviceLocation
 import dev.kyralabs.pingogram.feature.chat.R
 import dev.kyralabs.pingogram.feature.chat.ui.ChatEffect
+import dev.kyralabs.pingogram.feature.chat.ui.OnDemand
 import dev.kyralabs.pingogram.feature.chat.ui.geoUri
+import dev.kyralabs.pingogram.feature.chat.ui.viewModelOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -45,12 +48,28 @@ internal class LocationInputs(
 )
 
 /**
- * The route's [LocationInputs] for [viewModel]: its state while the screen is started, the screen's start as
- * [ShareLocationEvent.Started] (back from the system settings), and its effects ([ShareLocationEffects]), whose
- * snackbar shows on [snackbarHostState].
+ * The route's [LocationInputs]: until the "Location" sheet is first asked for, closed, with its events asking for its
+ * view model ([OnDemand], `docs/audit/smoothness-audit-2026-12.md`, F4); then that view model's state while the screen
+ * is started, the screen's start as [ShareLocationEvent.Started] (back from the system settings), and its effects
+ * ([ShareLocationEffects]), whose snackbar shows on [snackbarHostState].
  */
 @Composable
 internal fun rememberLocationInputs(
+    location: OnDemand<ShareLocationEvent>,
+    chatId: Long,
+    snackbarHostState: SnackbarHostState,
+): LocationInputs {
+    val viewModel =
+        location.viewModelOrNull(
+            create = { hiltViewModel<ShareLocationViewModel>(key = "location-$chatId") },
+            deliver = ShareLocationViewModel::onEvent,
+        ) ?: return remember(location) { LocationInputs(onEvent = location::send) }
+    return rememberLocationInputs(viewModel, snackbarHostState)
+}
+
+/** [LocationInputs] for [viewModel], once it exists. */
+@Composable
+private fun rememberLocationInputs(
     viewModel: ShareLocationViewModel,
     snackbarHostState: SnackbarHostState,
 ): LocationInputs {
