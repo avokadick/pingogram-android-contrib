@@ -18,17 +18,23 @@ import kotlinx.coroutines.launch
  *   snackbar, the Mini App staying open.
  * - **Custom methods** (`web_app_invoke_custom_method`): the bot's own calls to its backend through Telegram
  *   (`sendWebAppCustomRequest`), answered with the backend's result or the error.
+ * - **Write access** (`web_app_request_write_access`): always asked in Pingogram's own dialog ([onQuestion]), and only
+ *   "Allow" lets the bot send the user messages (`allowBotToSendMessages`); "Cancel" changes nothing. While one
+ *   question is open, the page's further ones are dropped.
  */
 internal class MiniAppRequests(
     private val route: MiniAppRoute,
-    private val source: MiniAppSource,
     private val repository: MiniAppRepository,
     private val scope: CoroutineScope,
     private val onEffect: (MiniAppEffect) -> Unit,
     private val onClose: () -> Unit,
+    private val onQuestion: (MiniAppQuestion?) -> Unit,
 ) {
     /** Whether the data is on its way or sent: a keyboard button's Mini App answers once. */
     private var sendingData = false
+
+    /** What the user is being asked; null when nothing. */
+    private var question: MiniAppQuestion? = null
 
     /** Handles [event] where it is one of these requests; false for any other. */
     fun handle(event: MiniAppEvent): Boolean =
@@ -43,13 +49,18 @@ internal class MiniAppRequests(
                 true
             }
 
+            MiniAppEvent.RequestWriteAccess -> {
+                ask(MiniAppQuestion.WriteAccess)
+                true
+            }
+
             else -> {
                 false
             }
         }
 
     private fun sendData(data: String) {
-        if (source != MiniAppSource.Keyboard || route.buttonText.isEmpty() || sendingData) return
+        if (route.source != MiniAppRoute.SOURCE_KEYBOARD || route.buttonText.isEmpty() || sendingData) return
         sendingData = true
         scope.launch {
             when (val sent = repository.sendData(route.botUserId, route.buttonText, data)) {
@@ -62,6 +73,34 @@ internal class MiniAppRequests(
                     onEffect(MiniAppEffect.Failed(sent.error))
                 }
             }
+        }
+    }
+
+    /** The user answered the open question: "Allow" when [yes]. */
+    fun answer(yes: Boolean) {
+        val asked = question ?: return
+        question = null
+        onQuestion(null)
+        when (asked) {
+            MiniAppQuestion.WriteAccess -> allowWriteAccess(yes)
+        }
+    }
+
+    private fun ask(asked: MiniAppQuestion) {
+        if (question != null) return
+        question = asked
+        onQuestion(asked)
+    }
+
+    private fun allowWriteAccess(yes: Boolean) {
+        if (!yes) {
+            onEffect(MiniAppEffect.Answer(RequestAnswers.writeAccessRequested(allowed = false)))
+            return
+        }
+        scope.launch {
+            val allowed = repository.allowWriteAccess(route.botUserId)
+            if (allowed is Outcome.Failure) onEffect(MiniAppEffect.Failed(allowed.error))
+            onEffect(MiniAppEffect.Answer(RequestAnswers.writeAccessRequested(allowed is Outcome.Success)))
         }
     }
 

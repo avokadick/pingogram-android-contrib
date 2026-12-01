@@ -113,6 +113,15 @@ class TdlibMiniAppRepositoryTest {
         }
 
     @Test
+    fun `write access lets the bot send the user messages`() =
+        runTest {
+            client.on(TdApi.AllowBotToSendMessages::class, TdResult.Success(TdApi.Ok()))
+
+            assertEquals(Outcome.Success(Unit), repository().allowWriteAccess(BOT))
+            assertEquals(BOT, client.sentOf<TdApi.AllowBotToSendMessages>().single().botUserId)
+        }
+
+    @Test
     fun `a bot's main Mini App opens in the mode the bot asks for`() =
         runTest {
             client.on(

@@ -19,14 +19,15 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * A page's data and custom methods (`docs/adr/0044-mini-apps.md` point 6): only a reply keyboard button's Mini App
- * sends data, once, then closes; a custom method is answered with the bot's result or the error (Robolectric for
- * `org.json`).
+ * sends data, once, then closes; a custom method is answered with the bot's result or the error; write access waits
+ * for the user's answer (Robolectric for `org.json`).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class MiniAppRequestsTest {
     private val repository = FakeMiniAppRepository()
     private val effects = mutableListOf<MiniAppEffect>()
+    private val questions = mutableListOf<MiniAppQuestion?>()
     private var closes = 0
 
     private fun TestScope.requests(
@@ -34,11 +35,11 @@ class MiniAppRequestsTest {
         buttonText: String = "Order",
     ) = MiniAppRequests(
         MiniAppRoute(BOT, CHAT, source.name, url = "https://app.example", buttonText = buttonText),
-        source,
         repository,
         this,
         { effects += it },
         { closes++ },
+        { questions += it },
     )
 
     @Test
@@ -116,10 +117,58 @@ class MiniAppRequestsTest {
         }
 
     @Test
+    fun `write access is asked once in Pingogram's dialog, and only Allow lets the bot write`() =
+        runTest {
+            val requests = requests(MiniAppSource.Button)
+
+            requests.handle(MiniAppEvent.RequestWriteAccess)
+            requests.handle(MiniAppEvent.RequestWriteAccess)
+            runCurrent()
+            assertEquals(listOf<MiniAppQuestion?>(MiniAppQuestion.WriteAccess), questions)
+            assertTrue(repository.calls.isEmpty() && effects.isEmpty())
+
+            requests.answer(yes = true)
+            runCurrent()
+
+            assertEquals(listOf(MiniAppQuestion.WriteAccess, null), questions)
+            assertEquals(listOf("allowWriteAccess($BOT)"), repository.calls)
+            assertEquals(listOf(writeAccess(allowed = true)), effects)
+        }
+
+    @Test
+    fun `Cancel on write access changes nothing and answers cancelled`() =
+        runTest {
+            val requests = requests(MiniAppSource.Button)
+            requests.handle(MiniAppEvent.RequestWriteAccess)
+
+            requests.answer(yes = false)
+            requests.answer(yes = true)
+            runCurrent()
+
+            assertTrue(repository.calls.isEmpty())
+            assertEquals(listOf(writeAccess(allowed = false)), effects)
+        }
+
+    @Test
+    fun `write access that could not be given shows why and answers cancelled`() =
+        runTest {
+            repository.allowResult = Outcome.Failure(DomainError.Network)
+            val requests = requests(MiniAppSource.Button)
+            requests.handle(MiniAppEvent.RequestWriteAccess)
+
+            requests.answer(yes = true)
+            runCurrent()
+
+            assertEquals(listOf(MiniAppEffect.Failed(DomainError.Network), writeAccess(allowed = false)), effects)
+        }
+
+    @Test
     fun `other events are not these requests`() =
         runTest {
             assertFalse(requests().handle(MiniAppEvent.RequestPhone))
         }
+
+    private fun writeAccess(allowed: Boolean) = MiniAppEffect.Answer(RequestAnswers.writeAccessRequested(allowed))
 
     private fun answer(
         requestId: String,

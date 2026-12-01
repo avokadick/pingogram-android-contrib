@@ -75,7 +75,10 @@ class MiniAppViewModel internal constructor(
     val effects: Flow<MiniAppEffect> = effectChannel.receiveAsFlow()
 
     /** Data and custom methods; after [effectChannel], whose reference it keeps. */
-    private val requests = MiniAppRequests(route, source, repository, viewModelScope, effectChannel::trySend, ::close)
+    private val requests =
+        MiniAppRequests(route, repository, viewModelScope, effectChannel::trySend, ::close) { question ->
+            mutableUiState.update { it.copy(question = question) }
+        }
 
     private var theme: MiniAppTheme? = null
     private var launchId: Long? = null
@@ -122,6 +125,10 @@ class MiniAppViewModel internal constructor(
 
             is MiniAppScreenEvent.Press -> {
                 apply(uiState.value.chrome.afterPress(event.button))
+            }
+
+            is MiniAppScreenEvent.Answer -> {
+                requests.answer(event.yes)
             }
 
             is MiniAppScreenEvent.PopupClosed -> {
