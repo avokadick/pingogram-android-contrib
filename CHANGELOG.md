@@ -46,6 +46,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
+- A photo you saw in the chat opens sharp from the start, without turning blurry while it grows into the viewer.
 - Empty screens, errors, the Welcome screen and the sign-in steps show illustrations, animated briefly when they
   appear. The store reviewers' demo now opens by pressing and holding that picture on the Welcome screen. Muted
   words, Cleanup suggestions, Proxy, Backup & restore, Passcode lock, Two-step verification and Devices open with a

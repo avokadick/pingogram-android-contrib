@@ -7,24 +7,31 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-/** [largestImageKey]: the media viewer's placeholder, the largest copy of a file already decoded, at any size. */
+/** [largestImageKeys]: the media viewer's placeholders, the largest copy of each file already decoded, at any size. */
 class LargestImageKeyTest {
     private val cache = MemoryCache.Builder().maxSizeBytes(MAX_BYTES).build()
 
     @Test
-    fun `finds the largest size of the file, and no other file's`() {
+    fun `finds the largest size of each file, in one pass`() {
         val bubble = cache.put(FILE_ID, width = 400, height = 300)
         cache.put(FILE_ID, width = 80, height = 60)
-        cache.put(OTHER_FILE_ID, width = 2_000, height = 1_500)
+        val other = cache.put(OTHER_FILE_ID, width = 2_000, height = 1_500)
 
-        assertEquals(bubble, cache.largestImageKey(FILE_ID))
+        assertEquals(mapOf(FILE_ID to bubble, OTHER_FILE_ID to other), cache.largestImageKeys())
+    }
+
+    @Test
+    fun `other images in the cache are left out`() {
+        cache[MemoryCache.Key("https://example.org/avatar.png")] = MemoryCache.Value(FakeImage(40, 40))
+
+        assertEquals(emptyMap<Int, MemoryCache.Key>(), cache.largestImageKeys())
     }
 
     @Test
     fun `nothing while the file was never decoded`() {
         cache.put(OTHER_FILE_ID, width = 400, height = 300)
 
-        assertNull(cache.largestImageKey(FILE_ID))
+        assertNull(cache.largestImageKeys()[FILE_ID])
     }
 
     /** Caches an image of [fileId] at [width] × [height] under the key Coil gives it at that size. */
