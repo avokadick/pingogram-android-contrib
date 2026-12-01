@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import unittest
@@ -70,13 +71,68 @@ class CompareTest(unittest.TestCase):
         self.assertFalse(compare.is_memory("timeToInitialDisplayMs.median"))
 
     def test_the_repository_budgets_hold_stutter_not_late_frames(self):
-        import json
+        budgets = repository_budgets()
+        for scroll_class in ("ConversationScrollBenchmark", "ChatListScrollBenchmark"):
+            for mode in ("BaselineProfile", "CompilationNone"):
+                pattern = "%s.*%s" % (scroll_class, mode)
+                self.assertEqual(0.5, budgets[pattern]["frameOverrunMs.stutterPercent"])
+                self.assertNotIn("frameOverrunMs.latePercent", budgets[pattern])
 
-        with open(compare.DEFAULT_BUDGETS, encoding="utf-8") as f:
-            budgets = json.load(f)
-        for pattern in ("ConversationScrollBenchmark.*", "ChatListScrollBenchmark.*"):
-            self.assertEqual(0.5, budgets[pattern]["frameOverrunMs.stutterPercent"])
-            self.assertNotIn("frameOverrunMs.latePercent", budgets[pattern])
+    def test_each_compilation_mode_is_checked_against_its_own_budgets_only(self):
+        budgets = {
+            "ChatListScrollBenchmark.*BaselineProfile": {"frameDurationCpuMs.P90": 8},
+            "ChatListScrollBenchmark.*CompilationNone": {"frameDurationCpuMs.P90": 11},
+        }
+        benchmarks = {
+            "ChatListScrollBenchmark.scrollBaselineProfile": {"frameDurationCpuMs.P90": 9.0},
+            "ChatListScrollBenchmark.scrollCompilationNone": {"frameDurationCpuMs.P90": 9.0},
+        }
+
+        self.assertEqual(
+            ["ChatListScrollBenchmark.scrollBaselineProfile: frameDurationCpuMs.P90 is 9.0, budget 8"],
+            compare.check_budgets(benchmarks, budgets),
+        )
+
+    def test_no_compilation_none_budget_is_stricter_than_the_profiled_builds(self):
+        budgets = repository_budgets()
+        for pattern, limits in budgets.items():
+            if not pattern.endswith("CompilationNone"):
+                continue
+            profiled = budgets[pattern[: -len("CompilationNone")] + "BaselineProfile"]
+            self.assertEqual(sorted(profiled), sorted(limits), pattern)
+            for key, limit in limits.items():
+                self.assertGreaterEqual(limit, profiled[key], "%s %s" % (pattern, key))
+
+    def test_a_test_of_a_budgeted_class_that_matches_no_key_is_reported(self):
+        budgets = {"_comment": "", "StartupBenchmark.coldStartupBaselineProfile": {"timeToFullDisplayMs.median": 1200}}
+        benchmarks = {
+            "StartupBenchmark.coldStartupBaselineProfile": {},
+            "StartupBenchmark.coldStartBaselineProfile": {},
+            "OpenMediaBenchmark.openMediaBaselineProfile": {},
+        }
+
+        self.assertEqual(["StartupBenchmark.coldStartBaselineProfile"], compare.unbudgeted(benchmarks, budgets))
+
+    def test_a_baseline_file_is_read_as_a_run(self):
+        import tempfile
+
+        startup = {"StartupBenchmark.coldStartupBaselineProfile": {}}
+        baseline = {"device": "phone", "commit": "v1", "benchmarks": startup}
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump(baseline, f)
+        try:
+            benchmarks, devices = compare.read_run([f.name])
+        finally:
+            os.remove(f.name)
+
+        self.assertEqual(["StartupBenchmark.coldStartupBaselineProfile"], list(benchmarks))
+        self.assertEqual(["phone"], devices)
+
+
+def repository_budgets():
+    """benchmark/budgets.json, as the CI checks it."""
+    with open(compare.DEFAULT_BUDGETS, encoding="utf-8") as f:
+        return json.load(f)
 
 
 if __name__ == "__main__":
