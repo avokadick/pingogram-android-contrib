@@ -20,6 +20,7 @@ import dev.kyralabs.pingogram.feature.settings.R
 import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.UnifiedPushChoices
 import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.UnifiedPushSettingsEvent
 import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.UnifiedPushSettingsUiState
+import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.UnifiedPushTestResult
 import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.unifiedPushItems
 
 // The rows of the Notifications page: the defaults of a kind of chats, "Keep
@@ -165,6 +166,7 @@ internal fun BackgroundGroup(
         }
     }
     UnifiedPushChoices(unifiedPush, onUnifiedPushEvent)
+    UnifiedPushTestResult(unifiedPush, onUnifiedPushEvent)
 }
 
 /** "Reset all notification settings": destructive, so in the error role; disabled with progress while resetting. */

@@ -519,7 +519,13 @@ internal object SettingsPreviewData {
 
     /** Push through UnifiedPush on, through ntfy, with its address on ntfy.sh. */
     val unifiedPushOnNtfySh =
-        UnifiedPushSettingsUiState(isOffered = true, enabled = true, distributor = "ntfy", endpointHost = "ntfy.sh")
+        UnifiedPushSettingsUiState(
+            isOffered = true,
+            enabled = true,
+            distributor = "ntfy",
+            endpointHost = "ntfy.sh",
+            canTest = true,
+        )
 }
 
 /** The Boost Software License 1.0, as published (TDLib's `LICENSE_1_0.txt`). */

@@ -15,7 +15,8 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * Posts the test push with Android's own `HttpsURLConnection`, no library (owner, 2026-12-01): HTTPS only, under the
  * app's cleartext-off network config; off the main thread with a 10 s timeout; no redirects; and nothing but the
- * encrypted message, with the headers RFC 8030 and RFC 8188 ask for.
+ * encrypted message, with the headers RFC 8030 and RFC 8188 ask for. Its `User-Agent` is "Pingogram" alone: Android's
+ * default names the Android version and the phone model (owner, 2026-12-01).
  */
 internal class HttpsPushServer(
     private val io: CoroutineDispatcher,
@@ -58,6 +59,7 @@ internal class HttpsPushServer(
                 setRequestProperty("Content-Encoding", "aes128gcm")
                 setRequestProperty("TTL", TIME_TO_LIVE)
                 setRequestProperty("Urgency", "high")
+                setRequestProperty("User-Agent", USER_AGENT)
             }
             connection.outputStream.use { it.write(body) }
             val code = connection.responseCode
@@ -76,6 +78,9 @@ internal class HttpsPushServer(
 
         /** Seconds the server may keep the test push for: it is useless once the test has given up waiting. */
         private const val TIME_TO_LIVE = "60"
+
+        /** Who sends the test push, without a version or a device, which Android's default would add. */
+        private const val USER_AGENT = "Pingogram"
 
         /** Enough of an error body for its code, such as ntfy's `"code":42908`. */
         private const val BODY_BYTES = 1024

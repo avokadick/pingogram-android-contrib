@@ -207,7 +207,11 @@ for that milestone; "Should" = do if cheap; "Later" = tracked, not scheduled.
   `deviceTokenWebPush` with an endpoint from a distributor app such as ntfy, and a push only wakes it to connect.
   Without a distributor the switch says why and links to ntfy on F-Droid; with several, the user picks one; when the
   distributor ends the registration, the switch turns off with a notice and nothing registers again by itself. On
-  ntfy.sh it says the free tier's limit of about 250 notifications a day.
+  ntfy.sh it says the free tier's limit of about 250 notifications a day. Once registered, "Send test notification"
+  sends one push to the account's own address, encrypted with its own key (RFC 8291), and says what came of it for the
+  network the phone is on now: notifications work (back within 10 s), the server's daily limit is used up (ntfy's
+  429, code 42908, with its reset), the registration is gone (404 or 410, with "Set up again"), or the distributor
+  isn't delivering. Only on tap, never on a timer (§6.2).
 - FR-N4 Must: Downloads/uploads continue via `WorkManager` + a foreground service with
   `dataSync` type when the app is backgrounded.
 
@@ -452,8 +456,11 @@ Binding budgets and techniques are in `docs/PERFORMANCE.md`; headline targets:
 - `android:allowBackup="false"`, exclude TDLib dirs from any backup.
 - Optional app passcode with biometric prompt; screen obscured in recents when enabled.
 - Network only to Telegram data centers (via TDLib) and user-requested links; no third-party
-  network calls (the `gms` flavor's push service, FR-N3, is the one exception; `foss` has none: with UnifiedPush on,
-  the distributor app talks to its own server, and Pingogram still talks only to Telegram). `networkSecurityConfig` with cleartext disabled.
+  network calls (the `gms` flavor's push service, FR-N3, is the one exception; with UnifiedPush on in `foss`, the
+  distributor app talks to its own server). The one call Pingogram itself makes to a server that isn't Telegram's is
+  "Send test notification" (FR-N3, owner 2026-12-01): only when the user taps it, only to the push address the user's
+  distributor gave, HTTPS only, off the main thread with a 10 s timeout, and nothing sent but the encrypted test push.
+  `networkSecurityConfig` with cleartext disabled.
 - Debug logs never contain message text, phone numbers or tokens; TDLib verbosity ≤ 2 in release. Logs and the last
   crash stay on the device; "Send feedback" redacts them into a report the user reads and shares themselves
   (`docs/TESTING_GUIDE.md`), never sent by the app.
