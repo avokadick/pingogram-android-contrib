@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.push
 
+import android.app.Application
 import android.content.Intent
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.UnifiedPushRegistration
@@ -24,10 +25,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.time.Duration
 
 /** [UnifiedPushController] following the switch and the accounts, with broadcasts as the distributor sends them. */
 @RunWith(RobolectricTestRunner::class)
+// A plain Application, as for every test but PingogramApplicationTest: Pingogram's own would start the app's work
+// for each test, which outlived it and failed a later one.
+@Config(application = Application::class)
 @OptIn(ExperimentalCoroutinesApi::class)
 class UnifiedPushControllerTest {
     private val settings = FakeUnifiedPushRepository().apply { distributor.value = NTFY }
