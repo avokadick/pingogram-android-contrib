@@ -8,6 +8,8 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import dev.kyralabs.pingogram.core.ui.theme.spacing
+import kotlin.math.roundToInt
+import kotlin.math.sign
 
 /**
  * The action pills sharing a row in equal parts, or stacked one under the other (board 24): from 150% font, and
@@ -27,12 +29,19 @@ internal fun ActionPillRow(
         val width = constraints.maxWidth
         val part = if (pills.isEmpty()) width else (width - gapPx * (pills.size - 1)) / pills.size
         val stacked = fontStacked || pills.any { it.maxIntrinsicWidth(Constraints.Infinity) > part }
-        // Equal parts, the pixels left over going one each to the first pills, as a row of weights shares them.
-        val extra = if (stacked || pills.isEmpty()) 0 else width - gapPx * (pills.size - 1) - part * pills.size
         val placeables =
-            pills.mapIndexed { index, pill ->
-                val pillWidth = if (stacked) width else part + if (index < extra) 1 else 0
-                pill.measure(Constraints(minWidth = pillWidth, maxWidth = pillWidth))
+            if (stacked) {
+                pills.map { it.measure(Constraints.fixedWidth(width)) }
+            } else {
+                // Equal parts, rounded as a row of weights rounds them, so the pixels fall where they did before.
+                val room = width - gapPx * (pills.size - 1)
+                val rounded = (room.toFloat() / pills.size).roundToInt()
+                var remainder = room - rounded * pills.size
+                pills.map { pill ->
+                    val pillWidth = rounded + remainder.sign
+                    remainder -= remainder.sign
+                    pill.measure(Constraints.fixedWidth(pillWidth))
+                }
             }
         val height =
             if (stacked) {
