@@ -1,7 +1,9 @@
 package dev.kyralabs.pingogram.feature.chat.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -10,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -98,6 +101,44 @@ class BubbleLayoutsTest {
         assertTrue(meta.right < media.right && meta.bottom < media.bottom && meta.top > media.top)
     }
 
+    @Test
+    fun `a reply quote stretches to the full inner width of a wider text bubble in one pass`() {
+        composeRule.setContent {
+            PingogramTheme(dynamicColor = false) {
+                val textLayout = remember { TextLayoutHolder() }
+                Layout(
+                    contents =
+                        listOf(
+                            {
+                                Box(
+                                    Modifier
+                                        .layoutId(ReplyQuoteLayoutId)
+                                        .counted(REPLY)
+                                        .defaultMinSize(minWidth = 40.dp, minHeight = 20.dp),
+                                )
+                            },
+                            {
+                                Text(
+                                    text = "Hello world",
+                                    modifier = Modifier.counted(TEXT),
+                                    onTextLayout = { textLayout.result = it },
+                                )
+                            },
+                            {},
+                            { Piece(META, 60.dp, 16.dp) },
+                        ),
+                    measurePolicy = rememberTextBubbleMeasurePolicy(textLayout),
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(mapOf(REPLY to 1, TEXT to 1, META to 1), measures)
+        val reply = bounds(REPLY)
+        val meta = bounds(META)
+        assertEquals(meta.right, reply.right)
+    }
+
     private fun setTextBubble(
         text: String,
         width: Dp = 300.dp,
@@ -148,6 +189,7 @@ class BubbleLayoutsTest {
 
     private companion object {
         const val HEADER = "header"
+        const val REPLY = "reply"
         const val TEXT = "text"
         const val MEDIA = "media"
         const val META = "meta"

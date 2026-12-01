@@ -1,6 +1,7 @@
 package dev.kyralabs.pingogram.feature.chat.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import dev.kyralabs.pingogram.core.testing.assertAccessible
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
 import dev.kyralabs.pingogram.feature.chat.R
+import dev.kyralabs.pingogram.feature.chat.ui.content.Playback
 import dev.kyralabs.pingogram.feature.chat.ui.preview.TranscriptionPreviewData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -126,5 +128,28 @@ class TranscriptionScreenTest {
     fun `every control of round video messages has a name and a touch target`() {
         setScreen(TranscriptionPreviewData.roundVideos)
         composeRule.assertAccessible()
+    }
+
+    @Test
+    fun `playing a round video in the conversation shows its playback controls`() {
+        val state = mutableStateOf(TranscriptionPreviewData.roundVideos)
+        composeRule.setContent {
+            PingogramTheme(dynamicColor = false) {
+                ChatScreen(state.value, onEvent = { allEvents += it }, onBack = {})
+            }
+        }
+        val speed =
+            composeRule.onNode(
+                hasContentDescription("Playback speed", substring = true),
+                useUnmergedTree = true,
+            )
+        speed.assertDoesNotExist()
+
+        composeRule.runOnIdle {
+            state.value = state.value.copy(playback = MessagePlayback(9, Playback(isPlaying = true, progress = { 0f })))
+        }
+        speed.assertExists()
+        speed.performClick()
+        assertTrue(ChatEvent.ChangePlaybackSpeed in allEvents)
     }
 }

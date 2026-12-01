@@ -129,6 +129,7 @@ internal fun FolderTabs(
             // The Channel feed's tab starts the row, outside the scrolling folders: it opens a view, not a list.
             if (feedTab != null && LocalChatSwipes.current.feedTab) {
                 FeedTabButton(feedTab, onOpen = onOpenFeed, enabled = enabled)
+                if (tabs.isNotEmpty()) Spacer(Modifier.width(MaterialTheme.spacing.small))
             }
             // As wide as its chips, or the room left beside "Edit folders", then scrolling.
             Box(Modifier.weight(1f, fill = false).folderTabMenuContainer(menu)) {

@@ -13,6 +13,7 @@ import dev.kyralabs.pingogram.core.domain.model.StickerSetKind
 import dev.kyralabs.pingogram.core.domain.model.StickerSetSummary
 import dev.kyralabs.pingogram.core.domain.repository.StickerSettings
 import dev.kyralabs.pingogram.core.domain.repository.StickerSuggestions
+import dev.kyralabs.pingogram.core.testing.FakeCustomEmojiRepository
 import dev.kyralabs.pingogram.core.testing.FakeStickerSettingsRepository
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures
 import dev.kyralabs.pingogram.feature.chat.ui.FakeInlineBotRepository
@@ -66,6 +67,7 @@ class EmojiPanelViewModelTest {
 
     private val emojiSets = FakeStickerSetRepository()
     private val users = FakeUserRepository()
+    private val customEmoji = FakeCustomEmojiRepository()
 
     private fun viewModel() =
         EmojiPanelViewModel(
@@ -78,6 +80,7 @@ class EmojiPanelViewModelTest {
             stickerSettings,
             emojiSets,
             users,
+            customEmoji,
         )
 
     /** The user, signed in, with Telegram Premium where [premium], and an emoji pack [PACK] of [size] installed. */
@@ -492,6 +495,7 @@ class EmojiPanelViewModelTest {
                     .emoji,
             )
             assertEquals(listOf(PACK), emojiSets.setRequests)
+            assertEquals(listOf(setOf(501L, 502L)), customEmoji.loads)
         }
 
     @Test

@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -71,7 +72,10 @@ internal fun ReplyQuoteBlock(
         onOpen?.let { Modifier.clickable(onClickLabel = openLabel, role = Role.Button, onClick = it) } ?: Modifier
     // The stripe in the replied sender's ink (docs/DESIGN_SYSTEM.md §13.6).
     val stripe = accent.takeIf { LocalHueTheme.current != null && reply.sender != null }
-    BlockCard(colors.block, clickable.quoteStripe(stripe, MaterialTheme.sizes.pinnedIndicator)) {
+    BlockCard(
+        colors.block,
+        Modifier.layoutId(ReplyQuoteLayoutId).then(clickable).quoteStripe(stripe, MaterialTheme.sizes.pinnedIndicator),
+    ) {
         reply.sender?.let { sender ->
             Text(
                 text = sender.resolve(),
@@ -315,6 +319,9 @@ private fun BlockCard(
 
 /** How strongly a custom emoji's placeholder tints its badge with the content color: Material's disabled opacity. */
 private const val CUSTOM_EMOJI_TINT = 0.38f
+
+/** Layout id marking a [ReplyQuoteBlock] so bubble layouts can stretch it to the bubble's full inner width. */
+internal object ReplyQuoteLayoutId
 
 /** How many reaction badges a bubble shows before "+N". */
 internal const val MAX_REACTION_BADGES = 3

@@ -11,6 +11,7 @@ import dev.kyralabs.pingogram.core.common.result.getOrNull
 import dev.kyralabs.pingogram.core.domain.model.EmojiGroup
 import dev.kyralabs.pingogram.core.domain.model.Sticker
 import dev.kyralabs.pingogram.core.domain.model.StickerSetSummary
+import dev.kyralabs.pingogram.core.domain.repository.CustomEmojiRepository
 import dev.kyralabs.pingogram.core.domain.repository.EmojiCatalogRepository
 import dev.kyralabs.pingogram.core.domain.repository.InlineBotRepository
 import dev.kyralabs.pingogram.core.domain.repository.RecentEmojiRepository
@@ -73,6 +74,7 @@ class EmojiPanelViewModel
         stickerSettings: StickerSettingsRepository,
         emojiSets: StickerSetRepository,
         users: UserRepository,
+        customEmoji: CustomEmojiRepository,
     ) : ViewModel() {
         /** Makes the panel of chat [chatId], whose GIF searches are asked as typed in it. */
         @AssistedFactory
@@ -82,7 +84,7 @@ class EmojiPanelViewModel
 
         private val gifs = PanelGifs(viewModelScope, chatId, savedGifs, inlineBots)
         private val suggestions = StickerSuggestionState(chatId, stickers, stickerSettings)
-        private val packs = PanelEmojiPacks(viewModelScope, emojiSets, users)
+        private val packs = PanelEmojiPacks(viewModelScope, emojiSets, users, customEmoji)
 
         private val opened = MutableStateFlow(false)
         private val attempt = MutableStateFlow(0)

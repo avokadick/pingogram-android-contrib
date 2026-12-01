@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.StickerSetKind
 import dev.kyralabs.pingogram.core.domain.model.StickerSetSummary
+import dev.kyralabs.pingogram.core.domain.repository.CustomEmojiRepository
 import dev.kyralabs.pingogram.core.domain.repository.StickerSetRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
 import kotlinx.collections.immutable.ImmutableList
@@ -36,6 +37,7 @@ internal class PanelEmojiPacks(
     private val scope: CoroutineScope,
     private val sets: StickerSetRepository,
     users: UserRepository,
+    private val customEmoji: CustomEmojiRepository,
 ) {
     private val isPremium: Flow<Boolean> =
         users.myUserId
@@ -78,6 +80,7 @@ internal class PanelEmojiPacks(
                             .map { PackEmoji(it.customEmojiId, it.emoji) }
                             .toImmutableList()
                     loaded.update { it.putting(setId, emoji) }
+                    if (emoji.isNotEmpty()) customEmoji.load(emoji.map(PackEmoji::customEmojiId))
                 }
 
                 is Outcome.Failure -> {

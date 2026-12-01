@@ -82,6 +82,11 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- Round video messages now show the playing video and its playback controls in the conversation.
+- Custom emoji packs in the emoji panel now load their emojis as soon as the pack appears, without needing to tap
+  each one first.
+- Reply quotes now stretch to the full inner width of their message bubble.
+- The Feed button has space between it and the first chat folder.
 - Notifications you swipe away no longer come back a few seconds later, and swiping away the summary keeps all of
   them away.
 - A chat you swiped away shows only its new messages when the next one arrives, not the ones you swiped away again.

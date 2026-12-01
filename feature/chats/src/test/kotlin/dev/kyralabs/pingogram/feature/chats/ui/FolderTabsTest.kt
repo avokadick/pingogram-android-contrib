@@ -98,6 +98,16 @@ class FolderTabsTest {
     }
 
     @Test
+    fun `the Feed button is separated from the first folder`() {
+        setTabs(persistentListOf(FolderTab.AllChats(0)), feedTab = FeedTab(unreadCount = 0, channelCount = 2))
+
+        val feed = composeRule.onNode(hasContentDescription("Feed", substring = true)).fetchSemanticsNode()
+        val firstFolder = tab("All chats").fetchSemanticsNode()
+
+        assertTrue(feed.boundsInRoot.right < firstFolder.boundsInRoot.left)
+    }
+
+    @Test
     fun `screen readers hear selected tabs, not checked toggle buttons`() {
         setTabs(
             persistentListOf(FolderTab.AllChats(0), FolderTab.Folder(id = 1, title = "Work", unreadCount = 0)),
@@ -120,11 +130,17 @@ class FolderTabsTest {
     private fun setTabs(
         tabs: ImmutableList<FolderTab>,
         selectedFolderId: Int? = null,
+        feedTab: FeedTab? = null,
     ) {
         this.selectedFolderId = selectedFolderId
         composeRule.setContent {
             PingogramTheme(dynamicColor = false) {
-                FolderTabs(tabs = tabs, selectedFolderId = this.selectedFolderId, onSelect = { selected += it })
+                FolderTabs(
+                    tabs = tabs,
+                    selectedFolderId = this.selectedFolderId,
+                    onSelect = { selected += it },
+                    feedTab = feedTab,
+                )
             }
         }
     }

@@ -273,6 +273,7 @@ internal fun EmojiBubble(
 @Composable
 internal fun BareBubble(
     bubble: ChatItem.Bubble,
+    playback: Playback,
     colors: BubbleColors,
     onEvent: (ChatEvent) -> Unit,
     modifier: Modifier = Modifier,
@@ -288,7 +289,7 @@ internal fun BareBubble(
             MessageContentBody(
                 bubble,
                 fileState = null,
-                Playback.Stopped,
+                playback,
                 colors,
                 onEvent,
                 canTranscribe = canTranscribe,

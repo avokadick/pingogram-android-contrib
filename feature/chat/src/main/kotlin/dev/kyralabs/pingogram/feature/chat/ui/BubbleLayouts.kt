@@ -8,6 +8,7 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.Constraints
@@ -136,10 +137,6 @@ private class MediaBubbleMeasurePolicy(
         val vertical = spacing.vertical.roundToPx()
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val padded = loose.offset(-(2 * horizontal), -(2 * vertical))
-        val header =
-            measurables[MediaBubbleSlots.HEADER].takeIf { it.isNotEmpty() }?.let {
-                measureBubbleSection(it, null, null, null, padded, spacing, textLayout)
-            }
         val media = MediaWithMeta.measure(measurables, loose, vertical)
         val text = measurables[MediaBubbleSlots.TEXT].firstOrNull()
         val preview = measurables[MediaBubbleSlots.PREVIEW].firstOrNull()
@@ -149,6 +146,11 @@ private class MediaBubbleMeasurePolicy(
                 measureBubbleSection(emptyList(), text, preview, meta, padded, spacing, textLayout)
             } else {
                 null
+            }
+        val minHeaderWidth = maxOf(media.width - 2 * horizontal, caption?.width ?: 0).coerceAtLeast(0)
+        val header =
+            measurables[MediaBubbleSlots.HEADER].takeIf { it.isNotEmpty() }?.let {
+                measureBubbleSection(it, null, null, null, padded, spacing, textLayout, minHeaderWidth)
             }
         val headerHeight = header?.let { it.height + 2 * vertical } ?: 0
         val captionHeight = caption?.let { it.height + 2 * vertical } ?: 0
@@ -316,14 +318,37 @@ private fun MeasureScope.measureBubbleSection(
     constraints: Constraints,
     spacing: BubbleSpacing,
     textLayout: TextLayoutHolder,
+    minStretchedWidth: Int = 0,
 ): BubbleSection {
-    val section =
-        BubbleSection(above.size + SECTION_BODY_PIECES, spacing.gap.roundToPx(), spacing.metaGap.roundToPx())
-    above.forEach { section.addLine(it.measure(constraints)) }
+    val gap = spacing.gap.roundToPx()
+    val metaGap = spacing.metaGap.roundToPx()
+    val section = BubbleSection(above.size + SECTION_BODY_PIECES, gap, metaGap)
+    val abovePlaceables = arrayOfNulls<Placeable>(above.size)
+    var otherWidth = minStretchedWidth
+    above.forEachIndexed { index, measurable ->
+        if (measurable.layoutId != ReplyQuoteLayoutId) {
+            val placeable = measurable.measure(constraints)
+            abovePlaceables[index] = placeable
+            otherWidth = max(otherWidth, placeable.width)
+        }
+    }
     val textPlaceable = text?.measure(constraints)
     val previewPlaceable = preview?.measure(constraints)
     val metaPlaceable = meta?.measure(constraints)
-    if (textPlaceable != null && previewPlaceable == null && metaPlaceable != null) {
+    val inlineTextWithMeta = textPlaceable != null && previewPlaceable == null && metaPlaceable != null
+    val bodyWidth =
+        if (inlineTextWithMeta) {
+            textWithMetaWidth(textPlaceable, metaPlaceable, constraints.maxWidth, metaGap, layoutDirection, textLayout)
+        } else {
+            maxOf(textPlaceable?.width ?: 0, previewPlaceable?.width ?: 0, metaPlaceable?.width ?: 0)
+        }
+    val stretchedWidth = max(otherWidth, bodyWidth).coerceAtMost(constraints.maxWidth)
+    val stretchedConstraints = constraints.copy(minWidth = stretchedWidth)
+    above.forEachIndexed { index, measurable ->
+        val placeable = abovePlaceables[index] ?: measurable.measure(stretchedConstraints)
+        section.addLine(placeable)
+    }
+    if (inlineTextWithMeta) {
         section.addTextWithMeta(textPlaceable, metaPlaceable, constraints.maxWidth, layoutDirection, textLayout)
     } else {
         textPlaceable?.let { section.addLine(it) }
@@ -331,6 +356,20 @@ private fun MeasureScope.measureBubbleSection(
         metaPlaceable?.let { section.addLine(it, atEnd = true) }
     }
     return section
+}
+
+@Suppress("LongParameterList") // The text and meta placeables, available width, gap and text layout.
+private fun textWithMetaWidth(
+    text: Placeable,
+    meta: Placeable,
+    maxWidth: Int,
+    metaGap: Int,
+    layoutDirection: LayoutDirection,
+    textLayout: TextLayoutHolder,
+): Int {
+    val lineWidth = textLayout.lastLineWidth(layoutDirection) ?: text.width
+    val inlineWidth = if (lineWidth > 0) lineWidth + metaGap + meta.width else meta.width
+    return max(text.width, if (inlineWidth <= maxWidth) inlineWidth else meta.width)
 }
 
 /**
