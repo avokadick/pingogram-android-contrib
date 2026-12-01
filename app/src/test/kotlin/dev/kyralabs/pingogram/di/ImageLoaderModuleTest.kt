@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runCurrent
@@ -86,6 +87,83 @@ class ImageLoaderModuleTest {
             authSteps.emit(AuthStep.Closed)
             runCurrent()
             assertTrue(memoryCache.keys.isEmpty())
+        }
+
+    @OptIn(ExperimentalCoilApi::class)
+    @Test
+    fun `switching accounts clears the memory cache and loads from the new account`() {
+        val firstFile = folder.newFile("first.png")
+        val secondFile = folder.newFile("second.png")
+        val bitmap = Bitmap.createBitmap(SIZE_PX, SIZE_PX, Bitmap.Config.ARGB_8888)
+        firstFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 0, it) }
+        secondFile.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 0, it) }
+
+        val firstRepo = DownloadedFiles(mapOf(FILE_ID to firstFile.path))
+        val secondRepo = DownloadedFiles(mapOf(FILE_ID to secondFile.path))
+        var activeSlot = 0
+        val delegating =
+            object : FileRepository {
+                private val current get() = if (activeSlot == 0) firstRepo else secondRepo
+
+                override fun observe(fileId: Int) = current.observe(fileId)
+
+                override fun observeUpload(fileId: Int) = current.observeUpload(fileId)
+
+                override suspend fun download(
+                    fileId: Int,
+                    priority: DownloadPriority,
+                ) = current.download(fileId, priority)
+
+                override suspend fun cancelDownload(fileId: Int) = current.cancelDownload(fileId)
+            }
+        var loader: ImageLoader? = null
+        val imageLoader =
+            tdlibImageLoader(
+                context = context,
+                fileRepository = delegating,
+                currentAccount = { "slot:$activeSlot" },
+                onAccountChanged = { loader?.memoryCache?.clear() },
+            ).newBuilder()
+                .mainCoroutineContext(Dispatchers.Unconfined)
+                .build()
+        loader = imageLoader
+
+        assertEquals(DataSource.DISK, imageLoader.load(FILE_ID).dataSource)
+        assertEquals(DataSource.MEMORY_CACHE, imageLoader.load(FILE_ID).dataSource)
+
+        activeSlot = 1
+        assertEquals(DataSource.DISK, imageLoader.load(FILE_ID).dataSource)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `clears caches on account switch and when the new active account closes`() =
+        runTest {
+            val activeAccount = MutableStateFlow("slot:0")
+            val firstAuth = MutableSharedFlow<AuthStep>()
+            val secondAuth = MutableSharedFlow<AuthStep>()
+            var clears = 0
+
+            clearOnAccountChangeOrClose(
+                activeAccount = activeAccount,
+                activeAuthSteps = { if (activeAccount.value == "slot:0") firstAuth else secondAuth },
+                scope = backgroundScope,
+                clear = { clears++ },
+            )
+            runCurrent()
+            assertEquals(0, clears)
+
+            activeAccount.value = "slot:1"
+            runCurrent()
+            assertEquals(1, clears)
+
+            firstAuth.emit(AuthStep.Closed)
+            runCurrent()
+            assertEquals(1, clears)
+
+            secondAuth.emit(AuthStep.Closed)
+            runCurrent()
+            assertEquals(2, clears)
         }
 
     private fun ImageLoader.load(fileId: Int): SuccessResult =

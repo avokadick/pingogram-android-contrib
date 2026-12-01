@@ -2,7 +2,9 @@ package dev.kyralabs.pingogram.di
 
 import android.content.Context
 import coil3.ImageLoader
+import coil3.key.Keyer
 import coil3.memory.MemoryCache
+import coil3.request.Options
 import coil3.request.allowHardware
 import coil3.serviceLoaderEnabled
 import dagger.Module
@@ -11,8 +13,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.kyralabs.pingogram.core.common.ApplicationScope
+import dev.kyralabs.pingogram.core.data.di.Accounts
 import dev.kyralabs.pingogram.core.domain.model.AuthStep
-import dev.kyralabs.pingogram.core.domain.repository.AuthRepository
 import dev.kyralabs.pingogram.core.domain.repository.FileRepository
 import dev.kyralabs.pingogram.core.ui.image.TdlibFileFetcher
 import dev.kyralabs.pingogram.core.ui.image.TdlibFileImage
@@ -34,13 +36,25 @@ object ImageLoaderModule {
     @Singleton
     fun imageLoader(
         @ApplicationContext context: Context,
-        fileRepository: FileRepository,
-        authRepository: AuthRepository,
+        accounts: Accounts,
         @ApplicationScope scope: CoroutineScope,
-    ): ImageLoader =
-        tdlibImageLoader(context, fileRepository).also { imageLoader ->
-            imageLoader.clearMemoryCacheWhenTdlibCloses(authRepository.authStep, scope)
+    ): ImageLoader {
+        var loader: ImageLoader? = null
+        return tdlibImageLoader(
+            context = context,
+            fileRepository = ActiveFileRepository(accounts),
+            currentAccount = accounts::activeAccountKey,
+            onAccountChanged = { loader?.memoryCache?.clear() },
+        ).also { imageLoader ->
+            loader = imageLoader
+            clearOnAccountChangeOrClose(
+                activeAccount = accounts.activeAccountKeys(),
+                activeAuthSteps = { accounts.active.authRepository().authStep },
+                scope = scope,
+                clear = { imageLoader.memoryCache?.clear() },
+            )
         }
+    }
 }
 
 /**
@@ -56,17 +70,51 @@ object ImageLoaderModule {
 internal fun tdlibImageLoader(
     context: Context,
     fileRepository: FileRepository,
+    currentAccount: (() -> String)? = null,
+    onAccountChanged: () -> Unit = {},
 ): ImageLoader =
     ImageLoader
         .Builder(context)
         .components {
-            add(TdlibFileImageKeyer())
+            if (currentAccount != null) {
+                add(ActiveAccountImageKeyer(currentAccount, onAccountChanged))
+            } else {
+                add(TdlibFileImageKeyer())
+            }
             add(TdlibFileFetcher.Factory(fileRepository))
         }.memoryCache { MemoryCache.Builder().maxSizePercent(context, MEMORY_CACHE_PERCENT).build() }
         .diskCache(null)
         .allowHardware(true)
         .serviceLoaderEnabled(false)
         .build()
+
+/**
+ * Keys [TdlibFileImage] by file id while synchronously clearing the memory cache if the active account changed
+ * before the background observer ran, preventing a race where the new account sees the previous account's file id.
+ */
+private class ActiveAccountImageKeyer(
+    private val currentAccount: () -> String,
+    private val clearCache: () -> Unit,
+) : Keyer<TdlibFileImage> {
+    @Volatile
+    private var lastAccount: String = currentAccount()
+
+    override fun key(
+        data: TdlibFileImage,
+        options: Options,
+    ): String {
+        val account = currentAccount()
+        if (account != lastAccount) {
+            synchronized(this) {
+                if (account != lastAccount) {
+                    clearCache()
+                    lastAccount = account
+                }
+            }
+        }
+        return TdlibFileImageKeyer.keyOf(data.fileId)
+    }
+}
 
 /**
  * Empties the memory cache whenever TDLib closes ([AuthStep.Closed], after logout): file ids belong to one TDLib
