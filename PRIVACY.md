@@ -7,6 +7,8 @@ your data. It applies to every build: the ones on GitHub, Google Play, Samsung G
 
 - Pingogram has **no server**. It sends your data only to Telegram, the service you sign in to, through Telegram's
   official library (TDLib), encrypted in transit.
+- **Mini Apps**, off unless you turn them on, are bots' own websites: one you open loads from the bot's servers and
+  gets what Telegram passes it (see "Mini Apps" below).
 - The developer receives **nothing**: no analytics, no crash reports, no advertising identifiers, no tracking.
 - Telegram's own privacy policy (https://telegram.org/privacy) covers what Telegram does with the data it receives.
 
@@ -39,7 +41,24 @@ your data. It applies to every build: the ones on GitHub, Google Play, Samsung G
 - **A test push** (the same builds, only when you tap "Send test notification"): the one time Pingogram itself
   contacts a server that isn't Telegram's. It sends one push to your push app's server, at the address that server
   gave, over HTTPS, encrypted with your phone's key, holding nothing but random bytes, to check that the push comes
-  back. Otherwise Pingogram talks only to Telegram.
+  back. Otherwise Pingogram talks only to Telegram, apart from the Mini Apps you open (below).
+
+## Mini Apps
+
+Some bots have a Mini App: their own website, which opens inside a Telegram app. Pingogram opens one only if you turn
+on Settings → Chats → Mini Apps (off by default), and only when you tap a bot's button, its menu or "Open app", or a
+link to it, after asking you the first time for each bot.
+
+- A Mini App is the bot's website, made by the bot's developer, not by Telegram or Pingogram. It loads from the bot's
+  servers and from whatever they load, sees what you type and tap in it, and gets what Telegram passes it: your name,
+  username, profile photo, language and Telegram ID. What it does with them is up to the bot and its privacy policy.
+- Pingogram sends it nothing else and sees nothing of what you do in it. Each account's Mini Apps keep their cookies
+  and storage apart, on your phone; logging out deletes them.
+- Opening a link to a bot that Telegram adds to the attachment menu adds it to your Telegram account's attachment
+  menu, only after you tap "Open".
+- Android's WebView, which shows Mini Apps, sends Google no usage statistics from Pingogram. Its Safe Browsing stays
+  on: where your phone has Google Play services, Android checks the addresses a Mini App loads against Google's list
+  of dangerous sites by sending Google short hash prefixes of them; without Play services it does nothing.
 
 ## What stays on your phone
 

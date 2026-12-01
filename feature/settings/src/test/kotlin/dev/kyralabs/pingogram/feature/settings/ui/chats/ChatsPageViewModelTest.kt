@@ -9,6 +9,7 @@ import dev.kyralabs.pingogram.core.testing.FakeChatListSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeCompactChatListRepository
 import dev.kyralabs.pingogram.core.testing.FakeComposerSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeListenSettingsRepository
+import dev.kyralabs.pingogram.core.testing.FakeMiniAppSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeNotesAndNamesRepository
 import dev.kyralabs.pingogram.core.testing.FakePlaybackSettingsRepository
 import dev.kyralabs.pingogram.core.testing.FakeTranscriptionSettingsRepository
@@ -43,6 +44,7 @@ class ChatsPageViewModelTest {
     private val unanswered = FakeUnansweredSettingsRepository()
     private val transcriptionSettings = FakeTranscriptionSettingsRepository()
     private val transcriber = FakeVoiceTranscriber()
+    private val miniAppSettings = FakeMiniAppSettingsRepository()
 
     @BeforeEach
     fun setUp() {
@@ -58,7 +60,7 @@ class ChatsPageViewModelTest {
         ChatsPageViewModel(
             composerSettings,
             playbackSettings,
-            listenSettings,
+            MessageOptions(listenSettings, miniAppSettings),
             ChatListOptions(chatListSettings, compactChatList, notesAndNames, unanswered),
             transcriptionSettings,
             transcriber,
@@ -149,6 +151,20 @@ class ChatsPageViewModelTest {
 
             send(viewModel, ChatsPageEvent.SetConfirmsBotCommands(false))
             assertFalse(viewModel.content.confirmsBotCommands)
+        }
+
+    @Test
+    fun `Mini Apps are off at first, and turning them on saves and shows`() =
+        runTest {
+            val viewModel = viewModel()
+            assertFalse(viewModel.content.miniApps)
+
+            send(viewModel, ChatsPageEvent.SetMiniApps(true))
+            assertTrue(viewModel.content.miniApps)
+            assertTrue(miniAppSettings.enabled.value)
+
+            send(viewModel, ChatsPageEvent.SetMiniApps(false))
+            assertFalse(viewModel.content.miniApps)
         }
 
     @Test

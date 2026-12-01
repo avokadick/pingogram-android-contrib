@@ -461,6 +461,12 @@ Binding budgets and techniques are in `docs/PERFORMANCE.md`; headline targets:
   "Send test notification" (FR-N3, owner 2026-12-01): only when the user taps it, only to the push address the user's
   distributor gave, HTTPS only, off the main thread with a 10 s timeout, and nothing sent but the encrypted test push.
   `networkSecurityConfig` with cleartext disabled.
+- Mini Apps (FR-X30, `docs/adr/0044-mini-apps.md` point 8), off by default: a Mini App the user opens is the bot's
+  website, loaded in a WebView from the bot's servers and whatever they load (HTTPS only); it gets the profile data
+  Telegram passes and sees what the user types into it; Pingogram sends it nothing else and sees nothing of it. Each
+  account has its own WebView profile, deleted at logout. The WebView's statistics are opted out
+  (`android.webkit.WebView.MetricsOptOut`); Safe Browsing stays on: with Play services, Android sends Google short hash
+  prefixes of the addresses a Mini App loads; without them it is inactive. `PRIVACY.md` says so.
 - Debug logs never contain message text, phone numbers or tokens; TDLib verbosity ≤ 2 in release. Logs and the last
   crash stay on the device; "Send feedback" redacts them into a report the user reads and shares themselves
   (`docs/TESTING_GUIDE.md`), never sent by the app.
