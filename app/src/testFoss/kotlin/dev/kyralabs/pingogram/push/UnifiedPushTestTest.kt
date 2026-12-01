@@ -26,6 +26,7 @@ class UnifiedPushTestTest {
     private var delivers = false
     private val others = mutableListOf<Boolean>()
     private var activeSlot = 0
+    private val renewed = mutableListOf<Int>()
     private lateinit var test: UnifiedPushTest
 
     private fun TestScope.newTest() {
@@ -50,6 +51,7 @@ class UnifiedPushTestTest {
                     },
                 activeSlot = { activeSlot },
                 clock = FixedClock(NOW),
+                renew = { renewed += it },
             )
     }
 
@@ -144,6 +146,20 @@ class UnifiedPushTestTest {
 
             assertFalse(idle)
             assertEquals(listOf(false, false), others)
+        }
+
+    @Test
+    fun `setting up again renews the tested account, or the active one without any address`() =
+        runTest {
+            register(1)
+            activeSlot = 0
+            newTest()
+
+            test.setUpAgain()
+            settings.registrations.value = emptyMap()
+            test.setUpAgain()
+
+            assertEquals(listOf(1, 0), renewed)
         }
 
     private class FixedClock(

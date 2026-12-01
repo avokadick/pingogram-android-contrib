@@ -32,6 +32,8 @@ class UnifiedPushTest internal constructor(
     private val server: PushServer,
     private val activeSlot: () -> Int,
     private val clock: WallClock,
+    /** Ends an account slot's registration everywhere and makes a new one. */
+    private val renew: suspend (slot: Int) -> Unit,
 ) : UnifiedPushTester {
     @Inject
     internal constructor(
@@ -40,7 +42,19 @@ class UnifiedPushTest internal constructor(
         server: HttpsPushServer,
         graphs: AccountGraphs,
         clock: WallClock,
-    ) : this(settings, keys::privateKey, server, { graphs.activeSlot.value }, clock)
+        client: UnifiedPushClient,
+    ) : this(
+        settings = settings,
+        privateKey = keys::privateKey,
+        server = server,
+        activeSlot = { graphs.activeSlot.value },
+        clock = clock,
+        renew = { slot ->
+            client.unregister(slot)
+            graphs.repositories(slot)?.pushRepository()?.unregisterWebPush()
+            client.register(slot)
+        },
+    )
 
     private val random = SecureRandom()
     private val waiting = AtomicReference<Waiting?>(null)
@@ -68,6 +82,10 @@ class UnifiedPushTest internal constructor(
         } finally {
             waiting.compareAndSet(test, null)
         }
+    }
+
+    override suspend fun setUpAgain() {
+        renew(target()?.slot ?: activeSlot())
     }
 
     /**

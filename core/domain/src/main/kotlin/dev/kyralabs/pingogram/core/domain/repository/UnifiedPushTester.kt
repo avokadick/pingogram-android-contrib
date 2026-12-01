@@ -9,4 +9,10 @@ import dev.kyralabs.pingogram.core.domain.model.PushTestResult
  */
 interface UnifiedPushTester {
     suspend fun sendTest(): PushTestResult
+
+    /**
+     * Sets push up again for the account [sendTest] tests, after `RegistrationGone`: its registration ends at the push
+     * app and at Telegram, and a new one is made. Only when the user asks for it, never by itself (ADR 0043, point 4).
+     */
+    suspend fun setUpAgain()
 }
