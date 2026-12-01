@@ -53,7 +53,8 @@ link to it, after asking you the first time for each bot.
   servers and from whatever they load, sees what you type and tap in it, and gets what Telegram passes it: your name,
   username, profile photo, language and Telegram ID. What it does with them is up to the bot and its privacy policy.
 - Pingogram sends it nothing else and sees nothing of what you do in it. Each account's Mini Apps keep their cookies
-  and storage apart, on your phone; logging out deletes them.
+  and storage apart, on your phone, and logging out deletes them; on a phone whose WebView cannot keep them apart,
+  they are deleted as each Mini App closes.
 - Opening a link to a bot that Telegram adds to the attachment menu adds it to your Telegram account's attachment
   menu, only after you tap "Open".
 - Android's WebView, which shows Mini Apps, sends Google no usage statistics from Pingogram. Its Safe Browsing stays

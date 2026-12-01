@@ -464,7 +464,8 @@ Binding budgets and techniques are in `docs/PERFORMANCE.md`; headline targets:
 - Mini Apps (FR-X30, `docs/adr/0044-mini-apps.md` point 8), off by default: a Mini App the user opens is the bot's
   website, loaded in a WebView from the bot's servers and whatever they load (HTTPS only); it gets the profile data
   Telegram passes and sees what the user types into it; Pingogram sends it nothing else and sees nothing of it. Each
-  account has its own WebView profile, deleted at logout. The WebView's statistics are opted out
+  account has its own WebView profile, deleted at logout (without profiles, a Mini App's cookies and storage are
+  cleared as it closes). The WebView's statistics are opted out
   (`android.webkit.WebView.MetricsOptOut`); Safe Browsing stays on: with Play services, Android sends Google short hash
   prefixes of the addresses a Mini App loads; without them it is inactive. `PRIVACY.md` says so.
 - Debug logs never contain message text, phone numbers or tokens; TDLib verbosity ≤ 2 in release. Logs and the last
