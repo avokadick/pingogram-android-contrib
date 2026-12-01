@@ -162,10 +162,13 @@ private fun TdApi.UserFullInfo.toChatBots(botUserId: Long): ChatBots {
                 animation = info.animation?.toAnimation(),
                 // td_api.tl: a Web App's address; without one the menu is the bot's commands.
                 menuButton = info.menuButton?.takeIf { it.url.isNotBlank() }?.let { BotMenuButton(it.text, it.url) },
-                privacyPolicyUrl = info.privacyPolicyUrl?.takeIf { it.isNotBlank() },
+                privacyPolicyUrl = info.privacyPolicyUrl?.trim()?.takeIf(::isWebUrl),
             ),
     )
 }
+
+private fun isWebUrl(url: String): Boolean =
+    url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true)
 
 /** A group's bots' commands, bot by bot; none for a group without bots. */
 private fun Array<TdApi.BotCommands?>?.toChatBots(): ChatBots {

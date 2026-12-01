@@ -12,6 +12,7 @@ import dev.kyralabs.pingogram.core.domain.model.Chat
 import dev.kyralabs.pingogram.core.domain.model.ChatType
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.ProfilePhoto
+import dev.kyralabs.pingogram.core.domain.repository.ChatLockRepository
 import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.MessageRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
@@ -60,18 +61,23 @@ class WidgetReplyViewModel
         chat: Flow<Chat?>,
         myUserId: Flow<Long?>,
         private val sendText: suspend (FormattedText) -> Outcome<Unit>,
+        private val hiddenChatIds: StateFlow<Set<Long>?> = MutableStateFlow(emptySet()),
     ) : ViewModel() {
         @Inject
         internal constructor(
             savedStateHandle: SavedStateHandle,
             chatRepository: ChatRepository,
+            chatLockRepository: ChatLockRepository,
             userRepository: UserRepository,
             messageRepository: MessageRepository,
         ) : this(
-            savedStateHandle.toRoute<WidgetReplyRoute>().chatId,
-            chatRepository.chat(savedStateHandle.toRoute<WidgetReplyRoute>().chatId),
-            userRepository.myUserId,
-            { text -> messageRepository.sendText(savedStateHandle.toRoute<WidgetReplyRoute>().chatId, text) },
+            chatId = savedStateHandle.toRoute<WidgetReplyRoute>().chatId,
+            chat = chatRepository.chat(savedStateHandle.toRoute<WidgetReplyRoute>().chatId),
+            myUserId = userRepository.myUserId,
+            sendText = { text ->
+                messageRepository.sendText(savedStateHandle.toRoute<WidgetReplyRoute>().chatId, text)
+            },
+            hiddenChatIds = chatLockRepository.hiddenChatIds,
         )
 
         private val sending = MutableStateFlow(Sending())
@@ -82,13 +88,18 @@ class WidgetReplyViewModel
         val sent: Flow<Unit> = sentChannel.receiveAsFlow()
 
         val state: StateFlow<WidgetReplyState> =
-            combine(chat, myUserId, sending) { chat, me, now ->
-                (chat?.toState(me) ?: WidgetReplyState(chatId)).copy(isSending = now.isSending, error = now.error)
+            combine(chat, myUserId, sending, hiddenChatIds) { chat, me, now, hidden ->
+                if (hidden == null || chatId in hidden) {
+                    WidgetReplyState(chatId)
+                } else {
+                    (chat?.toState(me) ?: WidgetReplyState(chatId)).copy(isSending = now.isSending, error = now.error)
+                }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), WidgetReplyState(chatId))
 
-        /** Sends [text] to the chat; nothing for blank text or while a reply is on its way. */
+        /** Sends [text] to the chat; nothing for blank text, locked chats, or while a reply is on its way. */
         fun send(text: String) {
-            if (text.isBlank() || sending.value.isSending) return
+            val hidden = hiddenChatIds.value
+            if (hidden == null || chatId in hidden || text.isBlank() || sending.value.isSending) return
             sending.value = Sending(isSending = true)
             viewModelScope.launch {
                 when (val outcome = sendText(FormattedText(text.trim(), persistentListOf()))) {
