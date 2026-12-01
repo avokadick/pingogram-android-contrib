@@ -8,10 +8,15 @@ import dev.kyralabs.pingogram.core.data.repository.HistoryPage.Kind
 import dev.kyralabs.pingogram.core.domain.model.Message
 import dev.kyralabs.pingogram.core.domain.model.MessageTopic
 import dev.kyralabs.pingogram.core.tdlib.TdlibClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.drinkless.tdlib.TdApi
@@ -23,14 +28,15 @@ import java.util.concurrent.atomic.AtomicLong
  * each owning the window's [HistoryWindow.loadId] until it ends, so the changes that arrive meanwhile are applied again
  * to its page; and every caller that asks for a load while it runs or waits shares it ([loads]). Loads run in [scope],
  * the application's, so a caller that leaves does not cancel one for the others waiting for it, and it still ends up in
- * the window; TDLib could not cancel the request anyway.
+ * the window; TDLib could not cancel the request anyway. Only a prefetch's load ([load] with `cancellable`) stops when
+ * its caller leaves, and only while no other caller has joined it: the window then stays as it was.
  */
 internal class HistoryLoads(
     private val store: UpdateStore<HistoryCache>,
     private val scope: CoroutineScope,
 ) {
     /** The loads running or waiting, which concurrent calls of the same load share. */
-    private val loads = ConcurrentHashMap<LoadKey, Deferred<Outcome<Unit>>>()
+    private val loads = ConcurrentHashMap<LoadKey, Running>()
 
     /** One load of a history at a time. */
     private val chatLocks = ConcurrentHashMap<HistoryKey, Mutex>()
@@ -41,26 +47,62 @@ internal class HistoryLoads(
     /**
      * Runs load [key] once for every caller that asks while it runs or waits, after the other loads of its history,
      * merging the page [fetch] answers for the window: null when there is nothing to load. Nothing if the window is
-     * evicted at once (while three other chats are observed).
+     * evicted at once (while three other chats are observed). A [cancellable] caller that leaves stops the load while
+     * no other caller has joined it; one that joins a load a prefetch stopped meanwhile starts it again.
      */
     suspend fun load(
         key: LoadKey,
+        cancellable: Boolean = false,
         fetch: suspend (HistoryWindow) -> Outcome<HistoryPage?>,
     ): Outcome<Unit> {
-        val load =
-            loads.computeIfAbsent(key) {
-                // Lazy, so it cannot finish, and remove itself, before it is in the map.
-                scope.async(start = CoroutineStart.LAZY) {
-                    try {
-                        chatLocks.computeIfAbsent(key.history) { Mutex() }.withLock { loadPage(key.history, fetch) }
-                    } finally {
-                        loads.remove(key)
+        var result: Outcome<Unit>? = null
+        while (result == null) {
+            val running = running(key, fetch)
+            if (!cancellable) running.joined = true
+            running.load.start()
+            result =
+                try {
+                    running.load.await()
+                } catch (cancelled: CancellationException) {
+                    // Stopped by a prefetch, not by this caller leaving: load again.
+                    currentCoroutineContext().ensureActive()
+                    if (cancellable) throw cancelled
+                    null
+                } finally {
+                    if (cancellable && !running.joined && !currentCoroutineContext().isActive) {
+                        loads.remove(key, running)
+                        running.load.cancel()
                     }
                 }
-            }
-        load.start()
-        return load.await()
+        }
+        return result
     }
+
+    /** Load [key] running or waiting, or a new one; never one a prefetch stopped. */
+    private fun running(
+        key: LoadKey,
+        fetch: suspend (HistoryWindow) -> Outcome<HistoryPage?>,
+    ): Running =
+        checkNotNull(
+            loads.compute(key) { _, current -> current?.takeUnless { it.load.isCancelled } ?: newLoad(key, fetch) },
+        ) { "compute never maps a load to null here" }
+
+    /** Load [key], lazy so it cannot finish, and remove itself, before it is in [loads]. */
+    private fun newLoad(
+        key: LoadKey,
+        fetch: suspend (HistoryWindow) -> Outcome<HistoryPage?>,
+    ): Running =
+        Running(
+            scope.async(start = CoroutineStart.LAZY) {
+                val self = coroutineContext[Job]
+                try {
+                    chatLocks.computeIfAbsent(key.history) { Mutex() }.withLock { loadPage(key.history, fetch) }
+                } finally {
+                    // Unless a newer load took its place after a prefetch stopped this one.
+                    loads.computeIfPresent(key) { _, entry -> entry.takeUnless { it.load === self } }
+                }
+            },
+        )
 
     private suspend fun loadPage(
         history: HistoryKey,
@@ -71,9 +113,22 @@ internal class HistoryLoads(
         val window =
             store.state.value.windows[history]
                 ?.takeIf { it.loadId == loadId }
-        val page = if (window == null) Outcome.Success(null) else fetch(window)
-        store.update { cache -> cache.finishingLoad(history, loadId, page.getOrNull()) }
+        var page: Outcome<HistoryPage?>? = null
+        try {
+            page = if (window == null) Outcome.Success(null) else fetch(window)
+        } finally {
+            // A stopped load ends with nothing, so the window takes changes again as before.
+            store.update { cache -> cache.finishingLoad(history, loadId, page?.getOrNull()) }
+        }
         return page.map {}
+    }
+
+    /** A load running or waiting: [joined] once a caller other than a prefetch waits for it too. */
+    private class Running(
+        val load: Deferred<Outcome<Unit>>,
+    ) {
+        @Volatile
+        var joined = false
     }
 }
 
@@ -105,8 +160,11 @@ internal class HistoryPages(
      * The newest messages, replacing the window: those TDLib has locally, else the server's, where none means that the
      * chat has none.
      */
-    suspend fun newest(key: HistoryKey): Outcome<HistoryPage> =
-        localFirst(key, fromMessageId = 0, offset = 0, accept = { it.isNotEmpty() })
+    suspend fun newest(
+        key: HistoryKey,
+        fill: Boolean = false,
+    ): Outcome<HistoryPage> =
+        localFirst(key, fromMessageId = 0, offset = 0, accept = { it.isNotEmpty() }, fill = fill)
             .map { (messages, local) ->
                 val reachedStart = !local && messages.isEmpty()
                 HistoryPage(messages, Kind.Replacing, reachedStart = reachedStart, reachedEnd = true)
@@ -156,12 +214,13 @@ internal class HistoryPages(
     suspend fun around(
         key: HistoryKey,
         messageId: Long,
+        fill: Boolean = false,
     ): Outcome<HistoryPage> {
         val lastMessageId = lastMessageId(key)
         val spans = { page: List<Message> ->
             page.any { it.id == messageId } || (page.any { it.id < messageId } && page.any { it.id > messageId })
         }
-        return localFirst(key, messageId, offset = -AROUND_NEWER, accept = spans)
+        return localFirst(key, messageId, offset = -AROUND_NEWER, accept = spans, fill = fill)
             .map { (messages, local) ->
                 val empty = !local && messages.isEmpty()
                 val reachedEnd = empty || messages.reaches(lastMessageId)
@@ -178,14 +237,48 @@ internal class HistoryPages(
         fromMessageId: Long,
         offset: Int,
         accept: (List<Message>) -> Boolean,
+        fill: Boolean = false,
     ): Outcome<Pair<List<Message>, Boolean>> {
         // A topic's history comes as TDLib has it, local or not.
         val local = if (key.topic == null) fetch(key, fromMessageId, offset, onlyLocal = true) else null
-        return if (local != null && (local !is Outcome.Success || accept(local.value))) {
-            local.map { it to true }
-        } else {
-            fetch(key, fromMessageId, offset, onlyLocal = false).map { it to false }
+        return when {
+            local == null || (local is Outcome.Success && !accept(local.value)) -> {
+                fetch(key, fromMessageId, offset, onlyLocal = false).map { it to false }
+            }
+
+            fill && local is Outcome.Success -> {
+                Outcome.Success(filled(key, local.value) to true)
+            }
+
+            else -> {
+                local.map { it to true }
+            }
         }
+    }
+
+    /**
+     * [page] with the older messages TDLib has locally after it, read on until about a screenful ([SCREENFUL]) or until
+     * TDLib has no older one: its first local answer often holds a single message.
+     */
+    private suspend fun filled(
+        key: HistoryKey,
+        page: List<Message>,
+    ): List<Message> {
+        var messages = page
+        var reads = 0
+        var more = true
+        while (more && messages.size < SCREENFUL && reads < MAX_FILL_READS) {
+            reads++
+            val oldestId = messages.last().id
+            val older =
+                (fetch(key, oldestId, offset = 0, onlyLocal = true) as? Outcome.Success)
+                    ?.value
+                    ?.filter { it.id < oldestId }
+                    .orEmpty()
+            more = older.isNotEmpty()
+            messages = messages + older
+        }
+        return messages
     }
 
     /**
@@ -278,6 +371,12 @@ private const val PAGE_SIZE = 50
  * one, with older ones above to scroll back to.
  */
 private const val AROUND_NEWER = 30
+
+/** About a screenful of messages: a prefetched page reads on locally until it has this many ([HistoryPages.newest]). */
+private const val SCREENFUL = 20
+
+/** The most local reads a prefetched page adds, however few messages each brings. */
+private const val MAX_FILL_READS = 5
 
 /** A last message id no page reaches. */
 private const val UNKNOWN_LAST_MESSAGE = Long.MAX_VALUE

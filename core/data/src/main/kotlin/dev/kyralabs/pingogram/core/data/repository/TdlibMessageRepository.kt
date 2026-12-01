@@ -125,23 +125,53 @@ class TdlibMessageRepository
             chatId: Long,
             messageId: Long,
             topic: MessageTopic?,
-        ): Outcome<Unit> {
-            val key = HistoryKey(chatId, topic)
-            return loads.load(LoadKey(key, LoadKind.Around, messageId)) { window ->
-                if (window.messages.indexOfId(messageId) >= 0) Outcome.Success(null) else pages.around(key, messageId)
-            }
-        }
+        ): Outcome<Unit> = around(HistoryKey(chatId, topic), messageId, prefetch = false)
 
         override suspend fun loadNewest(
             chatId: Long,
             topic: MessageTopic?,
-        ): Outcome<Unit> {
-            val key = HistoryKey(chatId, topic)
-            return loads.load(LoadKey(key, LoadKind.Newest)) { window ->
-                val reachesNewest = window.reachedEnd && (window.messages.isNotEmpty() || window.reachedStart)
-                if (reachesNewest) Outcome.Success(null) else pages.newest(key)
-            }
+        ): Outcome<Unit> = newest(HistoryKey(chatId, topic), prefetch = false)
+
+        /**
+         * The page the conversation opens at from the chat list, as `ChatWindow` chooses it there: around the last read
+         * message while anything is unread, else the newest. `getChat` is answered from TDLib's memory and changes no
+         * read state; the loads are the conversation's own ([around], [newest]), so it joins them.
+         */
+        override suspend fun prefetchOpening(chatId: Long): Outcome<Unit> {
+            val key = HistoryKey(chatId, topic = null)
+            val lastRead =
+                client
+                    .request(TdApi.GetChat(chatId))
+                    .getOrNull()
+                    ?.takeIf { it.unreadCount > 0 }
+                    ?.lastReadInboxMessageId
+                    ?.takeIf { it > 0 }
+            return if (lastRead != null) around(key, lastRead, prefetch = true) else newest(key, prefetch = true)
         }
+
+        /** The page around [messageId]; a [prefetch] one reads on locally to a screenful, and stops when left alone. */
+        private suspend fun around(
+            key: HistoryKey,
+            messageId: Long,
+            prefetch: Boolean,
+        ): Outcome<Unit> =
+            loads.load(LoadKey(key, LoadKind.Around, messageId), cancellable = prefetch) { window ->
+                if (window.messages.indexOfId(messageId) >= 0) {
+                    Outcome.Success(null)
+                } else {
+                    pages.around(key, messageId, fill = prefetch)
+                }
+            }
+
+        /** The newest page; a [prefetch] one reads on locally to a screenful, and stops when left alone. */
+        private suspend fun newest(
+            key: HistoryKey,
+            prefetch: Boolean,
+        ): Outcome<Unit> =
+            loads.load(LoadKey(key, LoadKind.Newest), cancellable = prefetch) { window ->
+                val reachesNewest = window.reachedEnd && (window.messages.isNotEmpty() || window.reachedStart)
+                if (reachesNewest) Outcome.Success(null) else pages.newest(key, fill = prefetch)
+            }
 
         /**
          * The replied message from the chat's window, loaded or kept there, else `getRepliedMessage`, whose answer the

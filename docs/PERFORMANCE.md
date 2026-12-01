@@ -205,6 +205,9 @@ from the first measurement on the owner's phone (`dumpsys meminfo` with one, two
   it; the conversation shows nothing until that page is there, so it never jumps. A history holds at most 300
   messages (six pages, `HistoryCache`'s `MAX_WINDOW_MESSAGES`): a page loaded past that drops as many from the other
   end, which loads again as pages when the list comes back to it.
+- A tap on a chat in the chat list reads its opening page ahead of the conversation (`prefetchOpening`): the same load
+  the conversation joins, history only (no `openChat`, no `viewMessages`), its local reads continued until about a
+  screenful (20 messages) since TDLib's first local answer often holds one. Only it stops when its caller leaves.
 - Files: `downloadFile(priority)` — 32 for visible media, 16 for prefetch, 1 for background;
   `cancelDownloadFile` when the item leaves the viewport by more than one screen. Pingogram does not limit how many
   downloads run at once: TDLib schedules them itself, by priority, over its own connections. Each observed file has
