@@ -111,6 +111,21 @@ class TdlibBotInfoRepositoryTest {
         }
 
     @Test
+    fun `a privacy policy with a non-web scheme is ignored`() =
+        runTest {
+            botChat()
+            client.on(
+                TdApi.GetUserFullInfo::class,
+                TdResult.Success(fullInfo(botInfo(privacyPolicyUrl = "javascript:alert(1)"))),
+            )
+
+            repository().chatBots(BOT).test {
+                assertNull((awaitItem() as Outcome.Success).value.bot?.privacyPolicyUrl)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `commands edited with BotFather follow, other users' changes are left out`() =
         runTest {
             botChat()

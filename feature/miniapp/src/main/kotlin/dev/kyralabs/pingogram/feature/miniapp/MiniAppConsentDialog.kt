@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import dev.kyralabs.pingogram.core.ui.theme.spacing
@@ -58,8 +59,9 @@ internal fun MiniAppConsentDialog(
                 if (consent.addsToAttachmentMenu) {
                     Text(stringResource(R.string.miniapp_consent_attachment_menu, botName))
                 }
-                Text(stringResource(dataNotice(hasPolicy = consent.privacyPolicyUrl != null)))
-                ConsentLinks(consent.privacyPolicyUrl)
+                val policyUrl = consent.privacyPolicyUrl?.trim()?.takeIf(::isWebUrl)
+                Text(stringResource(dataNotice(hasPolicy = policyUrl != null)))
+                ConsentLinks(policyUrl)
                 if (consent.asksWriteAccess) {
                     WriteAccessRow(botName, allowWriteAccess) { allowWriteAccess = it }
                 }
@@ -90,13 +92,24 @@ private fun ConsentLinks(privacyPolicyUrl: String?) {
     val uriHandler = LocalUriHandler.current
     FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
         if (privacyPolicyUrl != null) {
-            TextButton(onClick = { uriHandler.openUri(privacyPolicyUrl) }, shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = { uriHandler.tryOpen(privacyPolicyUrl) }, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.miniapp_consent_policy))
             }
         }
-        TextButton(onClick = { uriHandler.openUri(TERMS_URL) }, shapes = ButtonDefaults.shapes()) {
+        TextButton(onClick = { uriHandler.tryOpen(TERMS_URL) }, shapes = ButtonDefaults.shapes()) {
             Text(stringResource(R.string.miniapp_consent_terms))
         }
+    }
+}
+
+private fun isWebUrl(url: String): Boolean =
+    url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true)
+
+private fun UriHandler.tryOpen(uri: String) {
+    try {
+        openUri(uri)
+    } catch (_: IllegalArgumentException) {
+        // No app can open the link; nothing else to do.
     }
 }
 
