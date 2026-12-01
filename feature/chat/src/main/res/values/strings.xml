@@ -221,7 +221,10 @@
     <!-- Bots (REQUIREMENTS.md FR-C5): commands, the menu button, Start and the empty chat. -->
     <string name="bot_commands_button">Bot commands</string>
     <string name="bot_mini_app_button">%1$s, Mini App</string>
-    <string name="bot_mini_apps_unsupported">Pingogram can\'t open Mini Apps yet</string>
+    <string name="bot_mini_apps_unsupported">Mini Apps can\'t open here</string>
+    <!-- A bot's Mini App while Settings → Chats → "Mini Apps" is off; its action opens that page -->
+    <string name="bot_mini_apps_off">Mini Apps are off</string>
+    <string name="bot_mini_apps_settings">Settings</string>
     <string name="bot_commands_title">Commands</string>
     <string name="bot_commands_search">Search commands</string>
     <string name="bot_commands_none_found">No commands found</string>

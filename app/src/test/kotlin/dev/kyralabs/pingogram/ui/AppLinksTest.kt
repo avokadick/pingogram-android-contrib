@@ -84,12 +84,13 @@ class AppLinksTest {
     }
 
     @Test
-    fun `says Mini Apps are off`() {
+    fun `says Mini Apps are off, offering Settings`() {
         setContent()
 
         links.send(LinkEffect.Notice(LinkNotice.MiniAppsOff))
 
         composeRule.onNodeWithText(string(R.string.link_mini_apps_off)).assertExists()
+        composeRule.onNodeWithText(string(R.string.link_mini_apps_settings)).assertExists()
     }
 
     @Test

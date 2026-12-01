@@ -940,7 +940,8 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   checkbox; nothing is opened before "Open". In a conversation, a bot's menu button and its inline keyboard's, reply
   keyboard's and inline results' Mini App buttons open it through `feature:chat`'s `MiniAppOpener`
   (`ChatEffect.OpenMiniApp`, which `:app` navigates with `navigateToMiniApp`), only while the switch is on and never
-  in a secret chat; otherwise a snackbar says Pingogram does not open it. A bot restricted for the user
+  in a secret chat; otherwise a snackbar says Mini Apps are off, with "Settings" (`LocalMiniAppSettingsLauncher`, which
+  `:app` provides to open Settings → Chats), or that they can't open there. A bot restricted for the user
   (`User.restrictionReason`) shows Telegram's reason instead, without asking TDLib for the Mini App. Links
   (`t.me/bot/app`, `t.me/bot?startapp`) resolve in `LinkRepository` (`MiniAppLinks`: the bot, its restriction,
   `searchWebApp`) to `LinkTarget.MiniApp`, which `:app` opens in no chat while the switch is on; a bot Telegram adds to

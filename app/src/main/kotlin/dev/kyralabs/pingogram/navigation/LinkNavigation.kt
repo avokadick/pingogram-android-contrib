@@ -32,6 +32,7 @@ import dev.kyralabs.pingogram.core.navigation.OauthLoginRoute
 import dev.kyralabs.pingogram.core.navigation.PrivacySecurityRoute
 import dev.kyralabs.pingogram.core.navigation.ProxyLinkRoute
 import dev.kyralabs.pingogram.core.navigation.QrLoginRoute
+import dev.kyralabs.pingogram.core.navigation.SettingsChatsRoute
 import dev.kyralabs.pingogram.core.navigation.StickerSetRoute
 import dev.kyralabs.pingogram.core.navigation.TextStyleRoute
 import dev.kyralabs.pingogram.feature.media.navigation.navigateToMediaViewer
@@ -170,7 +171,7 @@ private fun Proxy.linkRoute(): ProxyLinkRoute =
     }
 
 /** The Settings tab, with [page] pushed above it if the link named one. */
-private fun NavHostController.openSettings(page: SettingsPage?) {
+internal fun NavHostController.openSettings(page: SettingsPage?) {
     navigateToTopLevelDestination(TopLevelDestination.Settings)
     val route: Any =
         when (page) {
@@ -182,6 +183,7 @@ private fun NavHostController.openSettings(page: SettingsPage?) {
             SettingsPage.Language -> LanguageRoute
             SettingsPage.Notifications -> NotificationSettingsRoute
             SettingsPage.PrivacyAndSecurity -> PrivacySecurityRoute
+            SettingsPage.Chats -> SettingsChatsRoute
         }
     navigate(route) { launchSingleTop = true }
 }
