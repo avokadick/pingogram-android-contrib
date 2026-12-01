@@ -20,13 +20,16 @@ class UnifiedPushWakeTest {
     private val notices = mutableListOf<Int>()
     private val account = Account()
 
-    private fun wake(event: UnifiedPushEvent?) =
-        UnifiedPushWake(
-            broadcast = { event },
-            push = { slot -> account.takeIf { slot == 1 } },
-            continueLater = { later += it },
-            notice = { notices += it },
-        )
+    private fun wake(
+        event: UnifiedPushEvent?,
+        isTest: Boolean = false,
+    ) = UnifiedPushWake(
+        broadcast = { event },
+        push = { slot -> account.takeIf { slot == 1 } },
+        continueLater = { later += it },
+        notice = { notices += it },
+        isTest = { isTest },
+    )
 
     @Test
     fun `a push that catches up within the receiver's time hands nothing on`() =
@@ -48,6 +51,15 @@ class UnifiedPushWakeTest {
 
             assertEquals(listOf(UnifiedPushWake.RECEIVER_TIME), account.waited)
             assertEquals(listOf(1), later)
+        }
+
+    @Test
+    fun `the test push the user waits for wakes no account`() =
+        runTest {
+            wake(UnifiedPushEvent.Push(1, byteArrayOf(1)), isTest = true).handle(Intent())
+
+            assertEquals(emptyList<Any>(), account.waited)
+            assertEquals(emptyList<Int>(), later)
         }
 
     @Test
