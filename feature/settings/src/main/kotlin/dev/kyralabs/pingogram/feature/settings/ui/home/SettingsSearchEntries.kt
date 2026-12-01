@@ -38,6 +38,8 @@ internal val SettingEntries: List<HomeEntry> by lazy {
         setting(SettingsPage.Chats, R.string.settings_compact_chat_list),
         setting(SettingsPage.Chats, R.string.settings_notes_and_names),
         setting(SettingsPage.Notifications, R.string.settings_daily_digest),
+        // foss only: found where the app offers it (SettingsSearchResults).
+        setting(SettingsPage.Notifications, R.string.settings_unified_push),
         setting(SettingsPage.Appearance, R.string.settings_color_theme_chat_wallpaper),
         setting(SettingsPage.Stickers, R.string.settings_stickers_open_packs),
     )

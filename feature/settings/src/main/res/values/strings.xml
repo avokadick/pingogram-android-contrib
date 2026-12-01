@@ -730,6 +730,19 @@
     <!-- A foreground service that keeps the connection open (foss builds only); the summary states its cost. -->
     <string name="settings_keep_connected">Keep connected</string>
     <string name="settings_keep_connected_summary">Stay connected in the background, so new messages arrive at once. Uses more battery and shows a notification while on.</string>
+    <string name="settings_keep_connected_not_needed">Not needed while push through UnifiedPush works</string>
+    <!-- UnifiedPush (foss builds only, docs/adr/0043-unifiedpush-for-foss.md): a push app wakes Pingogram for new
+         messages. "UnifiedPush" and "ntfy" are names, not translated. -->
+    <string name="settings_unified_push">Push through UnifiedPush</string>
+    <string name="settings_unified_push_summary">A push app wakes Pingogram for new messages, without Google and with little battery</string>
+    <string name="settings_unified_push_through">Through %1$s</string>
+    <string name="settings_unified_push_needs_distributor">Needs a UnifiedPush distributor app, such as ntfy</string>
+    <string name="settings_unified_push_get_ntfy">Get ntfy on F-Droid</string>
+    <string name="settings_unified_push_daily_limit_title">About 250 a day on ntfy.sh</string>
+    <string name="settings_unified_push_daily_limit">ntfy.sh, the server your push app uses, passes on about 250 notifications a day for free; muted chats don\'t count. A self-hosted ntfy server, a paid ntfy.sh plan or Keep connected avoid the limit.</string>
+    <string name="settings_unified_push_footer">Without Google\'s services, Pingogram needs a push app such as ntfy to hold the connection that wakes it for new messages. Install it once and keep its default server; nothing else to set up. Without one, use Keep connected instead. Its default server, ntfy.sh, passes on about 250 notifications a day for free.</string>
+    <string name="settings_unified_push_choose">Choose a push app</string>
+    <string name="settings_unified_push_choose_cancel">Cancel</string>
     <string name="settings_notifications_reset">Reset all notification settings</string>
     <string name="settings_notifications_reset_summary">Unmute every chat and restore the defaults</string>
     <!-- Spoken by screen readers for the progress indicator while resetting. -->

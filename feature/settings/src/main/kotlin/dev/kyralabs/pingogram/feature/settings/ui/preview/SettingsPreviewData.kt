@@ -60,6 +60,7 @@ import dev.kyralabs.pingogram.feature.settings.ui.twostep.TwoStepVerificationFlo
 import dev.kyralabs.pingogram.feature.settings.ui.twostep.TwoStepVerificationFlowUiState
 import dev.kyralabs.pingogram.feature.settings.ui.twostep.TwoStepVerificationStep
 import dev.kyralabs.pingogram.feature.settings.ui.twostep.TwoStepVerificationUiState
+import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.UnifiedPushSettingsUiState
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.persistentSetOf
@@ -515,6 +516,10 @@ internal object SettingsPreviewData {
     ) = ScopeNotificationSettings(isMuted, showPreview, pinnedMessages = true, mentions = true)
 
     private fun online() = UiText.resource(R.string.settings_session_online)
+
+    /** Push through UnifiedPush on, through ntfy, with its address on ntfy.sh. */
+    val unifiedPushOnNtfySh =
+        UnifiedPushSettingsUiState(isOffered = true, enabled = true, distributor = "ntfy", endpointHost = "ntfy.sh")
 }
 
 /** The Boost Software License 1.0, as published (TDLib's `LICENSE_1_0.txt`). */

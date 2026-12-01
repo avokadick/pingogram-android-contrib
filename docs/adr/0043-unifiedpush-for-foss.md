@@ -105,7 +105,12 @@ whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push 
    own package left out); with none, the switch stays off and says why: "Needs a UnifiedPush distributor app, such as
    ntfy", with a button that opens ntfy's F-Droid page (a link the user taps). Distributor removed or `UNREGISTERED`:
    the switch turns off with a notice, and "Keep connected" is suggested. Once push is registered, "Keep connected"
-   says it is not needed; both may stay on.
+   says it is not needed; both may stay on. Under the group, a footer: "Without Google's services, Pingogram needs a
+   push app such as ntfy to hold the connection that wakes it for new messages. Install it once and keep its default
+   server; nothing else to set up. Without one, use Keep connected instead. Its default server, ntfy.sh, passes on
+   about 250 notifications a day for free." When the push address is on `ntfy.sh`, a row says that limit in plain
+   words: muted chats don't count, and a self-hosted ntfy server, a paid ntfy.sh plan or "Keep connected" avoid it
+   (owner, 2026-11-30).
 5. **The protocol: Pingogram's own client, no connector library** (owner, 2026-11-29). A small client of the public
    Android protocol (version `AND_3`) in the `foss` source set, with tests: the registration broadcasts and their
    answers, a random connection token per account slot kept in Pingogram's settings, and a raise service for the

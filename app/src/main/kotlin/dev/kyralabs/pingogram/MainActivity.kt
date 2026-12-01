@@ -40,6 +40,7 @@ import dev.kyralabs.pingogram.core.data.di.Accounts
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.repository.ChatLockRepository
 import dev.kyralabs.pingogram.core.domain.repository.LockState
+import dev.kyralabs.pingogram.core.domain.repository.PushDistributors
 import dev.kyralabs.pingogram.core.notifications.CatchUpIntents
 import dev.kyralabs.pingogram.core.notifications.NotificationIntents
 import dev.kyralabs.pingogram.core.ui.component.LocalCallStarter
@@ -61,6 +62,7 @@ import dev.kyralabs.pingogram.feature.chat.ui.share.ShareInbox
 import dev.kyralabs.pingogram.feature.chats.ui.focus.FocusSwitcherRequests
 import dev.kyralabs.pingogram.feature.settings.ui.lockedchats.LockedChatGate
 import dev.kyralabs.pingogram.feature.settings.ui.passcode.AppLockRoute
+import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.LocalOffersUnifiedPush
 import dev.kyralabs.pingogram.language.PlatformAppLanguageRepository
 import dev.kyralabs.pingogram.language.contextInLanguage
 import dev.kyralabs.pingogram.language.inAppLanguageOf
@@ -89,6 +91,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Optional
 import javax.inject.Inject
 
 /**
@@ -163,6 +166,10 @@ class MainActivity : ComponentActivity() {
     /** Opens the chat list's Focus switcher, which the Focus tile's long press asks for ([FocusTile]). */
     @Inject
     lateinit var focusSwitcherRequests: FocusSwitcherRequests
+
+    /** The UnifiedPush distributors: `foss` lists them, `gms` has none (`docs/adr/0043-unifiedpush-for-foss.md`). */
+    @Inject
+    lateinit var pushDistributors: Optional<PushDistributors>
 
     /**
      * Privacy and security's settings the whole app follows on screen: whether phone numbers are hidden
@@ -272,6 +279,8 @@ class MainActivity : ComponentActivity() {
                             // Messages' text and photos stay hidden until tapped (REQUIREMENTS.md FR-X25).
                             LocalPrivacyScreen provides privacy.privacyScreen,
                             LocalIsDemo provides isDemo,
+                            // Settings search finds "Push through UnifiedPush" where the build offers it (foss).
+                            LocalOffersUnifiedPush provides pushDistributors.isPresent,
                             // A locked chat asks for the passcode before it shows (docs/adr/0029-locked-chats.md).
                             LocalLockedChatGate provides lockedChatGate,
                         ) {

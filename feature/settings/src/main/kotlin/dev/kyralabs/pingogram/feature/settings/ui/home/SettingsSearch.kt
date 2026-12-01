@@ -50,6 +50,7 @@ import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.feature.settings.R
 import dev.kyralabs.pingogram.feature.settings.ui.SettingsGroup
+import dev.kyralabs.pingogram.feature.settings.ui.unifiedpush.LocalOffersUnifiedPush
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
@@ -178,10 +179,12 @@ internal fun SettingsSearchResults(
     val resources = LocalResources.current
     val locale = Locale.current.platformLocale
     val hasBookmarks = LocalBookmarksLauncher.current != null
+    val offersUnifiedPush = LocalOffersUnifiedPush.current
     val found =
-        remember(query, resources, locale, hasBookmarks) {
+        remember(query, resources, locale, hasBookmarks, offersUnifiedPush) {
             searchEntries(SearchEntries, query, resources, locale) {
-                hasBookmarks || it.destination != HomeDestination.Bookmarks
+                (hasBookmarks || it.destination != HomeDestination.Bookmarks) &&
+                    (offersUnifiedPush || it.title != R.string.settings_unified_push)
             }
         }
     if (query.isBlank()) return
