@@ -7,6 +7,7 @@ import dev.kyralabs.pingogram.core.domain.model.Birthdate
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.Photo
 import dev.kyralabs.pingogram.core.domain.model.ProfilePhoto
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.component.AvatarShape
 import dev.kyralabs.pingogram.core.ui.text.MentionTarget
 import dev.kyralabs.pingogram.core.ui.text.UiText
@@ -202,6 +203,11 @@ data class ProfileActions(
     val isBot: Boolean = false,
     /** Whom the block row names: "Block Aisha", "Unblock Aisha" (owner decision 2026-11-16). */
     val blockName: String = "",
+    /**
+     * A bot's name where it has a main Mini App, whose "Open app" pill follows "Message" (owner decision 2026-12-01;
+     * "Open app, Pizza Bot" for screen readers); null for everyone else.
+     */
+    val miniAppBotName: String? = null,
 )
 
 /** What the contact row does. */
@@ -250,6 +256,9 @@ sealed interface ProfileEvent {
 
     /** Open the private chat (Saved Messages on one's own profile). */
     data object SendMessage : ProfileEvent
+
+    /** "Open app": the bot's main Mini App (`docs/adr/0044-mini-apps.md`). */
+    data object OpenMiniApp : ProfileEvent
 
     /** Ask whether to start a secret chat. */
     data object StartSecretChat : ProfileEvent
@@ -357,6 +366,19 @@ sealed interface ProfileEffect {
     /** Open the profile of user [userId], whom a mention named. */
     data class OpenProfile(
         val userId: Long,
+    ) : ProfileEffect
+
+    /** Open the bot's Mini App screen ([route]), which asks before anything loads. */
+    data class OpenMiniApp(
+        val route: MiniAppRoute,
+    ) : ProfileEffect
+
+    /** "Open app" while Settings' "Mini Apps" is off: a snackbar says Pingogram can't open it. */
+    data object MiniAppsOff : ProfileEffect
+
+    /** The bot is restricted for the user: a snackbar shows Telegram's [reason], nothing opens. */
+    data class MiniAppRestricted(
+        val reason: String,
     ) : ProfileEffect
 
     /** An action failed: a snackbar shows the error's text, none for [DomainError.Silent]. Errors are never dialogs. */

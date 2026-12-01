@@ -292,6 +292,7 @@ internal fun ChatsListDetail(
                                     onOpenMedia = onOpenMedia,
                                     onEditContact = onEditContact,
                                     onLeft = opener::closeChat,
+                                    onOpenMiniApp = onOpenMiniApp,
                                 ),
                         )
                     }

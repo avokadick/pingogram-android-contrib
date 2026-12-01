@@ -88,6 +88,14 @@ class UserMappersTest {
     }
 
     @Test
+    fun `a bot with a main Mini App says so, a person never`() {
+        val bot = TdApiFixtures.user(type = TdApi.UserTypeBot().apply { hasMainWebApp = true }).toUser()
+
+        assertEquals(true, bot.hasMainMiniApp)
+        assertEquals(false, TdApiFixtures.user().toUser().hasMainMiniApp)
+    }
+
+    @Test
     fun `maps the profile photo's files and minithumbnail`() {
         val photo =
             TdApiFixtures.profilePhoto(

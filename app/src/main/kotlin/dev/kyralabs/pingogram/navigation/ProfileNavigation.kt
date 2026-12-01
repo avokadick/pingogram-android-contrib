@@ -17,6 +17,7 @@ import dev.kyralabs.pingogram.feature.media.navigation.navigateToProfileStoryVie
 import dev.kyralabs.pingogram.feature.media.navigation.navigateToStoryAlbum
 import dev.kyralabs.pingogram.feature.media.profilemusic.ProfileMusicSection
 import dev.kyralabs.pingogram.feature.media.storyalbum.rememberProfileStoriesItems
+import dev.kyralabs.pingogram.feature.miniapp.navigation.navigateToMiniApp
 import dev.kyralabs.pingogram.feature.profile.navigation.chatInfoScreens
 import dev.kyralabs.pingogram.feature.profile.navigation.pollStatisticsScreen
 import dev.kyralabs.pingogram.feature.profile.navigation.popBackStackAfterGroupChange
@@ -53,6 +54,7 @@ internal fun NavGraphBuilder.profile(
         profileMusic = { userId, isSelf, modifier -> ProfileMusicSection(userId, isSelf, modifier) },
         // Deleting the chat with a deleted account takes the conversation below with it.
         onChatDeleted = { navController.popBackStackToChats() },
+        onOpenMiniApp = navController::navigateToMiniApp,
     )
 }
 

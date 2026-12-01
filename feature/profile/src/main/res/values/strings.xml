@@ -95,6 +95,8 @@
     <string name="profile_id_copied">ID copied</string>
     <string name="profile_bio_copied">Copied</string>
     <string name="profile_no_dialer">No app on this device can make calls</string>
+    <!-- A bot's "Open app" (its main Mini App) while Settings' "Mini Apps" is off -->
+    <string name="profile_mini_apps_off">Pingogram can\'t open Mini Apps yet</string>
     <!-- The title of the system's share sheet for a username's link. -->
     <string name="profile_share_title">Share link</string>
 

@@ -943,7 +943,8 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   in a secret chat; otherwise a snackbar says Pingogram does not open it. A bot restricted for the user
   (`User.restrictionReason`) shows Telegram's reason instead, without asking TDLib for the Mini App. Links
   (`t.me/bot/app`, `t.me/bot?startapp`) resolve in `LinkRepository` (`MiniAppLinks`: the bot, its restriction,
-  `searchWebApp`) to `LinkTarget.MiniApp`, which `:app` opens in no chat while the switch is on. `MiniAppRoute.SOURCE_…` name the `MiniAppSource`s for modules that do not depend on the feature.
+  `searchWebApp`) to `LinkTarget.MiniApp`, which `:app` opens in no chat while the switch is on. A bot's profile
+  (`User.hasMainMiniApp`) has "Open app" (`ProfileEvent.OpenMiniApp`), its main Mini App in its private chat. `MiniAppRoute.SOURCE_…` name the `MiniAppSource`s for modules that do not depend on the feature.
   `MiniAppRepository` (`TdlibMiniAppRepository`, `core:data`, no cache: each address is Telegram's for one open, with
   the user's data in its fragment, so `MiniAppUrl` is never logged) gives each entry point its address: `openWebApp`
   for inline keyboard and menu buttons (a launch TDLib keeps alive until `closeWebApp`, which every close calls;
