@@ -1,9 +1,12 @@
 package dev.kyralabs.pingogram.feature.settings.ui.unifiedpush
 
+import dev.kyralabs.pingogram.core.domain.model.PushTestResult
 import dev.kyralabs.pingogram.core.domain.model.UnifiedPushRegistration
 import dev.kyralabs.pingogram.core.domain.repository.PushDistributor
 import dev.kyralabs.pingogram.core.domain.repository.PushDistributors
+import dev.kyralabs.pingogram.core.domain.repository.UnifiedPushTester
 import dev.kyralabs.pingogram.core.testing.FakeUnifiedPushRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -28,8 +31,20 @@ class UnifiedPushSettingsViewModelTest {
             override fun installed(): List<PushDistributor> = installed.toList()
         }
 
+    private val tester = FakeTester()
+
     private fun viewModel(offered: Boolean = true) =
-        UnifiedPushSettingsViewModel(repository, if (offered) Optional.of(distributors) else Optional.empty())
+        UnifiedPushSettingsViewModel(
+            repository,
+            if (offered) Optional.of(distributors) else Optional.empty(),
+            if (offered) Optional.of(tester) else Optional.empty(),
+        )
+
+    private fun registerOnNtfySh() {
+        repository.enabled.value = true
+        repository.registrations.value =
+            mapOf(0 to UnifiedPushRegistration("io.heckel.ntfy", "t", "p", "k", "a", "https://ntfy.sh/up0"))
+    }
 
     @BeforeEach
     fun setUp() {
@@ -126,5 +141,71 @@ class UnifiedPushSettingsViewModelTest {
     private companion object {
         val NTFY = PushDistributor("io.heckel.ntfy", "ntfy")
         val SUNUP = PushDistributor("org.unifiedpush.distributor.sunup", "Sunup")
+    }
+
+    @Test
+    fun `the test runs only when tapped, one at a time, and its result shows until closed`() =
+        runTest {
+            registerOnNtfySh()
+            val viewModel = viewModel()
+            val untapped = tester.sent
+
+            viewModel.onEvent(UnifiedPushSettingsEvent.SendTest)
+            viewModel.onEvent(UnifiedPushSettingsEvent.SendTest)
+            val running = viewModel.uiState.value
+            tester.answer.complete(PushTestResult.Works)
+            val done = viewModel.uiState.value
+            viewModel.onEvent(UnifiedPushSettingsEvent.DismissTestResult)
+
+            assertEquals(0, untapped)
+            assertEquals(1, tester.sent)
+            assertTrue(running.showsTest && running.isTesting)
+            assertEquals(PushTestResult.Works, done.testResult)
+            assertFalse(done.isTesting)
+            assertNull(viewModel.uiState.value.testResult)
+        }
+
+    @Test
+    fun `a gone registration is set up again only when the user chooses it`() =
+        runTest {
+            registerOnNtfySh()
+            val viewModel = viewModel()
+            tester.answer.complete(PushTestResult.RegistrationGone)
+
+            viewModel.onEvent(UnifiedPushSettingsEvent.SendTest)
+            viewModel.onEvent(UnifiedPushSettingsEvent.DismissTestResult)
+            val afterClosing = tester.setUp
+            viewModel.onEvent(UnifiedPushSettingsEvent.SendTest)
+            viewModel.onEvent(UnifiedPushSettingsEvent.SetUpAgain)
+
+            assertEquals(0, afterClosing)
+            assertEquals(1, tester.setUp)
+            assertNull(viewModel.uiState.value.testResult)
+        }
+
+    @Test
+    fun `no test without a tester, or before push is registered`() =
+        runTest {
+            val unregistered = viewModel().uiState.value
+            registerOnNtfySh()
+
+            assertFalse(unregistered.showsTest)
+            assertFalse(viewModel(offered = false).uiState.value.showsTest)
+            assertTrue(viewModel().uiState.value.showsTest)
+        }
+
+    private class FakeTester : UnifiedPushTester {
+        val answer = CompletableDeferred<PushTestResult>()
+        var sent = 0
+        var setUp = 0
+
+        override suspend fun sendTest(): PushTestResult {
+            sent++
+            return answer.await()
+        }
+
+        override suspend fun setUpAgain() {
+            setUp++
+        }
     }
 }
