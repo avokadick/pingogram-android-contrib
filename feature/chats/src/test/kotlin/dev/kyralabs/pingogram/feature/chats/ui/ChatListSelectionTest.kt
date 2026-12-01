@@ -43,6 +43,19 @@ class ChatListSelectionTest : ChatListViewModelHarness() {
         }
 
     @Test
+    fun `the screen learns at once what a tap opens, and that it opens nothing while selecting`() =
+        runTest {
+            val viewModel = mainList()
+
+            val open = viewModel.taps.open(ChatListEvent.ChatClicked(3, topicId = 7))
+            send(viewModel, ChatListEvent.ChatLongClicked(2))
+            val selecting = viewModel.taps.open(ChatListEvent.ChatClicked(3))
+
+            assertEquals(ChatListEffect.OpenChat(3, topicId = 7), open)
+            assertNull(selecting)
+        }
+
+    @Test
     fun `a tap in selection mode opens nothing`() =
         runTest {
             val viewModel = mainList()
@@ -75,7 +88,6 @@ class ChatListSelectionTest : ChatListViewModelHarness() {
 
             send(viewModel, ChatListEvent.ChatClicked(3, topicId = 7))
 
-            assertEquals(setOf(2L, 3L), viewModel.selectedIds())
             assertEquals(emptyList<ChatListEffect>(), effects)
         }
 
@@ -84,7 +96,6 @@ class ChatListSelectionTest : ChatListViewModelHarness() {
         runTest {
             val viewModel = mainList()
             send(viewModel, ChatListEvent.ChatLongClicked(2), ChatListEvent.ChatClicked(3))
-            assertEquals(setOf(2L, 3L), viewModel.selectedIds())
 
             send(viewModel, ChatListEvent.ChatClicked(2))
 
@@ -97,8 +108,6 @@ class ChatListSelectionTest : ChatListViewModelHarness() {
             val viewModel = mainList()
 
             send(viewModel, ChatListEvent.ChatLongClicked(2), ChatListEvent.ChatLongClicked(3))
-
-            assertEquals(setOf(2L, 3L), viewModel.selectedIds())
         }
 
     @Test

@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,11 +29,17 @@ class DataStoreWallpaperSeedRepository
     constructor(
         @param:SettingsDataStore private val dataStore: DataStore<Preferences>,
     ) : WallpaperSeedRepository {
+        /** The seeds read or kept in this process, for [knownSeeds]. */
+        private val known = ConcurrentHashMap<Long, Int>()
+
         override fun seed(wallpaperId: Long): Flow<Int?> =
             dataStore.data
                 .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
                 .map { it[keyOf(wallpaperId)] }
                 .distinctUntilChanged()
+                .onEach { seed -> if (seed != null) known[wallpaperId] = seed }
+
+        override fun knownSeeds(): Map<Long, Int> = known.toMap()
 
         override suspend fun setSeed(
             wallpaperId: Long,
@@ -39,6 +47,7 @@ class DataStoreWallpaperSeedRepository
         ): Outcome<Unit> =
             try {
                 dataStore.edit { it[keyOf(wallpaperId)] = argb }
+                known[wallpaperId] = argb
                 Outcome.Success(Unit)
             } catch (error: IOException) {
                 Outcome.Failure(DomainError.Unknown(code = 0, message = "Settings not saved: ${error.message}"))

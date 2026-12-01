@@ -238,10 +238,22 @@ private fun ChatListDestination(
         if (swipes.changesFolder) viewModel.neighbourLists.collectAsStateWithLifecycle() else null
     val neighbours = remember(neighbourLists) { { neighbourLists?.value ?: FolderNeighbourLists() } }
     ChatListEffects(viewModel.effects, snackbarHostState, navigation, onEvent = viewModel::onEvent)
+    val currentNavigation by rememberUpdatedState(navigation)
+    // A tap on a chat opens it in the tap's own frame, not through the effects a dispatch later (audit F12).
+    val onEvent: (ChatListEvent) -> Unit =
+        remember(viewModel) {
+            { event ->
+                if (event is ChatListEvent.ChatClicked) {
+                    viewModel.taps.open(event)?.let(currentNavigation::open)
+                } else {
+                    viewModel.onEvent(event)
+                }
+            }
+        }
     CompositionLocalProvider(LocalChatSwipes provides swipes) {
         ChatListScreen(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             modifier = modifier,
             snackbarHostState = snackbarHostState,
             onBack = navigation.onBack,

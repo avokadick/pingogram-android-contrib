@@ -499,7 +499,7 @@ internal fun BoxScope.ChatBody(
         is ChatContent.Content -> {
             val pull = rememberNextChannelPull(nextChannel.takeIf { content.reachedEnd }, onEvent)
             MessageList(
-                state,
+                state.messageListParts(),
                 content,
                 listState,
                 bubbleResources,
@@ -533,7 +533,7 @@ internal fun BoxScope.ChatBody(
 @Suppress("LongParameterList") // What the list shows, its state and the sheet's padding, all from ChatScreen.
 @Composable
 private fun MessageList(
-    state: ChatUiState,
+    parts: MessageListParts,
     content: ChatContent.Content,
     listState: LazyListState,
     bubbleResources: BubbleResources,
@@ -541,9 +541,9 @@ private fun MessageList(
     onEvent: (ChatEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val transfers = state.transfers.collect()
-    val playback = state.playback
-    val checks = rememberRowChecks(state.selection?.messageIds)
+    val transfers = parts.transfers.collect()
+    val playback = parts.playback
+    val checks = rememberRowChecks(parts.selectedIds)
     val jumpState = bubbleResources.jump
     val motionScheme = MaterialTheme.motionScheme
     val spacing = MaterialTheme.spacing
@@ -574,11 +574,11 @@ private fun MessageList(
             val itemModifier = Modifier.entry(this, motionScheme, item.topSpacing(spacing.small, spacing.extraSmall))
             ChatItemRow(item, transfers, playback, bubbleResources, onEvent, itemModifier, checks)
         }
-        val header = state.header
-        if (header?.secret != null && content.reachedStart) {
+        val secretTitle = parts.secretTitle
+        if (secretTitle != null && content.reachedStart) {
             item(key = SECRET_INTRO_KEY, contentType = SECRET_INTRO) {
                 SecretChatIntro(
-                    name = header.title,
+                    name = secretTitle,
                     modifier = Modifier.entry(this, motionScheme, spacing.small),
                 )
             }

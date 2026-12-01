@@ -43,6 +43,18 @@ class DataStoreWallpaperSeedRepositoryTest {
         }
 
     @Test
+    fun `the seeds read or kept in this process are known at once`() =
+        runTest {
+            val repository = DataStoreWallpaperSeedRepository(dataStore())
+            val before = repository.knownSeeds()
+
+            repository.setSeed(WALLPAPER, SEED)
+
+            assertEquals(emptyMap<Long, Int>(), before)
+            assertEquals(mapOf(WALLPAPER to SEED), repository.knownSeeds())
+        }
+
+    @Test
     fun `a seed stays in the next process`() =
         runTest {
             val firstProcess = CoroutineScope(Job() + StandardTestDispatcher(testScheduler))

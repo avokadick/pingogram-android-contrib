@@ -213,6 +213,10 @@ class ChatListViewModel internal constructor(
     private var timeFormatter: ChatListTimeFormatter? = null
 
     private val selection = SelectedChats(savedStateHandle)
+
+    /** What a tap on a chat opens, which the screen asks in the tap's own frame (audit F12). */
+    val taps =
+        ChatTaps(selection, shownChatIds = { uiState.value.shownChatIds }, keywordMessages = { shownKeywordMessages })
     private val deleteDialog = MutableStateFlow<DeleteDialog?>(null)
 
     /** Reads what deleting a chat allows, before its dialog shows; one at a time. */
@@ -573,10 +577,7 @@ class ChatListViewModel internal constructor(
             }
 
             is ChatListEvent.ChatClicked -> {
-                selection.tap(event.chatId, uiState.value.shownChatIds) {
-                    val messageId = shownKeywordMessages[event.chatId].takeIf { event.topicId == null }
-                    effectChannel.trySend(ChatListEffect.OpenChat(event.chatId, messageId, event.topicId))
-                }
+                taps.open(event)?.let { effectChannel.trySend(it) }
             }
 
             is ChatListEvent.ChatLongClicked -> {

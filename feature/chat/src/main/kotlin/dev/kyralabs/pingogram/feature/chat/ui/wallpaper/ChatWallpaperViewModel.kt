@@ -83,7 +83,8 @@ class ChatWallpaperViewModel
             ).stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-                ConversationWallpaper(repository.defaults.value),
+                // The seeds already known, so the first frame has the wallpaper's colors (audit F5).
+                ConversationWallpaper(repository.defaults.value, seeds = seedRepository.knownSeeds().toImmutableMap()),
             )
 
         /** Keeps the [seed] found for photo [wallpaperId]; if it cannot be kept, it is found again next time. */

@@ -74,6 +74,22 @@ class ChatWallpaperViewModelTest {
         }
 
     @Test
+    fun `a photo whose seed this process knows has its colors from the first frame, before any collection`() =
+        runTest {
+            val photoRepository = FakeWallpaperRepository(AccountWallpapers(light = OWN, dark = DARK))
+            val known = FakeWallpaperSeedRepository(mapOf(OWN.id to KNOWN_SEED))
+
+            val viewModel = ChatWallpaperViewModel(CHAT, photoRepository, appearance, known)
+
+            assertEquals(
+                KNOWN_SEED,
+                viewModel.wallpaper.value
+                    .forTheme(dark = false)
+                    .seed,
+            )
+        }
+
+    @Test
     fun `a photo's colors come from its kept seed, found and kept once`() =
         runTest {
             val viewModel = collected()
@@ -133,6 +149,7 @@ class ChatWallpaperViewModelTest {
         val LIGHT = Wallpaper.Fill(1, persistentListOf(0xFFFFFF))
         val DARK = Wallpaper.Fill(2, persistentListOf(0x000000))
         val OWN = Wallpaper.Photo(3, WallpaperImage(FileRef(30, 0)), isBlurred = false)
+        const val KNOWN_SEED = 0x336699
         val PATTERN = Wallpaper.Pattern(4, WallpaperImage(FileRef(40, 0), isVector = true), 50, false)
     }
 }

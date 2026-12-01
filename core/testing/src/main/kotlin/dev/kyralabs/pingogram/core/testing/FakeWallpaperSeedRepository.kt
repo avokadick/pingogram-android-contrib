@@ -19,6 +19,8 @@ class FakeWallpaperSeedRepository(
 
     override fun seed(wallpaperId: Long): Flow<Int?> = seeds.map { it[wallpaperId] }.distinctUntilChanged()
 
+    override fun knownSeeds(): Map<Long, Int> = seeds.value
+
     override suspend fun setSeed(
         wallpaperId: Long,
         argb: Int,
