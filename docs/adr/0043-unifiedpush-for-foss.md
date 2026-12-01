@@ -148,8 +148,8 @@ whether Telegram sends the `TTL` header Sunup needs, and how large its Web Push 
   Pingogram itself talks only to Telegram, with one exception (owner, 2026-12-01): "Send test notification" posts one
   push to the account's own endpoint, encrypted with its own key (RFC 8291), with Android's `HttpsURLConnection`. Only
   when the user taps it, only to the endpoint the distributor gave, HTTPS only under the unchanged cleartext-off
-  network config, off the main thread with a 10 s timeout, and nothing sent but the encrypted test push. `PRIVACY.md`
-  and `REQUIREMENTS.md` §6.2 name it.
+  network config, off the main thread with a 10 s timeout, and nothing sent but the encrypted test push, under the
+  `User-Agent` "Pingogram" alone (no version or device). `PRIVACY.md` and `REQUIREMENTS.md` §6.2 name it.
 - A forged message (anyone who learns the endpoint) can only make Pingogram connect and find nothing new.
 
 ## Left to the owner

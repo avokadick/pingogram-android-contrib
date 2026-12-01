@@ -66,12 +66,21 @@ class HttpsPushServerTest {
                     "Content-Encoding" to "aes128gcm",
                     "TTL" to "60",
                     "Urgency" to "high",
+                    "User-Agent" to "Pingogram",
                 ),
                 connection.headers,
             )
             assertEquals(listOf(10_000, 10_000), listOf(connection.connectTimeout, connection.readTimeout))
             assertFalse(connection.instanceFollowRedirects)
             assertTrue(connection.disconnected)
+        }
+
+    @Test
+    fun `the user agent is Pingogram alone, with no version or device`() =
+        runServer { server ->
+            server.post(ENDPOINT, BODY)
+
+            assertEquals("Pingogram", opened.single().headers["User-Agent"])
         }
 
     @Test
