@@ -113,7 +113,11 @@ internal fun MediaViewerRoute(
     val progress = viewModel.downloadProgress.collectAsStateWithLifecycle()
     // Read where each indicator draws: a download's progress composes nothing else (LocalFileProgress).
     val fileProgress = remember(progress) { { fileId: Int -> progress.value[fileId] } }
-    CompositionLocalProvider(LocalFileProgress provides fileProgress) {
+    CompositionLocalProvider(
+        LocalFileProgress provides fileProgress,
+        // What the conversation decoded, indexed once as the viewer opens: its pages show it from the first frame.
+        LocalCachedImages provides rememberCachedImages(),
+    ) {
         MediaViewerScreen(
             state = state,
             onEvent = onEvent,

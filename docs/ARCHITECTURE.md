@@ -1657,7 +1657,9 @@ FR-P5 (`docs/adr/0012-camerax-and-zxing-qr-scanner.md`, `docs/adr/0013-deep-link
   decoded and blurred once at its own size, kept per minithumbnail and drawn scaled up (`core:ui`'s
   `BlurredMinithumbnail`, used by the conversation, the media viewer and the stories viewer), never blurred with a
   `RenderEffect`, and not drawn once the image over it has faded in (read in the draw phase). The media viewer starts a photo from the largest copy of it already in Coil's memory cache
-  (`largestImageKey`, as its placeholder), so the picture the conversation showed is there at once, sharp as it gets.
+  (`largestImageKeys`, indexed once as the viewer opens, as its placeholder): the picture the conversation showed is
+  there at full opacity from the first frame, sharp as it gets, and the full size takes its place without a fade. A
+  smaller size in memory shows before the viewer knows which files are on the device.
 - Animated stickers (TGS = gzipped Lottie JSON, `docs/adr/0008-lottie-for-animated-stickers.md`): `core:ui`'s
   `AnimatedStickers` (one per process, `:app`'s `AnimatedStickersModule`, handed down as `LocalAnimatedStickers`; none
   in previews, where stickers show their thumbnail) downloads the file through `FileRepository`, decodes it with Lottie

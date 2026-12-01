@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -14,10 +15,11 @@ import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.decode.DataSource
+import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import dev.kyralabs.pingogram.core.domain.model.Minithumbnail
 import dev.kyralabs.pingogram.core.ui.image.TdlibFileImage
-import dev.kyralabs.pingogram.core.ui.image.largestImageKey
+import dev.kyralabs.pingogram.core.ui.image.largestImageKeys
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -32,7 +34,7 @@ import dev.kyralabs.pingogram.core.ui.image.BlurredMinithumbnail as CoreBlurredM
  * box: the page fits the box to the media, so nothing is cut off there, and while the box moves between the bubble and
  * the page (the container transform) the photo uncrops as it grows. The fetcher downloads it at visible priority if it
  * is not on the device. Until it is decoded at that size, the largest copy of the file already in memory shows in its
- * place ([largestImageKey]): the bubble's photo, decoded at the bubble's size, so a photo the conversation showed is
+ * place ([cachedImageKey]): the bubble's photo, decoded at the bubble's size, so a photo the conversation showed is
  * there at once and only sharpens. With [fadeIn], it fades in on the motion scheme's default effects
  * spring once loaded from disk (Coil's own crossfade is a tween); it shows at once from Coil's memory cache, and
  * without [fadeIn]. With [fromMemory], a copy already in memory is shown as it is, at its size, without decoding the
@@ -50,9 +52,9 @@ internal fun ViewerImage(
     onShown: () -> Unit = {},
 ) {
     val context = LocalPlatformContext.current
+    val cached = cachedImageKey(fileId)
     val request =
-        remember(context, fileId, widthPx, heightPx, fromMemory) {
-            val cached = SingletonImageLoader.get(context).memoryCache?.largestImageKey(fileId)
+        remember(context, fileId, widthPx, heightPx, fromMemory, cached) {
             ImageRequest
                 .Builder(context)
                 .data(TdlibFileImage(fileId))
@@ -82,6 +84,37 @@ internal fun ViewerImage(
             onShown()
         },
     )
+}
+
+/**
+ * The largest copy of each TDLib file in Coil's memory cache as the screen opened ([largestImageKeys]), which its
+ * images show until they are decoded at their own size: indexed once per screen ([rememberCachedImages]), not by
+ * scanning every key of the cache for every image in the first frame.
+ */
+internal val LocalCachedImages = staticCompositionLocalOf<Map<Int, MemoryCache.Key>> { emptyMap() }
+
+/** The value of [LocalCachedImages] for a screen: the memory cache indexed as the screen first composes. */
+@Composable
+internal fun rememberCachedImages(): Map<Int, MemoryCache.Key> {
+    val context = LocalPlatformContext.current
+    return remember(context) {
+        SingletonImageLoader
+            .get(context)
+            .memoryCache
+            ?.largestImageKeys()
+            .orEmpty()
+    }
+}
+
+/**
+ * The key of the largest copy of TDLib file [fileId] in memory ([LocalCachedImages]), while it still is there: the
+ * index was taken as the screen opened, and the cache may have let it go since.
+ */
+@Composable
+internal fun cachedImageKey(fileId: Int): MemoryCache.Key? {
+    val context = LocalPlatformContext.current
+    val key = LocalCachedImages.current[fileId]
+    return remember(context, key) { key?.takeIf { SingletonImageLoader.get(context).memoryCache?.get(it) != null } }
 }
 
 /**
