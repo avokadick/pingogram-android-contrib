@@ -2,9 +2,11 @@ package dev.kyralabs.pingogram.buildlogic
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.xml.sax.SAXParseException
 import java.io.File
 
 class TranslationsTest {
@@ -87,5 +89,16 @@ class TranslationsTest {
 
         assertTrue("""<locale android:name="en" />""" in xml)
         assertTrue("""<locale android:name="de" />""" in xml)
+    }
+
+    @Test
+    fun `xml with a doctype declaration is refused`() {
+        val xml =
+            """
+            <!DOCTYPE resources [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>
+            <resources><string name="a">&xxe;</string></resources>
+            """.trimIndent()
+
+        assertThrows(SAXParseException::class.java) { Translations.names(xml) }
     }
 }

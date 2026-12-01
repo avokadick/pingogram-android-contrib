@@ -2,6 +2,7 @@ package dev.kyralabs.pingogram.buildlogic
 
 import org.w3c.dom.Element
 import java.io.File
+import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
@@ -86,13 +87,24 @@ object Translations {
     fun names(xml: String): Set<String> = resources(xml).map { it.getAttribute("name") }.toSet()
 
     private fun resources(xml: String): List<Element> {
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xml.byteInputStream())
+        val document = documentBuilderFactory().newDocumentBuilder().parse(xml.byteInputStream())
         val root = document.documentElement
         return (0 until root.childNodes.length)
             .map(root.childNodes::item)
             .filterIsInstance<Element>()
             .filter { it.tagName == "string" || it.tagName == "plurals" }
     }
+
+    private fun documentBuilderFactory(): DocumentBuilderFactory =
+        DocumentBuilderFactory.newInstance().apply {
+            isNamespaceAware = false
+            isExpandEntityReferences = false
+            setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
+            setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+            setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+            setFeature("http://xml.org/sax/features/external-general-entities", false)
+            setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+        }
 
     // A language (two or three letters) with an optional region: "de", "fil", "pt-rBR".
     private val LEGACY_QUALIFIER = Regex("^[a-z]{2,3}(-r[A-Z]{2})?$")
