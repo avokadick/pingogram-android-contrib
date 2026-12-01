@@ -21,9 +21,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +49,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import dev.kyralabs.pingogram.core.domain.model.FileState
 import dev.kyralabs.pingogram.core.ui.component.DelayedLoadingIndicator
 import dev.kyralabs.pingogram.core.ui.navigation.CoverBelow
 import dev.kyralabs.pingogram.core.ui.navigation.PostponeOverlayEnter
@@ -62,6 +65,8 @@ import dev.kyralabs.pingogram.feature.media.ui.preview.MediaViewerPreviewStates
 import dev.kyralabs.pingogram.feature.media.ui.preview.PreviewImages
 import dev.kyralabs.pingogram.feature.media.ui.zoom.ViewerZoomIndicator
 import dev.kyralabs.pingogram.feature.media.ui.zoom.ZoomState
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import dev.kyralabs.pingogram.core.ui.R as UiR
@@ -113,6 +118,9 @@ internal fun MediaViewerScreen(
     val appDark = isDarkTheme()
     PingogramDarkTheme {
         val content = state as? MediaViewerUiState.Content
+        // The player's surface comes once the way in has settled, not inside the box the container transform measures
+        // again in every frame of it; until then the page shows the video's thumbnail, as before its first frame.
+        val surface = if (rememberEnterSettled()) videoSurface else NoVideoSurface
         val chrome = rememberSaveable(saver = ChromeState.Saver) { ChromeState() }
         val touchExploration = rememberTouchExploration()
         SideEffect { chrome.keptShown = touchExploration }
@@ -161,7 +169,7 @@ internal fun MediaViewerScreen(
                 val swipeUp = { onEvent(MediaViewerEvent.PictureInPicture) }
                 val exits = DismissExits(height, onBack, swipeUp.takeIf { canPictureInPicture && content.playsVideo })
                 DismissibleContent(dismiss, zoom, exits) {
-                    ViewerContent(state, chrome, zoom, onEvent, videoSurface, Modifier.padding(innerPadding), dragOut)
+                    ViewerContent(state, chrome, zoom, onEvent, surface, Modifier.padding(innerPadding), dragOut)
                     // Inside the dismissible content, so a swipe that starts on them still closes or goes to PiP.
                     if (content != null) CenterChrome(content, chrome, dismiss, height, onEvent)
                 }
@@ -270,7 +278,10 @@ private fun ViewerContent(
         }
 
         is MediaViewerUiState.Content -> {
-            MediaPager(state, chrome, zoom, onEvent, videoSurface, dragOut)
+            // Only what the pages show: the toolbar's actions, which come in while the viewer opens, as a state.
+            val actions = rememberUpdatedState(state.actions)
+            val pages = PagerContent(state.items, state.currentIndex, state.count, state.files, state.playback, actions)
+            MediaPager(pages, chrome, zoom, onEvent, videoSurface, dragOut)
         }
     }
 }
@@ -306,40 +317,40 @@ internal fun Chrome(
 
 /**
  * The pages of [content], starting on its current item and keyed by message id; the page settled on goes to [onEvent]
- * by its message id and resets [zoom]. Only the settled page of a shown photo zooms. A tap shows a spoiler, or else
- * shows or hides [chrome]. With [dragOut], the settled page's file can be dragged into another app where Telegram lets
- * it leave the chat ([MediaActions.canSave]).
+ * by its message id and resets [zoom]. Only the settled page of a shown photo zooms, and only it moves between the
+ * viewer and its bubble. A tap shows a spoiler, or else shows or hides [chrome]. With [dragOut], the settled page's
+ * file can be dragged into another app where Telegram lets it leave the chat ([MediaActions.canSave]). Once the way in
+ * has settled, the pages beside the shown one are composed too, so a swipe finds them decoded.
  */
 @Composable
 private fun MediaPager(
-    content: MediaViewerUiState.Content,
+    content: PagerContent,
     chrome: ChromeState,
     zoom: ZoomState,
     onEvent: (MediaViewerEvent) -> Unit,
     videoSurface: @Composable (Modifier) -> Unit,
     dragOut: MediaDragOut? = null,
 ) {
-    val items = content.items
-    val currentItems by rememberUpdatedState(items)
     val zoomed by remember(zoom) { derivedStateOf { zoom.isZoomed } }
-    // Not saved: after a rotation or process death the view model's current item is the page to start on.
-    val pagerState = remember { PagerState(currentPage = content.currentIndex) { currentItems.size } }
-    SettledPageEffect(pagerState, items, zoom, onEvent)
+    val pagerState = rememberViewerPagerState(content.currentIndex, content.items)
+    SettledPageEffect(pagerState, content.items, zoom, onEvent)
     val scope = rememberCoroutineScope()
     // Taps, keys and screen readers turn the page as a swipe settles: on the default spatial spring.
-    val turn = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val turn: suspend (Int) -> Unit = { pagerState.animateScrollToPage(it, animationSpec = spec) }
     HorizontalPager(
         state = pagerState,
-        modifier = Modifier.fillMaxSize().pagesKeys(pagerState, content, zoom, onEvent),
+        modifier = Modifier.fillMaxSize().pagesKeys(pagerState, content.current, content.playback, zoom, onEvent),
         pageSpacing = MaterialTheme.spacing.large,
+        beyondViewportPageCount = if (rememberEnterSettled()) 1 else 0,
         userScrollEnabled = !zoomed,
-        key = { index -> items[index].messageId },
+        key = { index -> content.items[index].messageId },
     ) { page ->
-        val item = items[page]
+        val item = content.items[page]
         val isShown = page == pagerState.settledPage
         val pageZoom = zoom.takeIf { isShown && item.media is ViewerMedia.Image && !item.isHidden }
         val onTap = pageTap(item, chrome, onEvent)
-        val info = PageInfo(item, page, items.size, content.count?.positionOf(page))
+        val info = PageInfo(item, page, content.items.size, content.count?.positionOf(page))
         val playback = content.playback?.takeIf { it.messageId == item.messageId }
         val onHold = { held: Boolean -> onEvent(MediaViewerEvent.HoldLivePhoto(item.messageId, held)) }
         val live = LiveActions(playing = playback != null, onHold).takeIf { item.isLivePhoto }
@@ -351,8 +362,9 @@ private fun MediaPager(
             onPlay = { onEvent(MediaViewerEvent.PlayPause) },
             onCancelStream = { onEvent(MediaViewerEvent.CancelStream) },
             videoSurface = videoSurface,
+            sharesBounds = isShown,
             onSideTap =
-                sideTurn(page, items.size) { scope.launch { pagerState.animateScrollToPage(it, animationSpec = turn) } }
+                sideTurn(page, content.items.size) { scope.launch { turn(it) } }
                     .takeIf { !item.isHidden && !chrome.keptShown },
             modifier =
                 Modifier.pageSemantics(
@@ -366,16 +378,15 @@ private fun MediaPager(
                             isShown && zoomed,
                             scope,
                             live,
-                            content.actions.takeIf { isShown },
+                            if (isShown) content.actions.value else null,
                             onEvent,
-                        ) {
-                            pagerState.animateScrollToPage(it, animationSpec = turn)
-                        },
+                            turn,
+                        ),
                     onTap = onTap.takeUnless { chrome.keptShown && !item.isHidden },
                 ),
             zoom = pageZoom,
             onHold = onHold.takeIf { item.isLivePhoto },
-            onDragOut = dragOut.forPage(content, item, isShown),
+            onDragOut = dragOut.forPage(content.files, item, isShown) { content.actions.value.canSave },
         )
     }
 }
@@ -385,6 +396,25 @@ private class LiveActions(
     val playing: Boolean,
     val hold: (held: Boolean) -> Unit,
 )
+
+/**
+ * What [MediaPager] shows of the viewer's content: its pages and their files, and the toolbar's [actions] as a state
+ * read only where the shown page needs them, so their changes do not compose the pages again.
+ */
+@Immutable
+private data class PagerContent(
+    val items: ImmutableList<MediaItem>,
+    val currentIndex: Int,
+    val count: MediaCount?,
+    val files: ImmutableMap<Int, FileState>,
+    val playback: VideoPlayback?,
+    val actions: State<MediaActions>,
+) {
+    val current: MediaItem get() = items[currentIndex]
+}
+
+/** No player surface: the pages show the video's thumbnail instead, while the viewer comes in. */
+private val NoVideoSurface: @Composable (Modifier) -> Unit = {}
 
 /** Page [index] of [count], showing [item] at [position] among the chat's media (null while unknown). */
 private class PageInfo(

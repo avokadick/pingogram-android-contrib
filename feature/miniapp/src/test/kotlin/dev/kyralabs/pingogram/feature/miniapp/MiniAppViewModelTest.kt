@@ -191,6 +191,18 @@ class MiniAppViewModelTest {
             assertTrue(viewModel.uiState.value.chrome.showsBackButton)
         }
 
+    /** The answers themselves are `MiniAppRequestsTest`'s (they need Robolectric for `org.json`). */
+    @Test
+    fun `the page asking for write access shows the question`() =
+        runTest {
+            val viewModel = started()
+
+            viewModel.onEvent(MiniAppScreenEvent.Page(MiniAppEvent.RequestWriteAccess))
+
+            assertEquals(MiniAppQuestion.WriteAccess, viewModel.uiState.value.question)
+            assertTrue(repository.calls.none { it.startsWith("allowWriteAccess") })
+        }
+
     @Test
     fun `where the page asked, closing waits for the user's confirmation`() =
         runTest {

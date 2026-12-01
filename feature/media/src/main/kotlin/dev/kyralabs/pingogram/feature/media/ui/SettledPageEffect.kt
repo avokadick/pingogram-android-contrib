@@ -4,6 +4,7 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import dev.kyralabs.pingogram.feature.media.ui.zoom.ZoomState
@@ -29,4 +30,17 @@ internal fun SettledPageEffect(
             }
         }
     }
+}
+
+/**
+ * The viewer's pager state, starting on page [currentIndex], with as many pages as [items]. Not saved: after a
+ * rotation or process death the view model's current item is the page to start on.
+ */
+@Composable
+internal fun rememberViewerPagerState(
+    currentIndex: Int,
+    items: List<MediaItem>,
+): PagerState {
+    val currentItems by rememberUpdatedState(items)
+    return remember { PagerState(currentPage = currentIndex) { currentItems.size } }
 }

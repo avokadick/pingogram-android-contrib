@@ -26,6 +26,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.MessageTopic
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
+import dev.kyralabs.pingogram.core.ui.component.LocalMiniAppSettingsLauncher
 import dev.kyralabs.pingogram.core.ui.component.LocalPollStatisticsLauncher
 import dev.kyralabs.pingogram.core.ui.component.SecureWindow
 import dev.kyralabs.pingogram.core.ui.file.ExternalFileResult
@@ -52,8 +53,7 @@ import dev.kyralabs.pingogram.feature.chat.ui.attach.rememberAttachLaunchers
 import dev.kyralabs.pingogram.feature.chat.ui.birthday.BirthdayErrorsEffect
 import dev.kyralabs.pingogram.feature.chat.ui.birthday.BirthdaySuggestionsViewModel
 import dev.kyralabs.pingogram.feature.chat.ui.birthday.LocalBirthdaySuggestions
-import dev.kyralabs.pingogram.feature.chat.ui.bookmarks.BookmarkSheetHost
-import dev.kyralabs.pingogram.feature.chat.ui.bookmarks.BookmarkSheetViewModel
+import dev.kyralabs.pingogram.feature.chat.ui.bookmarks.BookmarkSheetOnDemand
 import dev.kyralabs.pingogram.feature.chat.ui.composer.ComposerFocusState
 import dev.kyralabs.pingogram.feature.chat.ui.composer.LocalSendKeys
 import dev.kyralabs.pingogram.feature.chat.ui.composer.LocalSendsSilently
@@ -68,7 +68,7 @@ import dev.kyralabs.pingogram.feature.chat.ui.emoji.EmojiPackViewModel
 import dev.kyralabs.pingogram.feature.chat.ui.emoji.LocalEmojiPackOpener
 import dev.kyralabs.pingogram.feature.chat.ui.emoji.rememberEmojiPackOpener
 import dev.kyralabs.pingogram.feature.chat.ui.forward.ForwardBottomSheet
-import dev.kyralabs.pingogram.feature.chat.ui.interactions.MessageInteractionsHost
+import dev.kyralabs.pingogram.feature.chat.ui.interactions.MessageInteractionsOnDemand
 import dev.kyralabs.pingogram.feature.chat.ui.interactions.MessageInteractionsRequest
 import dev.kyralabs.pingogram.feature.chat.ui.interactions.MessageInteractionsViewModel
 import dev.kyralabs.pingogram.feature.chat.ui.keyword.KeywordMatchViewModel
@@ -83,6 +83,7 @@ import dev.kyralabs.pingogram.feature.chat.ui.listen.rememberListenSlot
 import dev.kyralabs.pingogram.feature.chat.ui.listen.rememberListenToUnread
 import dev.kyralabs.pingogram.feature.chat.ui.listen.routing
 import dev.kyralabs.pingogram.feature.chat.ui.listen.withListen
+import dev.kyralabs.pingogram.feature.chat.ui.location.ShareLocationEvent
 import dev.kyralabs.pingogram.feature.chat.ui.location.ShareLocationViewModel
 import dev.kyralabs.pingogram.feature.chat.ui.location.rememberLocationInputs
 import dev.kyralabs.pingogram.feature.chat.ui.muted.ChatMutedWordsViewModel
@@ -95,8 +96,7 @@ import dev.kyralabs.pingogram.feature.chat.ui.reminders.ReminderSheetHost
 import dev.kyralabs.pingogram.feature.chat.ui.reminders.ReminderSheetViewModel
 import dev.kyralabs.pingogram.feature.chat.ui.secret.SecretChatBottomSheet
 import dev.kyralabs.pingogram.feature.chat.ui.sendas.SendAsBottomSheet
-import dev.kyralabs.pingogram.feature.chat.ui.suggested.SuggestedPostAnswerDialog
-import dev.kyralabs.pingogram.feature.chat.ui.suggested.SuggestedPostsViewModel
+import dev.kyralabs.pingogram.feature.chat.ui.suggested.SuggestedPostDialogOnDemand
 import dev.kyralabs.pingogram.feature.chat.ui.topics.TopicManagementDialogs
 import dev.kyralabs.pingogram.feature.chat.ui.topics.rememberTopicActions
 import dev.kyralabs.pingogram.feature.chat.ui.transcription.transcriptionNotice
@@ -182,21 +182,15 @@ internal fun ConversationRoute(
         hiltViewModel<ChatViewModel, ChatViewModel.Factory>(key = "chat-$chatId-$topic") {
             it.create(chatId, messageId, topic)
         },
-    locationViewModel: ShareLocationViewModel = hiltViewModel(key = "location-$chatId"),
     panelViewModel: EmojiPanelViewModel =
         hiltViewModel<EmojiPanelViewModel, EmojiPanelViewModel.Factory>(key = "emoji-panel-$chatId") {
             it.create(chatId)
         },
     connectionViewModel: ChatConnectionViewModel = hiltViewModel(),
-    interactionsViewModel: MessageInteractionsViewModel = hiltViewModel(key = "interactions-$chatId-$topic"),
     sendKeysViewModel: SendKeysViewModel = hiltViewModel(),
     doubleTapViewModel: DoubleTapViewModel = hiltViewModel(),
     welcomeViewModel: WelcomePackViewModel =
         hiltViewModel<WelcomePackViewModel, WelcomePackViewModel.Factory>(key = "welcome-$chatId") {
-            it.create(chatId)
-        },
-    suggestedPostsViewModel: SuggestedPostsViewModel =
-        hiltViewModel<SuggestedPostsViewModel, SuggestedPostsViewModel.Factory>(key = "suggested-$chatId") {
             it.create(chatId)
         },
     birthdaysViewModel: BirthdaySuggestionsViewModel =
@@ -209,10 +203,6 @@ internal fun ConversationRoute(
         },
     aiEditorViewModel: AiEditorViewModel =
         hiltViewModel<AiEditorViewModel, AiEditorViewModel.Factory>(key = "ai-editor-$chatId") {
-            it.create(chatId)
-        },
-    bookmarkViewModel: BookmarkSheetViewModel =
-        hiltViewModel<BookmarkSheetViewModel, BookmarkSheetViewModel.Factory>(key = "bookmark-$chatId") {
             it.create(chatId)
         },
     reminderViewModel: ReminderSheetViewModel =
@@ -252,14 +242,20 @@ internal fun ConversationRoute(
         remember(conversation, localName, topic, mutedFilter, listens) {
             mutedMessages.apply(conversation.withLocalName(localName, topic != null), mutedFilter).withListen(listens)
         }
+    // The sheets and dialogs most conversations never open make their view models when first asked for, not in the
+    // conversation's first frame (docs/audit/smoothness-audit-2026-12.md, F4).
+    val location = rememberOnDemand<ShareLocationEvent>()
+    val interactions = rememberOnDemand<MessageInteractionsRequest>()
+    val suggestedPosts = rememberOnDemand<SuggestedPostEvent>()
+    val bookmarks = rememberOnDemand<BookmarkEvent>()
     // A suggested post's answers and bookmarks go to view models of their own (docs/DESIGN_SYSTEM.md §6 "Suggested
     // posts", "Bookmarks"); "Bookmark" also puts the message's actions away.
     val sharedMedia = LocalSharedMediaShapes.current
     val onEvent: (ChatEvent) -> Unit =
         remember(
             viewModel,
-            suggestedPostsViewModel,
-            bookmarkViewModel,
+            suggestedPosts,
+            bookmarks,
             reminderViewModel,
             mutedWordsViewModel,
             listenViewModel,
@@ -273,12 +269,12 @@ internal fun ConversationRoute(
                     mutedWordsViewModel.routing { event ->
                         when (event) {
                             is SuggestedPostEvent -> {
-                                suggestedPostsViewModel.onEvent(event)
+                                suggestedPosts.send(event)
                             }
 
                             is BookmarkEvent -> {
                                 viewModel.onEvent(ChatEvent.DismissMessageActions)
-                                bookmarkViewModel.onEvent(event)
+                                bookmarks.send(event)
                             }
 
                             is ReminderEvent -> {
@@ -320,7 +316,7 @@ internal fun ConversationRoute(
             pollEditor = viewModel.pollEditor,
             checklistEditor = viewModel.checklistEditor,
             snackbarHostState = snackbarHostState,
-            location = rememberLocationInputs(locationViewModel, snackbarHostState),
+            location = rememberLocationInputs(location, chatId, snackbarHostState),
         )
     ChatEffects(
         effects = viewModel.effects,
@@ -336,12 +332,12 @@ internal fun ConversationRoute(
         composerFocus = composerFocus,
         onEvent = viewModel::onEvent,
         onShareLocation = { attach.onPick(AttachOption.Location) },
-        onOpenInteractions = interactionsViewModel::open,
+        onOpenInteractions = interactions::send,
         onLaunchCamera = launchers::takePhoto,
         onPickReplacement = launchers::replace,
     )
     BirthdayErrorsEffect(birthdaysViewModel.errors, snackbarHostState)
-    BookmarkSheetHost(bookmarkViewModel, snackbarHostState)
+    BookmarkSheetOnDemand(bookmarks, chatId, snackbarHostState)
     ReminderSheetHost(reminderViewModel, snackbarHostState)
     // Listen to posts: its player bar, a channel's "Listen to unread posts", its snackbars; it stops with the screen.
     ListenEffects(listenViewModel, snackbarHostState)
@@ -442,12 +438,9 @@ internal fun ConversationRoute(
             }
         }
         ChatSheets(viewModel)
-        val suggestedPostDialog by suggestedPostsViewModel.dialog.collectAsStateWithLifecycle()
-        suggestedPostDialog?.let {
-            SuggestedPostAnswerDialog(it, suggestedPostsViewModel.comment, suggestedPostsViewModel::onEvent)
-        }
+        SuggestedPostDialogOnDemand(suggestedPosts, chatId)
         topicActions?.let { TopicManagementDialogs(it.management, it.onEvent) }
-        MessageInteractionsHost(interactionsViewModel, onOpenProfile, onOpenChatInfo ?: onOpenChat)
+        MessageInteractionsOnDemand(interactions, "$chatId-$topic", onOpenProfile, onOpenChatInfo ?: onOpenChat)
     }
     // No screenshots, screen recordings or recent-apps thumbnails of a secret chat (REQUIREMENTS.md FR-E1).
     SecureWindow(secure = state.header?.secret != null)
@@ -518,6 +511,7 @@ internal fun ChatEffects(
     val openPollStatistics by rememberUpdatedState(LocalPollStatisticsLauncher.current)
     val openPinnedMessages by rememberUpdatedState(LocalPinnedMessagesLauncher.current)
     val openMiniApp by rememberUpdatedState(onOpenMiniApp)
+    val openMiniAppSettings by rememberUpdatedState(LocalMiniAppSettingsLauncher.current)
     LaunchedEffect(effects) {
         var snackbar: Job? = null
         effects.collect { effect ->
@@ -533,7 +527,8 @@ internal fun ChatEffects(
 
                     ChatEffect.PlaybackFailed, ChatEffect.MessageUnavailable, ChatEffect.ActionUnavailable,
                     ChatEffect.JoinRequestSent, ChatEffect.JoinRefused, ChatEffect.PinnedHidden,
-                    ChatEffect.MiniAppsUnsupported, ChatEffect.GamesUnsupported, ChatEffect.NoMessagesForDay,
+                    ChatEffect.MiniAppsUnsupported, ChatEffect.MiniAppsOff, ChatEffect.GamesUnsupported,
+                    ChatEffect.NoMessagesForDay,
                     ChatEffect.PollPhotoOnly, ChatEffect.ForwardSourceHidden, is ChatEffect.SponsoredNotice,
                     is VoiceEffect, is VideoNoteEffect,
                     -> {
@@ -637,7 +632,16 @@ internal fun ChatEffects(
             if (message.isNotEmpty()) {
                 // Cancelling showSnackbar dismisses its snackbar.
                 snackbar?.cancel()
-                snackbar = launch { snackbarHostState.showNotice(message, effect, resources, noticeActions::onAction) }
+                snackbar =
+                    launch {
+                        snackbarHostState.showNotice(
+                            message = message,
+                            effect = effect,
+                            resources = resources,
+                            openMiniAppSettings = openMiniAppSettings,
+                            onAction = noticeActions::onAction,
+                        )
+                    }
             }
         }
     }
@@ -715,6 +719,7 @@ private fun ChatEffect.noticeText(): Int =
         ChatEffect.JoinRefused -> R.string.composer_join_refused
         ChatEffect.PinnedHidden -> R.string.pinned_hidden
         ChatEffect.MiniAppsUnsupported -> R.string.bot_mini_apps_unsupported
+        ChatEffect.MiniAppsOff -> R.string.bot_mini_apps_off
         ChatEffect.GamesUnsupported -> R.string.inline_games_unsupported
         ChatEffect.NoMessagesForDay -> R.string.search_no_messages_for_day
         ChatEffect.PollPhotoOnly -> R.string.poll_photo_only

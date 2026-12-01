@@ -71,6 +71,22 @@ class MiniAppAnswerTest {
     }
 
     @Test
+    fun `a custom method's result may be any JSON value, and one that is not JSON is an error`() {
+        val array = RequestAnswers.customMethodInvoked("1", "[1,2]", null).data()
+        val text = RequestAnswers.customMethodInvoked("2", "\"ok\"", null).data()
+        val number = RequestAnswers.customMethodInvoked("3", "42", null).data()
+
+        assertEquals(2, array.getJSONArray("result").length())
+        assertEquals("ok", text.getString("result"))
+        assertEquals(42, number.getInt("result"))
+        for (json in listOf("not json {", "{\"a\":1} trailing", "")) {
+            val answer = RequestAnswers.customMethodInvoked("4", json, null).data()
+            assertEquals(json, "INVALID_RESULT", answer.optString("error"))
+            assertFalse(json, answer.has("result"))
+        }
+    }
+
+    @Test
     fun `the user's answers carry the documented status`() {
         assertEquals("{\"status\":\"cancelled\"}", RequestAnswers.writeAccessRequested(allowed = false).json)
         assertEquals("{\"status\":\"allowed\"}", RequestAnswers.writeAccessRequested(allowed = true).json)

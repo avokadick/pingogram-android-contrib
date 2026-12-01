@@ -98,6 +98,30 @@ class TdlibMiniAppRepositoryTest {
         }
 
     @Test
+    fun `a custom method goes to the bot's backend through Telegram and returns its result`() =
+        runTest {
+            client.on(TdApi.SendWebAppCustomRequest::class, TdResult.Success(TdApi.CustomRequestResult("[1]")))
+
+            val result = repository().customRequest(BOT, "getItems", "{\"page\":1}")
+
+            assertEquals(Outcome.Success("[1]"), result)
+            val request = client.sentOf<TdApi.SendWebAppCustomRequest>().single()
+            assertEquals(
+                listOf(BOT, "getItems", "{\"page\":1}"),
+                listOf(request.botUserId, request.method, request.parameters),
+            )
+        }
+
+    @Test
+    fun `write access lets the bot send the user messages`() =
+        runTest {
+            client.on(TdApi.AllowBotToSendMessages::class, TdResult.Success(TdApi.Ok()))
+
+            assertEquals(Outcome.Success(Unit), repository().allowWriteAccess(BOT))
+            assertEquals(BOT, client.sentOf<TdApi.AllowBotToSendMessages>().single().botUserId)
+        }
+
+    @Test
     fun `a bot's main Mini App opens in the mode the bot asks for`() =
         runTest {
             client.on(

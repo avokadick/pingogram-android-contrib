@@ -114,8 +114,9 @@
     <string name="link_not_found_chat">This channel or group isn\'t available</string>
     <!-- A link to a bot's Mini App (t.me/bot/app) that the bot does not have -->
     <string name="link_not_found_mini_app">This bot has no such Mini App</string>
-    <!-- A link to a bot's Mini App while Settings' "Mini Apps" is off -->
-    <string name="link_mini_apps_off">Pingogram can\'t open Mini Apps yet</string>
+    <!-- A link to a bot's Mini App while Settings → Chats → "Mini Apps" is off; its action opens that page -->
+    <string name="link_mini_apps_off">Mini Apps are off</string>
+    <string name="link_mini_apps_settings">Settings</string>
     <!-- The banner above every screen of the demo for app store reviewers (sample chats on the phone, without a Telegram account). The label starts it, then the separator and the text. -->
     <string name="demo_banner_label">Demo</string>
     <string name="demo_banner_separator" translatable="false">" · "</string>

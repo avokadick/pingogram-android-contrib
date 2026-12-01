@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.push
 
+import android.app.Application
 import android.content.Intent
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.UnifiedPushRegistration
@@ -11,10 +12,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.time.Duration
 
 /** [UnifiedPushWake]: a push wakes its account within the receiver's time, and a lost registration tells the user. */
 @RunWith(RobolectricTestRunner::class)
+// A plain Application, as for every test but PingogramApplicationTest: Pingogram's own would start the app's work
+// for each test, which outlived it and failed a later one.
+@Config(application = Application::class)
 class UnifiedPushWakeTest {
     private val later = mutableListOf<Int>()
     private val notices = mutableListOf<Int>()

@@ -354,6 +354,8 @@ class FakeMessageRepository : MessageRepository {
         return onLoadNewest(chatId)
     }
 
+    override suspend fun prefetchOpening(chatId: Long): Outcome<Unit> = Outcome.Success(Unit)
+
     override suspend fun repliedMessage(
         chatId: Long,
         messageId: Long,

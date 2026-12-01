@@ -1,6 +1,8 @@
 package dev.kyralabs.pingogram.ui
 
+import android.content.Context
 import android.content.res.Resources
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -28,6 +30,7 @@ import androidx.navigation.NavHostController
 import dev.kyralabs.pingogram.MainActivityUiState
 import dev.kyralabs.pingogram.R
 import dev.kyralabs.pingogram.core.domain.model.LinkSubject
+import dev.kyralabs.pingogram.core.domain.model.SettingsPage
 import dev.kyralabs.pingogram.core.domain.model.SharedContent
 import dev.kyralabs.pingogram.core.ui.component.LoadingIndicatorDelay
 import dev.kyralabs.pingogram.core.ui.component.LocalVoiceChats
@@ -45,6 +48,7 @@ import dev.kyralabs.pingogram.navigation.OpenLinkEffect
 import dev.kyralabs.pingogram.navigation.OpenShareEffect
 import dev.kyralabs.pingogram.navigation.isInMainGraph
 import dev.kyralabs.pingogram.navigation.openLinkTarget
+import dev.kyralabs.pingogram.navigation.openSettings
 import dev.kyralabs.pingogram.navigation.openShare
 import dev.kyralabs.pingogram.navigation.rememberChatBesideList
 import dev.kyralabs.pingogram.share.IncomingShare
@@ -82,7 +86,8 @@ internal fun rememberLinkUriHandler(
 /**
  * Carries out what comes of opening links ([LinkDispatcher.effects], `docs/adr/0013-deep-links.md`): the screen of a
  * target ([openLinkTarget]; search through [onOpenSearch], a message to share through [onShare]), or a snackbar in
- * [snackbars] saying why the link does not open, with "Open in browser" for a web link Pingogram does not open. While
+ * [snackbars] saying why the link does not open, with "Open in browser" for a web link Pingogram does not open, or
+ * "Settings" (Settings → Chats) for a Mini App while Mini Apps are off. While
  * a link is looked up for longer than [LoadingIndicatorDelay], a snackbar says so, with "Cancel"; it goes as soon as
  * the link resolves. Nothing opens outside the signed-in app.
  */
@@ -119,22 +124,9 @@ internal fun LinkEffects(
                 }
 
                 is LinkEffect.Notice -> {
-                    launch {
-                        val message = noticeText(resources, effect.notice, showDetails)
-                        if (message.isEmpty()) return@launch
-                        val browserUrl = (effect.notice as? LinkNotice.Unsupported)?.browserUrl
-                        val result =
-                            snackbars.showSnackbar(
-                                message = message,
-                                actionLabel = browserUrl?.let { resources.getString(R.string.link_open_in_browser) },
-                                withDismissAction = browserUrl != null,
-                                duration = if (browserUrl != null) SnackbarDuration.Long else SnackbarDuration.Short,
-                            )
-                        if (result == SnackbarResult.ActionPerformed && browserUrl != null) {
-                            if (!context.openInBrowser(browserUrl)) {
-                                snackbars.showSnackbar(resources.getString(R.string.link_no_browser))
-                            }
-                        }
+                    val message = noticeText(resources, effect.notice, showDetails)
+                    if (message.isNotEmpty()) {
+                        launch { snackbars.showNotice(message, noticeAction(effect.notice), context, navController) }
                     }
                 }
             }
@@ -153,6 +145,57 @@ internal fun LinkEffects(
         if (result == SnackbarResult.ActionPerformed) links.cancel()
     }
 }
+
+/**
+ * Shows [message] with [action], if any, for longer and dismissable: a web link opens in the browser (a snackbar says
+ * where no browser can), Settings → Chats opens where Mini Apps are off.
+ */
+private suspend fun SnackbarHostState.showNotice(
+    message: String,
+    action: NoticeAction?,
+    context: Context,
+    navController: NavHostController,
+) {
+    val resources = context.resources
+    val result =
+        showSnackbar(
+            message = message,
+            actionLabel = action?.let { resources.getString(it.label) },
+            withDismissAction = action != null,
+            duration = if (action != null) SnackbarDuration.Long else SnackbarDuration.Short,
+        )
+    if (result != SnackbarResult.ActionPerformed || action == null) return
+    when (action) {
+        is NoticeAction.Browser -> {
+            if (!context.openInBrowser(action.url)) showSnackbar(resources.getString(R.string.link_no_browser))
+        }
+
+        NoticeAction.MiniAppSettings -> {
+            navController.openSettings(SettingsPage.Chats)
+        }
+    }
+}
+
+/**
+ * What a notice's snackbar offers: the browser for a web link Pingogram does not open, Settings where Mini Apps are
+ * off.
+ */
+private sealed class NoticeAction(
+    @StringRes val label: Int,
+) {
+    class Browser(
+        val url: String,
+    ) : NoticeAction(R.string.link_open_in_browser)
+
+    data object MiniAppSettings : NoticeAction(R.string.link_mini_apps_settings)
+}
+
+private fun noticeAction(notice: LinkNotice): NoticeAction? =
+    when (notice) {
+        is LinkNotice.Unsupported -> notice.browserUrl?.let(NoticeAction::Browser)
+        LinkNotice.MiniAppsOff -> NoticeAction.MiniAppSettings
+        else -> null
+    }
 
 /** The snackbar's text for [notice]; empty for an error that shows nothing (`DomainError.Silent`). */
 internal fun noticeText(

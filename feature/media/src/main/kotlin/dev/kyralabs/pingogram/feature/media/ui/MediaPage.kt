@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.toSize
+import coil3.memory.MemoryCache
 import dev.kyralabs.pingogram.core.domain.model.FileState
 import dev.kyralabs.pingogram.core.domain.model.PhotoSize
 import dev.kyralabs.pingogram.core.domain.model.Thumbnail
@@ -84,7 +85,8 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * - **Container transform**: the fitted media shares its bounds with the bubble of the same message in the
  *   conversation ([sharedMediaViewerBounds]), growing out of it as the viewer opens and shrinking back into it as it
  *   closes, from exactly the corners the media shows in its bubble to square ones and back. Not while zoomed in: the
- *   zoomed photo fades out with the screen instead. The layers crop to the moving bounds, so a photo cropped in its
+ *   zoomed photo fades out with the screen instead; nor without [sharesBounds], as for the pages beside the shown
+ *   one. The layers crop to the moving bounds, so a photo cropped in its
  *   bubble uncrops as it grows.
  *
  * With [onDragOut], a long press then a move drags the item's file into another app ([detectDragOutAfterLongPress]),
@@ -106,6 +108,7 @@ internal fun MediaPage(
     videoSurface: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
     zoom: ZoomState? = null,
+    sharesBounds: Boolean = true,
     onSideTap: ((end: Boolean) -> Unit)? = null,
     onHold: ((held: Boolean) -> Unit)? = null,
     onCancelStream: (() -> Unit)? = null,
@@ -129,7 +132,7 @@ internal fun MediaPage(
             Modifier
                 .align(Alignment.Center)
                 .size(fittedDp)
-                .sharedMediaViewerBounds(item.messageId, enabled = !zoomed)
+                .sharedMediaViewerBounds(item.messageId, enabled = sharesBounds && !zoomed)
                 .zoomedBy(zoomState),
         ) {
             MediaLayers(item, files, playback, videoSurface)
@@ -275,7 +278,10 @@ private fun BoxScope.PhotoLayers(
     media: ViewerMedia.Image,
     files: ImmutableMap<Int, FileState>,
 ) {
-    val full = rememberViewerImageAlpha(media.full.file.id)
+    // The bubble's copy of the full size, in memory: it shows at full opacity from the first frame, and the full size
+    // decoded for the page takes its place without a fade, rather than both hidden behind the minithumbnail meanwhile.
+    val fullCached = cachedImageKey(media.full.file.id) != null
+    val full = rememberViewerImageAlpha(media.full.file.id, fadeIn = !fullCached)
     // The preview shows at full opacity from the start (what the bubble decoded stands in while it loads), so what
     // covers the minithumbnail is its having loaded, or the full size having faded in.
     val previewShown = remember(media.full.file.id) { mutableStateOf(false) }
@@ -284,7 +290,8 @@ private fun BoxScope.PhotoLayers(
         Modifier.matchParentSize(),
         covered = remember(full, previewShown) { { previewShown.value || full.value >= 1f } },
     )
-    val preview = remember(media, files) { previewSize(media, files) }
+    val cachedImages = LocalCachedImages.current
+    val preview = remember(media, files, cachedImages) { previewSize(media, files, cachedImages) }
     // Gone once the full size faded in over it, not drawn under it in every frame of a swipe, zoom or drag.
     val fullShown by remember(full) { derivedStateOf { full.value >= 1f } }
     if (preview != null && !fullShown) {
@@ -419,14 +426,20 @@ private fun SpoilerLabel(modifier: Modifier = Modifier) {
     )
 }
 
-/** The largest size of [media]'s photo other than the full one that is on the device; null if none is. */
+/**
+ * The largest size of [media]'s photo other than the full one that is on the device, or in memory ([cached]) before
+ * [files] says what is on the device; null if none is.
+ */
 private fun previewSize(
     media: ViewerMedia.Image,
     files: Map<Int, FileState>,
+    cached: Map<Int, MemoryCache.Key>,
 ): PhotoSize? =
     media.photo.sizes
-        .filter { it.file.id != media.full.file.id && files[it.file.id] is FileState.Downloaded }
-        .maxByOrNull { it.width.toLong() * it.height }
+        .filter {
+            it.file.id != media.full.file.id &&
+                (files[it.file.id] is FileState.Downloaded || it.file.id in cached)
+        }.maxByOrNull { it.width.toLong() * it.height }
 
 /** JPEG, PNG, WebP and GIF thumbnails are pictures; MPEG4, WebM and TGS ones are animations Coil does not show. */
 private val Thumbnail.isPicture: Boolean

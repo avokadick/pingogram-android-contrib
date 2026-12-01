@@ -74,6 +74,12 @@ class MiniAppViewModel internal constructor(
     private val effectChannel = Channel<MiniAppEffect>(Channel.BUFFERED)
     val effects: Flow<MiniAppEffect> = effectChannel.receiveAsFlow()
 
+    /** Data and custom methods; after [effectChannel], whose reference it keeps. */
+    private val requests =
+        MiniAppRequests(route, repository, viewModelScope, effectChannel::trySend, ::close) { question ->
+            mutableUiState.update { it.copy(question = question) }
+        }
+
     private var theme: MiniAppTheme? = null
     private var launchId: Long? = null
     private var loading: Job? = null
@@ -110,11 +116,19 @@ class MiniAppViewModel internal constructor(
 
             is MiniAppScreenEvent.Page -> {
                 val link = event.event as? MiniAppEvent.OpenTelegramLink
-                if (link != null) openTelegramLink(link.pathFull) else apply(uiState.value.chrome.after(event.event))
+                when {
+                    link != null -> openTelegramLink(link.pathFull)
+                    requests.handle(event.event) -> Unit
+                    else -> apply(uiState.value.chrome.after(event.event))
+                }
             }
 
             is MiniAppScreenEvent.Press -> {
                 apply(uiState.value.chrome.afterPress(event.button))
+            }
+
+            is MiniAppScreenEvent.Answer -> {
+                requests.answer(event.yes)
             }
 
             is MiniAppScreenEvent.PopupClosed -> {

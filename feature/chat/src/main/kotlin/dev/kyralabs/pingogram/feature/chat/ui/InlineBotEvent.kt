@@ -23,7 +23,7 @@ sealed interface InlineBotEvent : ChatEvent {
 
     /**
      * The bot's button above its results: "Start" opens the bot's chat, where "Start" is ready and sends nothing until
-     * tapped; a Mini App's button gets a snackbar that Pingogram cannot open Mini Apps yet.
+     * tapped; a Mini App's button opens the bot's Mini App (`MiniAppOpener`: a snackbar while Mini Apps are off).
      */
     data object OpenButton : InlineBotEvent
 

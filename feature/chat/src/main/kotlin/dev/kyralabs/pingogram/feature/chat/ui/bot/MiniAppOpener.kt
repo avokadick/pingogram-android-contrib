@@ -11,9 +11,10 @@ import kotlinx.coroutines.flow.first
 /**
  * What a bot's Mini App button in chat [chatId] does (`docs/adr/0044-mini-apps.md` point 2): while Settings' "Mini
  * Apps" is on and the chat is not secret, the Mini App screen, titled with the bot's name ([ChatEffect.OpenMiniApp]),
- * which asks before the first open; otherwise the snackbar that Pingogram does not open it. A bot restricted for the
- * user shows Telegram's reason instead ([ChatEffect.MiniAppRestricted]) and is never asked for its Mini App, as TDLib
- * requires.
+ * which asks before the first open; otherwise a snackbar: that Mini Apps are off, with "Settings"
+ * ([ChatEffect.MiniAppsOff]), or that they can't open in a secret chat ([ChatEffect.MiniAppsUnsupported]). A bot
+ * restricted for the user shows Telegram's reason instead ([ChatEffect.MiniAppRestricted]) and is never asked for
+ * its Mini App, as TDLib requires.
  */
 internal class MiniAppOpener(
     private val chatId: Long,
@@ -29,7 +30,8 @@ internal class MiniAppOpener(
         buttonText: String = "",
     ): ChatEffect {
         val secret = chats.chat(chatId).first()?.type is ChatType.Secret
-        if (secret || !settings.enabled.first()) return ChatEffect.MiniAppsUnsupported
+        val off = !settings.enabled.first()
+        if (secret || off) return if (secret) ChatEffect.MiniAppsUnsupported else ChatEffect.MiniAppsOff
         val bot = users.user(botUserId).first()
         val restriction = bot?.restrictionReason.orEmpty()
         val name = listOfNotNull(bot?.firstName, bot?.lastName).filter { it.isNotBlank() }.joinToString(" ")

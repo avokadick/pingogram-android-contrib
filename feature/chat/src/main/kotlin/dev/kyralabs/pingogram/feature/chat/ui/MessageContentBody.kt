@@ -174,6 +174,7 @@ private fun BareOrEdgeToEdge(
                 onChangeSpeed = { onEvent(ChatEvent.ChangePlaybackSpeed) },
                 transcription = transcriptionOf(bubble, canTranscribe, onEvent),
                 playback = playback,
+                growsFromEnd = bubble.isOutgoing,
             )
         } else {
             MediaContent(bubble.id, content, onEvent, modifier, mediaShape, mediaDownloads)

@@ -3,8 +3,8 @@ package dev.kyralabs.pingogram.feature.chat.ui
 /** What the user does with the chat's bots (`REQUIREMENTS.md` FR-C5), sent to [ChatViewModel.onEvent]. */
 sealed interface BotEvent : ChatEvent {
     /**
-     * The bot button at the start of the composer's pill: the commands sheet, or for a bot's Mini App menu button a
-     * snackbar that Pingogram cannot open Mini Apps yet.
+     * The bot button at the start of the composer's pill: the commands sheet, or for a bot's Mini App menu button its
+     * Mini App (`MiniAppOpener`: a snackbar while Mini Apps are off).
      */
     data object OpenMenu : BotEvent
 

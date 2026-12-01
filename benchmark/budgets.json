@@ -1,24 +1,45 @@
 {
-  "_comment": "The budgets of docs/PERFORMANCE.md §1 that the benchmarks measure, checked by tools/benchmark/compare.py. Change both together. Keys are <benchmark class>.<test> with * for any test of the class; values in ms unless named otherwise.",
-  "StartupBenchmark.coldStartup*": {
+  "_comment": "The budgets of docs/PERFORMANCE.md §1 that the benchmarks measure, checked by tools/benchmark/compare.py. Change both together. Keys are <benchmark class>.<test> with * for any part of the name; values in ms unless named otherwise. The BaselineProfile tests (the build users get) carry §1's budgets; the CompilationNone tests (no profile, nothing compiled ahead) have looser limits of their own, never stricter than the profiled build's.",
+  "StartupBenchmark.coldStartupBaselineProfile": {
     "timeToFullDisplayMs.median": 1200
   },
-  "StartupBenchmark.warmStartup*": {
+  "StartupBenchmark.coldStartupCompilationNone": {
+    "timeToFullDisplayMs.median": 1200
+  },
+  "StartupBenchmark.warmStartupBaselineProfile": {
     "timeToFullDisplayMs.median": 400
   },
-  "ChatListScrollBenchmark.*": {
+  "StartupBenchmark.warmStartupCompilationNone": {
+    "timeToFullDisplayMs.median": 400
+  },
+  "ChatListScrollBenchmark.*BaselineProfile": {
     "frameDurationCpuMs.P90": 8,
     "frameDurationCpuMs.over32msFrames": 0,
     "frameOverrunMs.stutterPercent": 0.5
   },
-  "ConversationScrollBenchmark.*": {
+  "ChatListScrollBenchmark.*CompilationNone": {
+    "frameDurationCpuMs.P90": 11,
+    "frameDurationCpuMs.over32msFrames": 5,
+    "frameOverrunMs.stutterPercent": 0.5
+  },
+  "ConversationScrollBenchmark.*BaselineProfile": {
     "frameDurationCpuMs.P90": 10,
     "frameOverrunMs.stutterPercent": 0.5
   },
-  "OpenChatBenchmark.*": {
+  "ConversationScrollBenchmark.*CompilationNone": {
+    "frameDurationCpuMs.P90": 10,
+    "frameOverrunMs.stutterPercent": 0.5
+  },
+  "OpenChatBenchmark.*BaselineProfile": {
     "openChatSumMs.median": 150
   },
-  "SendMessageBenchmark.*": {
+  "OpenChatBenchmark.*CompilationNone": {
+    "openChatSumMs.median": 250
+  },
+  "SendMessageBenchmark.*BaselineProfile": {
     "sendMessageSumMs.median": 50
+  },
+  "SendMessageBenchmark.*CompilationNone": {
+    "sendMessageSumMs.median": 55
   }
 }

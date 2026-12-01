@@ -37,8 +37,8 @@ internal class MiniAppRouteActions(
     val openTarget: (LinkTarget) -> Unit,
     val openLink: (String) -> Unit,
     val haptic: (HapticFeedbackType) -> Unit,
-    val noPayments: () -> Unit,
-    val linkUnavailable: () -> Unit,
+    /** The snackbar of [MiniAppEffect.NoPayments], [MiniAppEffect.LinkUnavailable] or [MiniAppEffect.Failed]. */
+    val snackbar: (MiniAppEffect) -> Unit,
 )
 
 /**
@@ -54,10 +54,9 @@ internal fun MiniAppPageHost.handle(
     is MiniAppEffect.Answer -> send(effect.answer)
     is MiniAppEffect.Measure -> send(measure(effect.what))
     is MiniAppEffect.Haptic -> actions.haptic(effect.feedback.type())
-    MiniAppEffect.NoPayments -> actions.noPayments()
+    MiniAppEffect.NoPayments, MiniAppEffect.LinkUnavailable, is MiniAppEffect.Failed -> actions.snackbar(effect)
     is MiniAppEffect.OpenLink -> openIfTapped(effect.url, actions.openLink)
     is MiniAppEffect.OpenTarget -> actions.openTarget(effect.target)
-    MiniAppEffect.LinkUnavailable -> actions.linkUnavailable()
 }
 
 /** Opens [url] only if the user just tapped in the page; a page cannot open the browser on its own. */

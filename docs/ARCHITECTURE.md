@@ -940,7 +940,8 @@ Composable ──events──▶ ViewModel ──▶ UseCase / Repository ──
   checkbox; nothing is opened before "Open". In a conversation, a bot's menu button and its inline keyboard's, reply
   keyboard's and inline results' Mini App buttons open it through `feature:chat`'s `MiniAppOpener`
   (`ChatEffect.OpenMiniApp`, which `:app` navigates with `navigateToMiniApp`), only while the switch is on and never
-  in a secret chat; otherwise a snackbar says Pingogram does not open it. A bot restricted for the user
+  in a secret chat; otherwise a snackbar says Mini Apps are off, with "Settings" (`LocalMiniAppSettingsLauncher`, which
+  `:app` provides to open Settings → Chats), or that they can't open there. A bot restricted for the user
   (`User.restrictionReason`) shows Telegram's reason instead, without asking TDLib for the Mini App. Links
   (`t.me/bot/app`, `t.me/bot?startapp`) resolve in `LinkRepository` (`MiniAppLinks`: the bot, its restriction,
   `searchWebApp`) to `LinkTarget.MiniApp`, which `:app` opens in no chat while the switch is on; a bot Telegram adds to
@@ -1656,7 +1657,9 @@ FR-P5 (`docs/adr/0012-camerax-and-zxing-qr-scanner.md`, `docs/adr/0013-deep-link
   decoded and blurred once at its own size, kept per minithumbnail and drawn scaled up (`core:ui`'s
   `BlurredMinithumbnail`, used by the conversation, the media viewer and the stories viewer), never blurred with a
   `RenderEffect`, and not drawn once the image over it has faded in (read in the draw phase). The media viewer starts a photo from the largest copy of it already in Coil's memory cache
-  (`largestImageKey`, as its placeholder), so the picture the conversation showed is there at once, sharp as it gets.
+  (`largestImageKeys`, indexed once as the viewer opens, as its placeholder): the picture the conversation showed is
+  there at full opacity from the first frame, sharp as it gets, and the full size takes its place without a fade. A
+  smaller size in memory shows before the viewer knows which files are on the device.
 - Animated stickers (TGS = gzipped Lottie JSON, `docs/adr/0008-lottie-for-animated-stickers.md`): `core:ui`'s
   `AnimatedStickers` (one per process, `:app`'s `AnimatedStickersModule`, handed down as `LocalAnimatedStickers`; none
   in previews, where stickers show their thumbnail) downloads the file through `FileRepository`, decodes it with Lottie

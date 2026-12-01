@@ -17,6 +17,10 @@
     <string name="miniapp_close_body">Changes you made in it may not be saved.</string>
     <string name="miniapp_close_confirm">Close</string>
     <string name="miniapp_close_keep">Cancel</string>
+    <string name="miniapp_write_access_title">Allow %1$s to message you?</string>
+    <string name="miniapp_write_access_body">%1$s will be able to send you messages in its chat. You can block it there at any time.</string>
+    <string name="miniapp_allow">Allow</string>
+    <string name="miniapp_cancel">Cancel</string>
     <string name="miniapp_no_payments">Pingogram doesn\'t take payments, so this payment was cancelled.</string>
     <string name="miniapp_link_unavailable">Pingogram can\'t open this link.</string>
     <string name="miniapp_consent_title">Open %1$s?</string>

@@ -38,6 +38,11 @@ sealed interface MiniAppScreenEvent {
         val button: PageButton,
     ) : MiniAppScreenEvent
 
+    /** The user's answer to [MiniAppUiState.question]: [yes] for "Allow", false for "Cancel" or a dismissal. */
+    data class Answer(
+        val yes: Boolean,
+    ) : MiniAppScreenEvent
+
     /** The page's popup closed by its button [buttonId], or dismissed (null). */
     data class PopupClosed(
         val buttonId: String?,

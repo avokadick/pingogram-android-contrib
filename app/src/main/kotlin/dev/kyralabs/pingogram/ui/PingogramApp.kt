@@ -39,6 +39,7 @@ import androidx.window.core.layout.WindowSizeClass
 import dev.kyralabs.pingogram.MainActivityUiState
 import dev.kyralabs.pingogram.PageToOpen
 import dev.kyralabs.pingogram.account.AccountMenuSource
+import dev.kyralabs.pingogram.core.domain.model.SettingsPage
 import dev.kyralabs.pingogram.core.navigation.ChatRoute
 import dev.kyralabs.pingogram.core.navigation.ChatsRoute
 import dev.kyralabs.pingogram.core.navigation.LockedChatsRoute
@@ -51,6 +52,7 @@ import dev.kyralabs.pingogram.core.ui.component.LocalChatLauncher
 import dev.kyralabs.pingogram.core.ui.component.LocalFeedbackLauncher
 import dev.kyralabs.pingogram.core.ui.component.LocalLockedChatsLauncher
 import dev.kyralabs.pingogram.core.ui.component.LocalMessageLauncher
+import dev.kyralabs.pingogram.core.ui.component.LocalMiniAppSettingsLauncher
 import dev.kyralabs.pingogram.core.ui.component.LocalNavigationBarInsets
 import dev.kyralabs.pingogram.core.ui.component.LocalNavigationBarVisibility
 import dev.kyralabs.pingogram.core.ui.component.LocalPollStatisticsLauncher
@@ -85,6 +87,7 @@ import dev.kyralabs.pingogram.navigation.isFullScreen
 import dev.kyralabs.pingogram.navigation.isInHierarchy
 import dev.kyralabs.pingogram.navigation.isInMainGraph
 import dev.kyralabs.pingogram.navigation.navigateToTopLevelDestination
+import dev.kyralabs.pingogram.navigation.openSettings
 import dev.kyralabs.pingogram.navigation.screenEntryAsState
 import dev.kyralabs.pingogram.navigation.topLevelDestination
 import dev.kyralabs.pingogram.share.IncomingShare
@@ -193,6 +196,7 @@ fun PingogramApp(
     val openBookmarks = remember(navController) { { navController.navigateToBookmarks() } }
     val openPollStatistics: (Long, Long) -> Unit =
         remember(navController) { { chatId, messageId -> navController.navigateToPollStatistics(chatId, messageId) } }
+    val openMiniAppSettings: () -> Unit = remember(navController) { { navController.openSettings(SettingsPage.Chats) } }
     val openPinnedMessages: (PinnedMessagesRoute) -> Unit =
         remember(navController) { { route -> navController.navigateToPinnedMessages(route) } }
     val openLockedChats =
@@ -233,6 +237,7 @@ fun PingogramApp(
                             LocalBookmarksLauncher provides openBookmarks,
                             LocalPollStatisticsLauncher provides openPollStatistics,
                             LocalPinnedMessagesLauncher provides openPinnedMessages,
+                            LocalMiniAppSettingsLauncher provides openMiniAppSettings,
                             // Locked chats (docs/adr/0029-locked-chats.md): the chat list's row, and the chats on
                             // the page.
                             LocalLockedChatsLauncher provides openLockedChats,

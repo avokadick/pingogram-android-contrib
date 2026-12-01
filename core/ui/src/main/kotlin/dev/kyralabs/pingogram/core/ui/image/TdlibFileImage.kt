@@ -39,19 +39,35 @@ class TdlibFileImageKeyer : Keyer<TdlibFileImage> {
         fun keyOf(
             fileId: Int,
             accountSlot: Int? = null,
-        ): String = if (accountSlot == null) "tdlib-file:$fileId" else "tdlib-file:slot:$accountSlot:$fileId"
+        ): String = if (accountSlot == null) "$PREFIX$fileId" else "${PREFIX}slot:$accountSlot:$fileId"
+
+        /** The file id of a memory cache key [keyOf] made; null for any other image's. */
+        internal fun fileIdOf(key: String): Int? =
+            if (key.startsWith(PREFIX)) key.substring(PREFIX.length).toIntOrNull() else null
+
+        private const val PREFIX = "tdlib-file:"
     }
 }
 
 /**
- * The key of the largest image of TDLib file [fileId] in this memory cache, whatever size it was decoded at; null while
- * none is. A screen that shows the file at another size than the one that loaded it (the media viewer, after the
- * conversation's bubble) passes it as its request's `placeholderMemoryCacheKey`, so what is already in memory shows at
- * once, instead of nothing until the file is decoded again at the new size.
+ * The key of the largest image of each TDLib file in this memory cache, by file id, whatever size it was decoded at,
+ * found in one pass over its keys. A screen that shows files at other sizes than the ones that loaded them (the media
+ * viewer, after the conversation's bubbles) takes this once as it opens and looks each file up in it, rather than
+ * scanning every key for every image; it passes the key as its request's `placeholderMemoryCacheKey`, so what is
+ * already in memory shows at once, instead of nothing until the file is decoded again at the new size.
  */
-fun MemoryCache.largestImageKey(fileId: Int): MemoryCache.Key? {
-    val key = TdlibFileImageKeyer.keyOf(fileId)
-    return keys
-        .filter { it.key == key }
-        .maxByOrNull { cached -> get(cached)?.image?.let { it.width.toLong() * it.height } ?: 0L }
-}
+fun MemoryCache.largestImageKeys(): Map<Int, MemoryCache.Key> =
+    keys
+        .mapNotNull { cached ->
+            val fileId = TdlibFileImageKeyer.fileIdOf(cached.key)
+            val image = fileId?.let { get(cached)?.image }
+            image?.let { CachedCopy(fileId, cached, it.width.toLong() * it.height) }
+        }.groupBy { it.fileId }
+        .mapValues { (_, copies) -> copies.maxBy { it.pixels }.key }
+
+/** One decoded copy of a TDLib file in the memory cache, and how many pixels it has. */
+private class CachedCopy(
+    val fileId: Int,
+    val key: MemoryCache.Key,
+    val pixels: Long,
+)

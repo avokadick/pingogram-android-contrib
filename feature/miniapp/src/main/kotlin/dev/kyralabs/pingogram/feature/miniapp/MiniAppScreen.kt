@@ -35,8 +35,8 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
  * top bar with the bot's [title], close and a menu (Reload, the bot's settings where the page has them), the [page],
  * and the page's main and secondary buttons in a bottom bar. Full screen hides the top bar. The header, background and
  * bottom bar take the page's colors, with text that stands out on them. Before the first open of the bot's Mini App,
- * the user is asked ([MiniAppConsentDialog]); the page's popup and the question whether to close, where the page asked
- * for it, show as dialogs too.
+ * the user is asked ([MiniAppConsentDialog]); the page's popup, what it asks to do for the user
+ * ([MiniAppQuestionDialog]) and the question whether to close, where the page asked for it, show as dialogs too.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,6 +90,19 @@ internal fun MiniAppScreen(
             MiniAppPageContent(shown, page, onRetry = { onEvent(MiniAppScreenEvent.Retry) })
         }
     }
+    MiniAppScreenDialogs(state, title, onEvent)
+}
+
+/**
+ * The screen's dialogs over the page: asking before the first open, the page's popup, what the page asks to do for
+ * the user, and whether to close.
+ */
+@Composable
+private fun MiniAppScreenDialogs(
+    state: MiniAppUiState,
+    title: String,
+    onEvent: (MiniAppScreenEvent) -> Unit,
+) {
     (state.page as? MiniAppPage.Asking)?.let { asking ->
         MiniAppConsentDialog(
             botName = title,
@@ -98,8 +111,11 @@ internal fun MiniAppScreen(
             onCancel = { onEvent(MiniAppScreenEvent.Close) },
         )
     }
-    chrome.popup?.let { popup -> MiniAppPopupDialog(popup) { onEvent(MiniAppScreenEvent.PopupClosed(it)) } }
-    if (chrome.asksToClose) {
+    state.chrome.popup?.let { popup -> MiniAppPopupDialog(popup) { onEvent(MiniAppScreenEvent.PopupClosed(it)) } }
+    state.question?.let { question ->
+        MiniAppQuestionDialog(question, botName = title) { onEvent(MiniAppScreenEvent.Answer(it)) }
+    }
+    if (state.chrome.asksToClose) {
         MiniAppCloseDialog(
             title = title,
             onClose = { onEvent(MiniAppScreenEvent.ConfirmClose) },

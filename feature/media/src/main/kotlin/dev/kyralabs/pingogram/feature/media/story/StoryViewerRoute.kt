@@ -3,6 +3,7 @@ package dev.kyralabs.pingogram.feature.media.story
 import androidx.annotation.OptIn
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -19,6 +20,8 @@ import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.feature.media.R
+import dev.kyralabs.pingogram.feature.media.ui.LocalCachedImages
+import dev.kyralabs.pingogram.feature.media.ui.rememberCachedImages
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -84,21 +87,24 @@ internal fun StoryViewerRoute(
         }
     }
     ViewersSheetHost(state, onClose = { viewModel.onEvent(StoryViewerEvent.ViewersOpen(false)) })
-    StoryViewerScreen(
-        state = state,
-        onEvent = viewModel::onEvent,
-        onClose = onClose,
-        replyText = viewModel.replyText,
-        modifier = modifier,
-        snackbarHostState = snackbarHostState,
-        videoSurface = { surfaceModifier ->
-            PlayerSurface(
-                player = viewModel.surfacePlayer,
-                modifier = surfaceModifier,
-                surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
-            )
-        },
-    )
+    // What other screens decoded, indexed once as the viewer opens: its stories show it until decoded at their size.
+    CompositionLocalProvider(LocalCachedImages provides rememberCachedImages()) {
+        StoryViewerScreen(
+            state = state,
+            onEvent = viewModel::onEvent,
+            onClose = onClose,
+            replyText = viewModel.replyText,
+            modifier = modifier,
+            snackbarHostState = snackbarHostState,
+            videoSurface = { surfaceModifier ->
+                PlayerSurface(
+                    player = viewModel.surfacePlayer,
+                    modifier = surfaceModifier,
+                    surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
+                )
+            },
+        )
+    }
 }
 
 /**

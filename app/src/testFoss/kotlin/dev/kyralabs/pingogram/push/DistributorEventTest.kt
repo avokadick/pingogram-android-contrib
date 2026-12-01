@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.push
 
+import android.app.Application
 import android.content.Intent
 import dev.kyralabs.pingogram.push.UnifiedPushProtocol.ACTION_MESSAGE
 import dev.kyralabs.pingogram.push.UnifiedPushProtocol.ACTION_NEW_ENDPOINT
@@ -20,9 +21,13 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** A distributor's broadcasts read as [DistributorEvent]s, and those that break the protocol as none. */
 @RunWith(RobolectricTestRunner::class)
+// A plain Application, as for every test but PingogramApplicationTest: Pingogram's own would start the app's work
+// for each test, which outlived it and failed a later one.
+@Config(application = Application::class)
 class DistributorEventTest {
     @Test
     fun `each of the protocol's broadcasts reads as its event`() {

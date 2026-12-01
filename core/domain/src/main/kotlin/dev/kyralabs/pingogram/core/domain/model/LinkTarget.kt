@@ -225,6 +225,9 @@ enum class SettingsPage {
     Language,
     Notifications,
     PrivacyAndSecurity,
+
+    /** Settings → Chats, which no Telegram link names: where Mini Apps are turned on (`docs/adr/0044-mini-apps.md`). */
+    Chats,
 }
 
 /** What a New chat link asks to create. */

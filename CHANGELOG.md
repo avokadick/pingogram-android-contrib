@@ -12,7 +12,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 ### Added
 - Mini Apps: bots' own websites open in Pingogram from their buttons, their menu, "Open app" on their profile and
   their links, once you turn on Settings → Chats → Mini Apps (off by default). The first time for each bot, Pingogram
-  says whose website it is, what Telegram gives it and where its privacy policy is.
+  says whose website it is, what Telegram gives it and where its privacy policy is. A Mini App opened from a bot's
+  keyboard button sends its answer back to the bot once, and Mini Apps reach their bot's server through Telegram.
+  When a Mini App asks whether its bot may message you, Pingogram asks you, and only "Allow" lets it.
 - Without Google's services: Settings → Notifications → Push through UnifiedPush wakes Pingogram for new messages
   through a push app such as ntfy, instead of keeping a connection open.
 - Settings → Notifications → Send test notification checks that push notifications reach you on your current network.
@@ -46,6 +48,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
+- A photo you saw in the chat opens sharp from the start, without turning blurry while it grows into the viewer.
+- Videos open more smoothly, and the photo or video beside the one you opened is ready when you swipe to it.
+- A round video message grows into the chat more smoothly as it starts playing.
 - Empty screens, errors, the Welcome screen and the sign-in steps show illustrations, animated briefly when they
   appear. The store reviewers' demo now opens by pressing and holding that picture on the Welcome screen. Muted
   words, Cleanup suggestions, Proxy, Backup & restore, Passcode lock, Two-step verification and Devices open with a

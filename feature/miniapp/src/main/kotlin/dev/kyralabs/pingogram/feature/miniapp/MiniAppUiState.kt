@@ -9,7 +9,15 @@ import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
 data class MiniAppUiState(
     val page: MiniAppPage = MiniAppPage.Loading,
     val chrome: MiniAppChrome = MiniAppChrome(),
+    val question: MiniAppQuestion? = null,
 )
+
+/** What the page asked to do for the user, which waits for the user's answer in Pingogram's own dialog. */
+@Immutable
+sealed interface MiniAppQuestion {
+    /** Whether the bot may send the user messages (`web_app_request_write_access`). */
+    data object WriteAccess : MiniAppQuestion
+}
 
 /** The page itself: its address being asked for, the page, or why it does not open. */
 @Immutable
