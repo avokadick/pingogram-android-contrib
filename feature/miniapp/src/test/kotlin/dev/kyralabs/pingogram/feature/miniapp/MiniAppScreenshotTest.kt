@@ -62,6 +62,18 @@ class MiniAppScreenshotTest {
     @Config(fontScale = 2f)
     fun askingFontScale200() = capture(ThemeMode.Light, previewAsking)
 
+    /** A link to a bot Telegram adds to the attachment menu: the dialog says opening adds it there. */
+    @Test
+    fun askingAttachmentMenuLight() =
+        capture(
+            ThemeMode.Light,
+            MiniAppUiState(
+                MiniAppPage.Asking(
+                    MiniAppConsent("pizza.example.org", null, asksWriteAccess = true, addsToAttachmentMenu = true),
+                ),
+            ),
+        )
+
     /** At 200% font scale (`REQUIREMENTS.md` §6.3): the title ellipsizes, the buttons grow and never clip. */
     @Test
     @Config(fontScale = 2f)

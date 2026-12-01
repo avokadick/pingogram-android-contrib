@@ -89,7 +89,7 @@ class TdlibLinkRepository
                 }
 
                 else -> {
-                    miniApps.resolveOr(link, type) { type.toTarget(link) }
+                    miniApps.resolveOr(type) { type.toTarget(link) }
                 }
             }
         }

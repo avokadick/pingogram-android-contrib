@@ -292,6 +292,88 @@ class MiniAppViewModelTest {
             assertEquals(MiniAppPage.Asking(MiniAppConsent("example.org", null, asksWriteAccess = true)), link)
         }
 
+    /** A link to a bot Telegram adds to the attachment menu, asking for write access, started. */
+    private fun TestScope.menuLink() =
+        viewModel(
+            route =
+                MiniAppRoute(
+                    BOT,
+                    CHAT,
+                    MiniAppSource.Link.name,
+                    shortName = "game",
+                    requestsWriteAccess = true,
+                    addsToAttachmentMenu = true,
+                ),
+        ).apply {
+            onEvent(MiniAppScreenEvent.Start(THEME))
+            runCurrent()
+        }
+
+    @Test
+    fun `a link to a bot for the attachment menu always asks, and adds it only after Open, before opening`() =
+        runTest {
+            val viewModel = menuLink()
+
+            val asked = MiniAppConsent("example.org", null, asksWriteAccess = true, addsToAttachmentMenu = true)
+            assertEquals(MiniAppPage.Asking(asked), viewModel.uiState.value.page)
+            assertEquals(listOf("linkUrl(allowWriteAccess=false)"), repository.calls)
+
+            viewModel.onEvent(MiniAppScreenEvent.Agree(allowWriteAccess = true))
+            runCurrent()
+
+            assertEquals(
+                listOf(
+                    "linkUrl(allowWriteAccess=false)",
+                    "addToAttachmentMenu(allowWriteAccess=true)",
+                    "linkUrl(allowWriteAccess=true)",
+                ),
+                repository.calls,
+            )
+            assertTrue(viewModel.uiState.value.page is MiniAppPage.Shown)
+        }
+
+    @Test
+    fun `Cancel on a link to a bot for the attachment menu adds nothing and agrees to nothing`() =
+        runTest {
+            consents.confirmed.clear()
+            val viewModel = menuLink()
+
+            viewModel.effects.test {
+                viewModel.onEvent(MiniAppScreenEvent.Close)
+                runCurrent()
+
+                assertEquals(MiniAppEffect.Close, awaitItem())
+            }
+            assertEquals(listOf("linkUrl(allowWriteAccess=false)"), repository.calls)
+            assertTrue(BOT !in consents.confirmed)
+        }
+
+    @Test
+    fun `a bot that could not be added shows the failure and opens nothing, and trying again adds it, not asking`() =
+        runTest {
+            repository.addResult = Outcome.Failure(DomainError.Network)
+            val viewModel = menuLink()
+
+            viewModel.onEvent(MiniAppScreenEvent.Agree(allowWriteAccess = false))
+            runCurrent()
+            assertEquals(MiniAppPage.Failed(DomainError.Network), viewModel.uiState.value.page)
+
+            repository.addResult = Outcome.Success(Unit)
+            viewModel.onEvent(MiniAppScreenEvent.Retry)
+            runCurrent()
+
+            assertEquals(
+                listOf(
+                    "linkUrl(allowWriteAccess=false)",
+                    "addToAttachmentMenu(allowWriteAccess=false)",
+                    "addToAttachmentMenu(allowWriteAccess=false)",
+                    "linkUrl(allowWriteAccess=false)",
+                ),
+                repository.calls,
+            )
+            assertTrue(viewModel.uiState.value.page is MiniAppPage.Shown)
+        }
+
     /** A bot's chat whose privacy policy is [privacyPolicyUrl]. */
     private class FakeBotInfoRepository : BotInfoRepository {
         var privacyPolicyUrl: String? = null

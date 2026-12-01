@@ -518,7 +518,7 @@ class TdlibLinkRepositoryTest {
         }
 
     @Test
-    fun `a bot restricted for the user shows why, and one to add to the attachment menu does not open yet`() =
+    fun `a bot restricted for the user shows why, looking nothing more up`() =
         runTest {
             linkType(TdApi.InternalLinkTypeWebApp("helper_bot", "game", "", null))
             helperBot(restriction = "Not available in your country")
@@ -527,10 +527,30 @@ class TdlibLinkRepositoryTest {
                 Outcome.Success(LinkTarget.Restricted("Not available in your country")),
                 repository.resolve("https://t.me/helper_bot/game"),
             )
-
-            helperBot(TdApi.UserTypeBot().apply { canBeAddedToAttachmentMenu = true })
-            assertEquals(Outcome.Success(LinkTarget.Unsupported(LINK)), repository.resolve(LINK))
             assertTrue(client.sentOf<TdApi.SearchWebApp>().isEmpty())
+        }
+
+    @Test
+    fun `a bot to add to the attachment menu opens as one, asking for write access as the menu says, adding nothing`() =
+        runTest {
+            linkType(TdApi.InternalLinkTypeMainWebApp("helper_bot", "", null))
+            helperBot(
+                TdApi.UserTypeBot().apply {
+                    canBeAddedToAttachmentMenu = true
+                    hasMainWebApp = true
+                },
+            )
+            val menuBot =
+                TdApi.AttachmentMenuBot().apply {
+                    botUserId = USER
+                    requestWriteAccess = true
+                }
+            client.on(TdApi.GetAttachmentMenuBot::class, TdResult.Success(menuBot))
+
+            val expected = LinkTarget.MiniApp(USER, "Helper", requestsWriteAccess = true, addsToAttachmentMenu = true)
+            assertEquals(Outcome.Success(expected), repository.resolve("https://t.me/helper_bot?startapp"))
+            assertEquals(USER, client.sentOf<TdApi.GetAttachmentMenuBot>().single().botUserId)
+            assertTrue(client.sentOf<TdApi.ToggleBotIsAddedToAttachmentMenu>().isEmpty())
         }
 
     @Test

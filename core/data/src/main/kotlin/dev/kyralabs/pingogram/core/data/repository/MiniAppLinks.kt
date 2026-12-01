@@ -12,27 +12,27 @@ import org.drinkless.tdlib.TdApi
  *
  * - The bot, by its username (`searchPublicChat`); someone who is no bot, or nobody, is [LinkTarget.NotFound].
  * - A bot restricted for the user is [LinkTarget.Restricted]: TDLib says to show an error, not to go on.
- * - A bot that can be added to the attachment menu and is not, which TDLib says to add after a disclaimer, is
- *   [LinkTarget.Unsupported] until Pingogram does that.
+ * - A bot that can be added to the attachment menu and is not, which TDLib says to add after a disclaimer and the
+ *   user's agreement, is [LinkTarget.MiniApp.addsToAttachmentMenu], whether it asks for write access too as
+ *   `getAttachmentMenuBot` says: the Mini App screen asks, and adds it only once the user agreed.
  * - A main Mini App's link to a bot without one opens the bot's chat; a named Mini App is looked up (`searchWebApp`),
  *   none of that name being [LinkTarget.NotFound] of [LinkSubject.MiniApp].
  */
 internal class MiniAppLinks(
     private val client: TdlibClient,
 ) {
-    /** Where [link] of [type] leads: a Mini App's link as found here, any other link [other]. */
+    /** Where a link of [type] leads: a Mini App's link as found here, any other link [other]. */
     suspend fun resolveOr(
-        link: String,
         type: TdApi.InternalLinkType,
         other: () -> LinkTarget,
     ): Outcome<LinkTarget> =
         when (type) {
             is TdApi.InternalLinkTypeMainWebApp -> {
-                resolve(link, type.botUsername, shortName = "", type.startParameter.orEmpty())
+                resolve(type.botUsername, shortName = "", type.startParameter.orEmpty())
             }
 
             is TdApi.InternalLinkTypeWebApp -> {
-                resolve(link, type.botUsername, type.webAppShortName, type.startParameter.orEmpty())
+                resolve(type.botUsername, type.webAppShortName, type.startParameter.orEmpty())
             }
 
             else -> {
@@ -40,9 +40,8 @@ internal class MiniAppLinks(
             }
         }
 
-    /** The Mini App [link] names: bot [botUsername]'s [shortName], or its main one where empty. */
+    /** The Mini App a link names: bot [botUsername]'s [shortName], or its main one where empty. */
     private suspend fun resolve(
-        link: String,
         botUsername: String,
         shortName: String,
         startParameter: String,
@@ -53,7 +52,7 @@ internal class MiniAppLinks(
                 if (bot == null) {
                     Outcome.Success(LinkTarget.NotFound(LinkSubject.Username))
                 } else {
-                    target(link, found.value.id, bot, LinkTarget.MiniApp(bot.id, bot.name(), shortName, startParameter))
+                    target(found.value.id, bot, LinkTarget.MiniApp(bot.id, bot.name(), shortName, startParameter))
                 }
             }
 
@@ -70,7 +69,6 @@ internal class MiniAppLinks(
     }
 
     private suspend fun target(
-        link: String,
         chatId: Long,
         bot: TdApi.User,
         app: LinkTarget.MiniApp,
@@ -80,16 +78,50 @@ internal class MiniAppLinks(
         val toAddToMenu = type.canBeAddedToAttachmentMenu && !bot.addedToAttachmentMenu
         return when {
             restriction.isNotEmpty() -> Outcome.Success(LinkTarget.Restricted(restriction))
-            toAddToMenu -> Outcome.Success(LinkTarget.Unsupported(link))
-            app.shortName.isNotEmpty() -> named(app)
-            else -> Outcome.Success(if (type.hasMainWebApp) app else LinkTarget.Chat(chatId))
+            toAddToMenu -> toAdd(app, chatId, type)
+            else -> found(app, chatId, type)
         }
     }
 
+    /** [app] of a bot to add to the attachment menu, with what adding it asks (`getAttachmentMenuBot`). */
+    private suspend fun toAdd(
+        app: LinkTarget.MiniApp,
+        chatId: Long,
+        type: TdApi.UserTypeBot,
+    ): Outcome<LinkTarget> =
+        when (val menu = client.request(TdApi.GetAttachmentMenuBot(app.botUserId))) {
+            is Outcome.Success -> {
+                val asks = menu.value.requestWriteAccess
+                found(app.copy(addsToAttachmentMenu = true, requestsWriteAccess = asks), chatId, type)
+            }
+
+            is Outcome.Failure -> {
+                menu
+            }
+        }
+
+    /** A named [app] as `searchWebApp` finds it; a main one where the bot has one, else the bot's chat [chatId]. */
+    private suspend fun found(
+        app: LinkTarget.MiniApp,
+        chatId: Long,
+        type: TdApi.UserTypeBot,
+    ): Outcome<LinkTarget> =
+        when {
+            app.shortName.isNotEmpty() -> named(app)
+            type.hasMainWebApp -> Outcome.Success(app)
+            else -> Outcome.Success(LinkTarget.Chat(chatId))
+        }
+
     private suspend fun named(app: LinkTarget.MiniApp): Outcome<LinkTarget> =
         when (val found = client.request(TdApi.SearchWebApp(app.botUserId, app.shortName))) {
-            is Outcome.Success -> Outcome.Success(app.copy(requestsWriteAccess = found.value.requestWriteAccess))
-            is Outcome.Failure -> found.orNotFound(LinkSubject.MiniApp)
+            is Outcome.Success -> {
+                val asks = app.requestsWriteAccess || found.value.requestWriteAccess
+                Outcome.Success(app.copy(requestsWriteAccess = asks))
+            }
+
+            is Outcome.Failure -> {
+                found.orNotFound(LinkSubject.MiniApp)
+            }
         }
 
     private fun TdApi.User.name() = listOf(firstName, lastName).filterNot { it.isNullOrBlank() }.joinToString(" ")

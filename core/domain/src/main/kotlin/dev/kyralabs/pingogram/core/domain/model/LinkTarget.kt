@@ -138,7 +138,9 @@ sealed interface LinkTarget {
     /**
      * Bot [botUserId]'s Mini App (`docs/adr/0044-mini-apps.md`), the bot named [botName]: the one a `t.me/bot/app` link
      * names ([shortName]), or the bot's main one for a `t.me/bot?startapp` link (empty [shortName]), with the link's
-     * [startParameter]. [requestsWriteAccess]: the bot asks to send the user messages (`foundWebApp`). Its screen asks
+     * [startParameter]. [requestsWriteAccess]: the bot asks to send the user messages (`foundWebApp`,
+     * `attachmentMenuBot`). [addsToAttachmentMenu]: the bot is one Telegram adds to the account's attachment menu,
+     * which opening it does after the user agrees (td_api.tl `toggleBotIsAddedToAttachmentMenu`). Its screen asks
      * before anything opens, and only while Settings' "Mini Apps" is on.
      */
     data class MiniApp(
@@ -147,6 +149,7 @@ sealed interface LinkTarget {
         val shortName: String = "",
         val startParameter: String = "",
         val requestsWriteAccess: Boolean = false,
+        val addsToAttachmentMenu: Boolean = false,
     ) : LinkTarget {
         // A start parameter may carry what the link's author put there.
         override fun toString() = "MiniApp(botUserId=$botUserId, shortName=$shortName)"

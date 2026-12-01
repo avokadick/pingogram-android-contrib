@@ -85,4 +85,14 @@ interface MiniAppRepository {
         startParameter: String = "",
         allowWriteAccess: Boolean = false,
     ): Outcome<MiniAppUrl>
+
+    /**
+     * Adds bot [botUserId] to the account's attachment menu, letting it send messages where the user ticked
+     * [allowWriteAccess] (td_api.tl `toggleBotIsAddedToAttachmentMenu`): what TDLib asks before opening a link to such
+     * a bot, once the user agreed. Telegram's apps show the menu; Pingogram has none.
+     */
+    suspend fun addToAttachmentMenu(
+        botUserId: Long,
+        allowWriteAccess: Boolean,
+    ): Outcome<Unit>
 }

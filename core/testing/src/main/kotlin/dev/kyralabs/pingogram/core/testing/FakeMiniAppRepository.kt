@@ -30,6 +30,12 @@ class FakeMiniAppRepository : MiniAppRepository {
     /** The launches closed, in order. */
     val closed = mutableListOf<Long>()
 
+    /** What was asked of Telegram for links and the attachment menu, in order: `linkUrl`, `addToAttachmentMenu`. */
+    val calls = mutableListOf<String>()
+
+    /** What adding a bot to the attachment menu answers. */
+    var addResult: Outcome<Unit> = Outcome.Success(Unit)
+
     /** The data sent by keyboard buttons' Mini Apps, as (button text, data). */
     val sentData = mutableListOf<Pair<String, String>>()
 
@@ -112,7 +118,16 @@ class FakeMiniAppRepository : MiniAppRepository {
         allowWriteAccess: Boolean,
     ): Outcome<MiniAppUrl> {
         lastOptions = options
+        calls += "linkUrl(allowWriteAccess=$allowWriteAccess)"
         return url
+    }
+
+    override suspend fun addToAttachmentMenu(
+        botUserId: Long,
+        allowWriteAccess: Boolean,
+    ): Outcome<Unit> {
+        calls += "addToAttachmentMenu(allowWriteAccess=$allowWriteAccess)"
+        return addResult
     }
 
     companion object {

@@ -131,6 +131,17 @@ class TdlibMiniAppRepositoryTest {
         }
 
     @Test
+    fun `adding a bot to the attachment menu adds it, with the write access the user allowed`() =
+        runTest {
+            client.on(TdApi.ToggleBotIsAddedToAttachmentMenu::class, TdResult.Success(TdApi.Ok()))
+
+            assertEquals(Outcome.Success(Unit), repository().addToAttachmentMenu(BOT, allowWriteAccess = true))
+
+            val request = client.sentOf<TdApi.ToggleBotIsAddedToAttachmentMenu>().single()
+            assertEquals(listOf(BOT, true, true), listOf(request.botUserId, request.isAdded, request.allowWriteAccess))
+        }
+
+    @Test
     fun `a link to a Mini App that does not exist finds none, other failures stay failures`() =
         runTest {
             client.on(TdApi.SearchWebApp::class, TdResult.Failure(TdError(404, "Not Found")))

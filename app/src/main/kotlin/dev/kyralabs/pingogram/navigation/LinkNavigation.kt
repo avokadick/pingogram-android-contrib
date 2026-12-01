@@ -196,4 +196,5 @@ private fun LinkTarget.MiniApp.route() =
         startParameter = startParameter,
         requestsWriteAccess = requestsWriteAccess,
         botName = botName,
+        addsToAttachmentMenu = addsToAttachmentMenu,
     )

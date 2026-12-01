@@ -23,6 +23,8 @@
     <string name="miniapp_consent_site">It opens %1$s, the bot\'s own website, made by its developer, not by Telegram or Pingogram.</string>
     <string name="miniapp_consent_data">Telegram gives it your name, username, photo, language and Telegram ID. What it does with them is up to the bot and its privacy policy.</string>
     <string name="miniapp_consent_data_no_policy">Telegram gives it your name, username, photo, language and Telegram ID. What it does with them is up to the bot: send /privacy to the bot to read how it uses them.</string>
+    <!-- Before the first open of a link to a bot Telegram adds to the attachment menu; %1$s is the bot's name -->
+    <string name="miniapp_consent_attachment_menu">Opening it also adds %1$s to your Telegram account\'s attachment menu, which Telegram\'s other apps show, and means you accept the Mini Apps terms.</string>
     <string name="miniapp_consent_policy">Privacy policy</string>
     <string name="miniapp_consent_terms">Mini Apps terms</string>
     <string name="miniapp_consent_write_access">Allow %1$s to send me messages</string>
