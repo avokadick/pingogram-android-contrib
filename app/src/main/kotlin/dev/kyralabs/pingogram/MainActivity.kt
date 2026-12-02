@@ -49,6 +49,7 @@ import dev.kyralabs.pingogram.core.ui.component.LocalLockedChatGate
 import dev.kyralabs.pingogram.core.ui.component.LocalSecureWindow
 import dev.kyralabs.pingogram.core.ui.component.LocalVoiceChats
 import dev.kyralabs.pingogram.core.ui.component.SecureWindowRequests
+import dev.kyralabs.pingogram.core.ui.link.ProvideAppUriHandler
 import dev.kyralabs.pingogram.core.ui.privacy.LocalPrivacyScreen
 import dev.kyralabs.pingogram.core.ui.sticker.AnimatedStickers
 import dev.kyralabs.pingogram.core.ui.sticker.LocalAnimatedStickers
@@ -451,18 +452,22 @@ private fun App(
     val pageToOpen by viewModel.pageToOpen.collectAsStateWithLifecycle()
     val linkToOpen by viewModel.linkToOpen.collectAsStateWithLifecycle()
     val shareToOpen by viewModel.shareToOpen.collectAsStateWithLifecycle()
-    PingogramApp(
-        uiState = uiState,
-        chatToOpen = chatToOpen,
-        onChatOpened = viewModel::onChatOpened,
-        pageToOpen = pageToOpen,
-        onPageOpened = { viewModel.setPageToOpen(null) },
-        links = links,
-        linkToOpen = linkToOpen,
-        onLinkOpened = viewModel::onLinkOpened,
-        shares = shares,
-        shareToOpen = shareToOpen,
-        onShareOpened = viewModel::onShareOpened,
-        accounts = accountMenu,
-    )
+    // The app's link handler (provided above as LocalUriHandler) for dialog, sheet and popup windows too, which Compose
+    // gives the platform's LocalUriHandler.
+    ProvideAppUriHandler {
+        PingogramApp(
+            uiState = uiState,
+            chatToOpen = chatToOpen,
+            onChatOpened = viewModel::onChatOpened,
+            pageToOpen = pageToOpen,
+            onPageOpened = { viewModel.setPageToOpen(null) },
+            links = links,
+            linkToOpen = linkToOpen,
+            onLinkOpened = viewModel::onLinkOpened,
+            shares = shares,
+            shareToOpen = shareToOpen,
+            onShareOpened = viewModel::onShareOpened,
+            accounts = accountMenu,
+        )
+    }
 }

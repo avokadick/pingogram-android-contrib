@@ -54,16 +54,16 @@ abstract class PingogramBannedName(
         report(CodeSmell(issue, Entity.from(expression), "`$banned` $reason"))
     }
 
-    private companion object {
+    internal companion object {
         /** A module's `src/<source set>/kotlin/` (or `java/`): the source set is the folder after `src`. */
-        val SOURCE_SET = Regex("""(?:^|/)src/([^/]+)/(?:kotlin|java)/""")
+        private val SOURCE_SET = Regex("""(?:^|/)src/([^/]+)/(?:kotlin|java)/""")
 
         /**
          * Whether [path] is in a production source set: the one of its last `src/<source set>/kotlin/`, nearest the
          * file, so the folders the project itself sits in never count; not a test one (`test`, `androidTest`,
          * `testFoss`…).
          */
-        fun isProduction(path: String): Boolean {
+        internal fun isProduction(path: String): Boolean {
             val sourceSet =
                 SOURCE_SET
                     .findAll(path)

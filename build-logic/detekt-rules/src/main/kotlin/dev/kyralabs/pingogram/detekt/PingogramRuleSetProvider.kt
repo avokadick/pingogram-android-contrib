@@ -18,6 +18,7 @@ class PingogramRuleSetProvider : RuleSetProvider {
                 PingogramRunBlocking(config),
                 PingogramComposedModifier(config),
                 PingogramSubcomposeAsyncImage(config),
+                PingogramPlatformLinks(config),
             ),
         )
 }
