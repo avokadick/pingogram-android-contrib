@@ -104,6 +104,19 @@ internal val MessageContent.downloadableFileId: Int?
         }
 
 /**
+ * The file of a GIF that plays in its bubble once on the device
+ * (`docs/adr/0048-animated-content-plays-in-the-chat.md`): the conversation follows its state but never downloads it
+ * for that; null for other content, and for GIFs that keep their still (under a spoiler, self-destructing).
+ */
+internal val MessageContent.inlineGifFileId: Int?
+    get() =
+        (this as? MessageContent.Animation)
+            ?.takeUnless { it.hasSpoiler || it.isSecret }
+            ?.animation
+            ?.file
+            ?.id
+
+/**
  * The file a message being sent from this device uploads: a photo's largest size (the picked photo), a video, a GIF or
  * a document; null for other content.
  */

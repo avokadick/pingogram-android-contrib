@@ -27,6 +27,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.IntState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -81,6 +82,8 @@ import dev.kyralabs.pingogram.feature.chat.ui.content.PreviewImages
 import dev.kyralabs.pingogram.feature.chat.ui.content.downloadableFileId
 import dev.kyralabs.pingogram.feature.chat.ui.content.isBare
 import dev.kyralabs.pingogram.feature.chat.ui.content.isEdgeToEdge
+import dev.kyralabs.pingogram.feature.chat.ui.gif.LocalChatGifs
+import dev.kyralabs.pingogram.feature.chat.ui.gif.rememberChatGifs
 import dev.kyralabs.pingogram.feature.chat.ui.inline.InlineBotInput
 import dev.kyralabs.pingogram.feature.chat.ui.inline.InlineBotUiState
 import dev.kyralabs.pingogram.feature.chat.ui.keyword.ConversationCards
@@ -504,15 +507,17 @@ internal fun BoxScope.ChatBody(
 
         is ChatContent.Content -> {
             val pull = rememberNextChannelPull(nextChannel.takeIf { content.reachedEnd }, onEvent)
-            MessageList(
-                state.messageListParts(),
-                content,
-                listState,
-                bubbleResources,
-                contentPadding,
-                onEvent,
-                if (pull != null) Modifier.pullAway(pull) else Modifier,
-            )
+            CompositionLocalProvider(LocalChatGifs provides rememberChatGifs(listState, state.transfers)) {
+                MessageList(
+                    state.messageListParts(),
+                    content,
+                    listState,
+                    bubbleResources,
+                    contentPadding,
+                    onEvent,
+                    if (pull != null) Modifier.pullAway(pull) else Modifier,
+                )
+            }
             // At alpha 0 until pulled: composed only while it shows, not under every read channel's end.
             if (pull != null && pull.isPulled) {
                 NextChannelIndicator(

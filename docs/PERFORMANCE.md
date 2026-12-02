@@ -316,9 +316,16 @@ from the first measurement on the owner's phone (`dumpsys meminfo` with one, two
   rendering off the main thread, with a frame cache keyed by (sticker, size) that holds each sticker's first frame
   (8 MB LRU; whole animations would take ~17 MB each) and two bitmaps per playing sticker; max 8 concurrently
   animating items at ≤ 30 fps; pause everything off-screen (a frame not drawn within 250 ms) and when the window
-  loses focus; a new frame invalidates only the sticker's own layer. There is no GIF or animated WebP decoder:
-  Telegram sends GIFs as MP4 animations, shown in the bubble as a still with a GIF badge and played by Media3 in the
-  media viewer, and WebP stickers are still images that Coil decodes with the platform's decoder.
+  loses focus; a new frame invalidates only the sticker's own layer. There is no animated WebP decoder: WebP stickers
+  are still images that Coil decodes with the platform's decoder.
+- GIFs: Telegram sends them as MP4 animations, which play muted and looping in their bubbles
+  (`docs/adr/0048-animated-content-plays-in-the-chat.md`): on the device's hardware H.264 decoder, never a software
+  one, at most min(4, its concurrent hardware H.264 decoders − 2) at once; only once automatic download has fetched the
+  file (playing never downloads); one `MediaCodec` loop each, no player library, built, played and released off the
+  main thread, its decoder kept for the next GIF; none starts while the list scrolls, so a GIF starts once its bubble
+  rests; ≤ 30 fps; paused while less than a fifth of the bubble is in the window, while the window has no focus (or the
+  message menu holds animations still), under reduced motion and power saving's "Stop autoplay". The others show their
+  still and GIF badge; the media viewer plays them with Media3.
 - Custom emoji (`docs/adr/0022-custom-emoji-rendering.md`) go through the same pipeline: animated ones are decoded,
   cached (first frames by sticker and size) and played by `AnimatedStickers`, and each custom emoji that plays counts
   as one of the 8 animating items, sharing them with stickers (the same id twice in one text is one); still ones come
@@ -431,7 +438,8 @@ from the first measurement on the owner's phone (`dumpsys meminfo` with one, two
 - Respect Doze and App Standby buckets; never request battery-optimization exemptions by default.
 - Power saving (Settings → Power saving, with Battery Saver by default): while on, animated stickers and custom emoji
   hold their first frame (no rendering thread work, no frame draws), videos and GIFs in the media viewer wait for a tap,
-  and the call screens' ringing avatar and speaking rings stand still. Each part can be left on.
+  GIFs in the conversation show their still, and the call screens' ringing avatar and speaking rings stand still. Each
+  part can be left on.
 
 ## 7. Network & data
 

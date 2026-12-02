@@ -51,6 +51,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 - Proxies: every account uses the same proxies, a new one included; scanning a proxy's QR code opens it; "Test all"
   sorts your proxies by speed; and "Switch to a working proxy" (off by default) moves every account to your quickest
   other proxy when the one in use stops connecting, and says which.
+- GIFs play by themselves in the chat, muted and looping, once they have downloaded; a few at a time, the rest showing
+  their picture. Power saving's "Stop autoplay" and Android's "Remove animations" keep them still.
 
 ### Changed
 - On tablets and unfolded phones, the rows of Chats and Contacts line up with the tab's title, as Settings' do.

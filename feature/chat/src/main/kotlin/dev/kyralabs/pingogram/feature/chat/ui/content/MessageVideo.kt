@@ -2,6 +2,7 @@ package dev.kyralabs.pingogram.feature.chat.ui.content
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +29,8 @@ import dev.kyralabs.pingogram.core.ui.theme.pingogramColors
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 import dev.kyralabs.pingogram.feature.chat.R
+import dev.kyralabs.pingogram.feature.chat.ui.gif.LocalChatGifs
+import dev.kyralabs.pingogram.feature.chat.ui.gif.inlineGifSurface
 import dev.kyralabs.pingogram.feature.chat.ui.privacy.LocalPrivacyHidden
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
@@ -76,7 +79,10 @@ internal fun MessageVideo(
 
 /**
  * A GIF message without its caption (`REQUIREMENTS.md` FR-C4): like [MessageVideo], with a [GifBadge] in the middle
- * and its file size at the top start. GIFs will play inline; for now tapping it calls [onOpen].
+ * and its file size at the top start. In the conversation ([LocalChatGifs]) it plays in place, muted and looping, once
+ * its file is on the device (`docs/adr/0048-animated-content-plays-in-the-chat.md`, [inlineGifSurface]), without the
+ * badge while it does; hidden ones (spoilers, self-destructing, the privacy screen) keep their still. A tap calls
+ * [onOpen].
  *
  * Screen readers hear "GIF, 1.2 MB".
  */
@@ -90,11 +96,13 @@ internal fun MessageAnimation(
 ) {
     val animation = content.animation
     val label = fileSizeText(animation.file.size)
+    val hidden = content.hasSpoiler || content.isSecret || LocalPrivacyHidden.current
+    val gifs = LocalChatGifs.current?.takeUnless { hidden }
     VideoFrame(
         frame =
             VideoFrameModel(
                 still = animation.still(),
-                hidden = content.hasSpoiler || content.isSecret || LocalPrivacyHidden.current,
+                hidden = hidden,
                 label = label,
                 description =
                     stringResource(R.string.content_kind_and_details, stringResource(UiR.string.preview_gif), label),
@@ -104,6 +112,7 @@ internal fun MessageAnimation(
         modifier = modifier,
         shape = shape,
         maxWidth = maxWidth,
+        player = gifs?.let { { inlineGifSurface(it, animation.file.id) } },
     )
 }
 
@@ -116,6 +125,10 @@ private class VideoFrameModel(
     val isGif: Boolean,
 )
 
+/**
+ * [frame] at its display size, clipped to [shape], opening on a tap ([onOpen]); [player] draws over the still and
+ * says whether it plays, which leaves the middle badge out.
+ */
 @Composable
 private fun VideoFrame(
     frame: VideoFrameModel,
@@ -123,6 +136,7 @@ private fun VideoFrame(
     modifier: Modifier,
     shape: Shape,
     maxWidth: Dp,
+    player: (@Composable BoxScope.() -> Boolean)? = null,
 ) {
     val sizes = MaterialTheme.sizes
     val still = frame.still
@@ -136,9 +150,14 @@ private fun VideoFrame(
                 .semantics { contentDescription = frame.description },
     ) {
         VideoThumbnail(still, displaySize, frame.hidden, Modifier.matchParentSize())
+        val playing = player?.invoke(this) == true
         // The description says what the badges show.
         Box(Modifier.matchParentSize().clearAndSetSemantics {}) {
-            if (frame.isGif) GifBadge(Modifier.align(Alignment.Center)) else PlayBadge(Modifier.align(Alignment.Center))
+            when {
+                playing -> Unit
+                frame.isGif -> GifBadge(Modifier.align(Alignment.Center))
+                else -> PlayBadge(Modifier.align(Alignment.Center))
+            }
             MediaLabel(frame.label, Modifier.align(Alignment.TopStart).padding(MaterialTheme.spacing.small))
         }
     }

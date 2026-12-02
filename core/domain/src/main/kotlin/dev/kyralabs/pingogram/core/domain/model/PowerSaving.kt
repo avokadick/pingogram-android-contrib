@@ -16,7 +16,10 @@ enum class PowerSavingPart {
     /** Animated stickers and custom emoji show their first frame. */
     AnimatedStickers,
 
-    /** Videos and GIFs in the media viewer wait for a tap instead of playing by themselves. */
+    /**
+     * Videos and GIFs in the media viewer wait for a tap instead of playing by themselves, and GIFs in the conversation
+     * show their still.
+     */
     Autoplay,
 
     /** The call screens' moving avatar and its speaking rings stand still. */

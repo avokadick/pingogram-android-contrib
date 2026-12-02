@@ -7,10 +7,12 @@ import dev.kyralabs.pingogram.core.domain.model.ChatHistory
 import dev.kyralabs.pingogram.core.domain.model.DownloadPriority
 import dev.kyralabs.pingogram.core.domain.model.FileState
 import dev.kyralabs.pingogram.core.domain.model.FileUpload
+import dev.kyralabs.pingogram.core.domain.model.MessageContent
 import dev.kyralabs.pingogram.core.domain.model.SendingState
 import dev.kyralabs.pingogram.core.domain.repository.FileRepository
 import dev.kyralabs.pingogram.feature.chat.ui.attach.MessageUpload
 import dev.kyralabs.pingogram.feature.chat.ui.content.downloadableFileId
+import dev.kyralabs.pingogram.feature.chat.ui.content.inlineGifFileId
 import dev.kyralabs.pingogram.feature.chat.ui.content.uploadFileId
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.PersistentMap
@@ -46,7 +48,8 @@ internal class ChatFiles(
     private val onError: (DomainError) -> Unit,
 ) {
     /**
-     * The state of every file of the messages in [history], by id: one [FileRepository.observe] per file, followed for
+     * The state of every file of the messages in [history] ([followedFileId]: a voice message's, a song's, a
+     * document's, a GIF's that plays in its bubble), by id: one [FileRepository.observe] per file, followed for
      * as long as its message is loaded. A file TDLib has not reported is left out until it is. Each change of a file
      * puts that one file into the map, rather than building it again from all of them (`docs/PERFORMANCE.md`). When
      * the messages' files change, those still loaded keep their known states until TDLib reports them again, so a
@@ -58,7 +61,7 @@ internal class ChatFiles(
             var known: PersistentMap<Int, FileState> = NoStates
             emitAll(
                 history
-                    .map { it.messages.mapNotNullTo(LinkedHashSet()) { message -> message.content.downloadableFileId } }
+                    .map { it.messages.mapNotNullTo(LinkedHashSet()) { message -> message.content.followedFileId } }
                     .distinctUntilChanged()
                     .flatMapLatest { ids ->
                         ids
@@ -136,3 +139,7 @@ private val FileUpload.progressOrNull: Float?
         val started = isActive || uploadedSize > 0
         return if (isCompleted || (size > 0 && started)) progress else null
     }
+
+/** The file of a message whose state the conversation follows: one it downloads and shows, or a GIF it plays. */
+private val MessageContent.followedFileId: Int?
+    get() = downloadableFileId ?: inlineGifFileId

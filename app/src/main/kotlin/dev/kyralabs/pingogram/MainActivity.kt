@@ -40,6 +40,7 @@ import dev.kyralabs.pingogram.core.data.di.Accounts
 import dev.kyralabs.pingogram.core.domain.model.AppearanceSettings
 import dev.kyralabs.pingogram.core.domain.repository.ChatLockRepository
 import dev.kyralabs.pingogram.core.domain.repository.LockState
+import dev.kyralabs.pingogram.core.domain.repository.PowerSavingPolicy
 import dev.kyralabs.pingogram.core.domain.repository.PushDistributors
 import dev.kyralabs.pingogram.core.notifications.CatchUpIntents
 import dev.kyralabs.pingogram.core.notifications.NotificationIntents
@@ -58,6 +59,7 @@ import dev.kyralabs.pingogram.core.ui.text.LocalPhoneNumbersHidden
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
 import dev.kyralabs.pingogram.core.ui.theme.isDark
 import dev.kyralabs.pingogram.core.ui.theme.themeWallpaperSeeds
+import dev.kyralabs.pingogram.core.ui.transition.LocalAutoplay
 import dev.kyralabs.pingogram.feature.calls.Calls
 import dev.kyralabs.pingogram.feature.chat.ui.share.ShareInbox
 import dev.kyralabs.pingogram.feature.chats.ui.focus.FocusSwitcherRequests
@@ -159,6 +161,16 @@ class MainActivity : ComponentActivity() {
     /** Plays animated stickers in the conversation and the sticker panel ([LocalAnimatedStickers]). */
     @Inject
     lateinit var animatedStickers: AnimatedStickers
+
+    /** Power saving, whose "Stop autoplay" holds the conversation's GIFs on their still ([LocalAutoplay]). */
+    @Inject
+    lateinit var powerSaving: PowerSavingPolicy
+
+    /**
+     * Whether GIFs play by themselves ([LocalAutoplay]), read once injected; stills until power saving is known, as a
+     * GIF starting and stopping at once would only flicker.
+     */
+    private val autoplay by lazy { powerSaving.inEffect.map { !it.noAutoplay } }
 
     /** What the call buttons call through ([LocalCallStarter]): `feature:calls`' call screen. */
     @Inject
@@ -387,7 +399,10 @@ class MainActivity : ComponentActivity() {
         shareOf(intent) { isOwnContent(it) }?.let(viewModel::openShare)
     }
 
-    /** [PingogramTheme] for [settings], with system bar icons that contrast with the theme it resolves to. */
+    /**
+     * [PingogramTheme] for [settings], with system bar icons that contrast with the theme it resolves to, and whether
+     * GIFs move by themselves ([LocalAutoplay]), which power saving decides.
+     */
     @Composable
     private fun AppTheme(
         settings: AppearanceSettings,
@@ -417,7 +432,8 @@ class MainActivity : ComponentActivity() {
             // background, where the navigation scaffold painted it over the launch theme's color before.
             val background = MaterialTheme.colorScheme.background
             LaunchedEffect(background) { window.setBackgroundDrawable(background.toArgb().toDrawable()) }
-            content()
+            val gifsMove by autoplay.collectAsStateWithLifecycle(initialValue = false)
+            CompositionLocalProvider(LocalAutoplay provides gifsMove, content = content)
         }
     }
 
