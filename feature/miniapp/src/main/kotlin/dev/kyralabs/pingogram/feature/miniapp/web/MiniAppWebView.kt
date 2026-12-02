@@ -14,9 +14,9 @@ import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppEvent
 
 /**
  * The page at [url] in a platform `WebView` (`docs/adr/0044-mini-apps.md` points 5 and 7): set up for Mini Apps, in the
- * active account's profile, with the bridge installed before it loads. [onWebView] gets it to send answers to (null
- * once it is gone); [onEvent] what the page posts. [onLost] where it cannot go on: WebView lacks the bridge's
- * features, or its renderer went away.
+ * active account's profile, with the bridge installed before it loads, its file inputs opening Android's pickers.
+ * [onWebView] gets it to send answers to (null once it is gone); [onEvent] what the page posts. [onLost] where it
+ * cannot go on: WebView lacks the bridge's features, or its renderer went away.
  */
 @Composable
 internal fun MiniAppWebView(
@@ -33,10 +33,11 @@ internal fun MiniAppWebView(
         }
     val events by rememberUpdatedState(onEvent)
     val lost by rememberUpdatedState(onLost)
+    val files = rememberMiniAppFiles()
     AndroidView(
         factory = { viewContext ->
             WebView(viewContext).also { webView ->
-                configureForMiniApp(webView, onRenderProcessGone = { lost() })
+                configureForMiniApp(webView, files, onRenderProcessGone = { lost() })
                 profiles.use(webView)
                 if (MiniAppBridge.install(webView, url) { events(it) }) webView.loadUrl(url.url) else lost()
                 onWebView(webView)

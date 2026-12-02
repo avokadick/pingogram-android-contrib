@@ -1,12 +1,15 @@
 package dev.kyralabs.pingogram.feature.miniapp.web
 
+import android.content.Intent
 import android.net.Uri
 import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient.FileChooserParams
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,7 +20,15 @@ import org.robolectric.RuntimeEnvironment
 @RunWith(RobolectricTestRunner::class)
 class MiniAppWebSettingsTest {
     private var gone = false
-    private val webView = WebView(RuntimeEnvironment.getApplication()).also { configureForMiniApp(it) { gone = true } }
+    private val picks = mutableListOf<FilePick>()
+    private var answer: ((List<Uri>?) -> Unit)? = null
+    private val files =
+        MiniAppFiles { pick, onPicked ->
+            picks += pick
+            answer = onPicked
+        }
+    private val webView =
+        WebView(RuntimeEnvironment.getApplication()).also { configureForMiniApp(it, files) { gone = true } }
 
     @Test
     fun `JavaScript and storage on, files, content, location and mixed content off`() {
@@ -35,11 +46,49 @@ class MiniAppWebSettingsTest {
         val request = Request()
         var allowed: Boolean? = null
 
-        MiniAppChromeClient().onPermissionRequest(request)
-        MiniAppChromeClient().onGeolocationPermissionsShowPrompt(ORIGIN) { _, allow, _ -> allowed = allow }
+        MiniAppChromeClient(files).onPermissionRequest(request)
+        MiniAppChromeClient(files).onGeolocationPermissionsShowPrompt(ORIGIN) { _, allow, _ -> allowed = allow }
 
         assertTrue(request.denied)
         assertEquals(false, allowed)
+    }
+
+    @Test
+    fun `a file input opens the picker for its types, and only the files picked reach the page`() {
+        val received = mutableListOf<List<Uri>?>()
+        val photo = Uri.parse("content://media/picker/0/photo/1")
+
+        val handled =
+            MiniAppChromeClient(files).onShowFileChooser(
+                webView,
+                { received += it?.toList() },
+                Chooser(FileChooserParams.MODE_OPEN_MULTIPLE, "image/*"),
+            )
+        answer?.invoke(listOf(photo))
+
+        assertTrue(handled)
+        assertEquals(listOf(FilePick.Media(MediaKind.Images, multiple = true)), picks)
+        assertEquals(listOf(listOf(photo)), received)
+    }
+
+    @Test
+    fun `a pick the user cancels tells the page there is no file`() {
+        var received: Array<Uri>? = arrayOf()
+
+        MiniAppChromeClient(files).onShowFileChooser(webView, { received = it }, Chooser(FileChooserParams.MODE_OPEN))
+        answer?.invoke(null)
+
+        assertEquals(listOf(FilePick.Documents(listOf("*/*"), multiple = false)), picks)
+        assertNull(received)
+    }
+
+    @Test
+    fun `a save dialog is not offered`() {
+        val handled =
+            MiniAppChromeClient(files).onShowFileChooser(webView, {}, Chooser(FileChooserParams.MODE_SAVE))
+
+        assertFalse(handled)
+        assertTrue(picks.isEmpty())
     }
 
     @Test
@@ -86,6 +135,23 @@ class MiniAppWebSettingsTest {
         override fun deny() {
             denied = true
         }
+    }
+
+    private class Chooser(
+        private val chooserMode: Int,
+        private vararg val accept: String,
+    ) : FileChooserParams() {
+        override fun getMode() = chooserMode
+
+        override fun getAcceptTypes() = arrayOf(*accept)
+
+        override fun isCaptureEnabled() = false
+
+        override fun getTitle(): CharSequence? = null
+
+        override fun getFilenameHint(): String? = null
+
+        override fun createIntent(): Intent = Intent()
     }
 
     private companion object {

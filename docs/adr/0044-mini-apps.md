@@ -126,9 +126,10 @@ Their behavior informs this record; no code is taken from them.
 6. **What it must not allow**:
    - **Payments**: `web_app_open_invoice` answers `invoice_closed` with `cancelled` and a snackbar that Pingogram does
      not offer payments; invoice and Stars links the page opens are refused the same way (§1.2).
-   - **Files**: no file or content access in the WebView; a page's file input opens Android's Photo Picker or document
-     picker (no permission), and only the file the user picks reaches it. File downloads (`checkWebAppFileDownload`)
-     come later.
+   - **Files**: no file or content access in the WebView; a page's file input opens Android's Photo Picker where it
+     takes only photos or videos, otherwise the document picker (no permission; a file extension in its `accept`, which
+     neither filters by, lets the user pick any file), and only the files the user picks reach it. No save dialog. File
+     downloads (`checkWebAppFileDownload`) come later.
    - **Location**: the WebView's geolocation off; `web_app_request_location` asks per bot, then uses Android's
      foreground location permission as sharing a location does (ADR 0006, no new permission), one fix, never in the
      background. Camera and microphone requests from the page are refused; the QR scanner popup answers closed.
