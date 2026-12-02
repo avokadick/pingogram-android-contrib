@@ -44,7 +44,8 @@ internal object ChatsScript {
 
     /**
      * Scripts [tdlib]. With [olderPages], a conversation's pages older than the messages it opened with are answered
-     * only once that job has completed, so a test can tell when they have loaded.
+     * from the server only once that job has completed, so a test can tell when they have loaded; what is on the device
+     * is answered at once, as TDLib does, the reads a tapped chat's prefetch adds too.
      */
     fun install(
         tdlib: FakeTdlibClient,
@@ -63,7 +64,7 @@ internal object ChatsScript {
         }
         tdlib.on(TdApi.GetChatHistory::class) { request ->
             // Older pages ask from the oldest loaded message on; a first page from 0 (the newest) or around a message.
-            if (request.fromMessageId != 0L && request.offset == 0) olderPages?.join()
+            if (!request.onlyLocal && request.fromMessageId != 0L && request.offset == 0) olderPages?.join()
             val messages =
                 histories[request.chatId].orEmpty().page(
                     request.fromMessageId,

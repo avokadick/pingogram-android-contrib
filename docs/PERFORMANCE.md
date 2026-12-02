@@ -208,6 +208,10 @@ from the first measurement on the owner's phone (`dumpsys meminfo` with one, two
 - A tap on a chat in the chat list reads its opening page ahead of the conversation (`prefetchOpening`): the same load
   the conversation joins, history only (no `openChat`, no `viewMessages`), its local reads continued until about a
   screenful (20 messages) since TDLib's first local answer often holds one. Only it stops when its caller leaves.
+  With one pane the tap pushes the conversation once that page is ready, or after `CHAT_PREFETCH_TIMEOUT` (150 ms),
+  so its messages compose before the slide; beside the list it opens at once. A conversation whose messages were not
+  in memory as it opened (the timeout, a notification, a link) shows them once its enter has settled. The `openChat`
+  trace begins at the tap, before the wait, and ends when the messages are drawn, so `OpenChatBenchmark` measures both.
 - Files: `downloadFile(priority)` — 32 for visible media, 16 for prefetch, 1 for background;
   `cancelDownloadFile` when the item leaves the viewport by more than one screen. Pingogram does not limit how many
   downloads run at once: TDLib schedules them itself, by priority, over its own connections. Each observed file has

@@ -26,6 +26,7 @@ import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
 import androidx.compose.material3.adaptive.navigation.ThreePaneScaffoldNavigator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
@@ -42,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.window.core.layout.WindowSizeClass
 import dev.kyralabs.pingogram.R
+import dev.kyralabs.pingogram.core.domain.usecase.PrefetchChatHistory
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.ui.component.ContentSheet
 import dev.kyralabs.pingogram.core.ui.component.EmptyState
@@ -151,6 +153,7 @@ internal fun ChatsListDetail(
     headerActions: ChatListHeaderActions? = null,
     onOpenTopic: (chatId: Long, topicId: Int) -> Unit = { chatId, _ -> onOpenChat(chatId, null) },
     onForward: (chatId: Long, messageIds: List<Long>) -> Unit = { _, _ -> },
+    prefetch: PrefetchChatHistory? = null,
 ) {
     val navigator = rememberChatsPaneNavigator(chatsPaneScaffoldDirective(currentWindowAdaptiveInfoV2()))
     FollowScaffoldDirective(navigator)
@@ -180,6 +183,7 @@ internal fun ChatsListDetail(
             PaneCallbacks(onOpenChat, onOpenProfile, onOpenChatInfo, onOpenTopic)
         }
     ShowChatEffect(chatToShow, opener, onChatShown)
+    val tapChat = rememberChatTap(prefetch, scope, twoPanes, opener)
     // What was last shown keeps its pane while the pane leaves, so it does not turn empty as it slides out.
     var lastChatId by remember { mutableStateOf<Long?>(null) }
     var lastExtra by remember { mutableStateOf<ChatsPaneContent?>(null) }
@@ -226,7 +230,8 @@ internal fun ChatsListDetail(
                             ) {
                                 ChatListPane(
                                     onOpenArchive = onOpenArchive,
-                                    onOpenChat = { keyboard.opening(it, twoPanes) { opener.openChat(it) } },
+                                    // Only a tap in the list reads the chat's messages ahead (audit F1).
+                                    onOpenChat = { keyboard.opening(it, twoPanes) { tapChat(it) } },
                                     onOpenNewChat = onOpenNewChat,
                                     onOpenStory = onOpenStory,
                                     onNewStory = onNewStory,
@@ -405,6 +410,31 @@ private fun SearchOrList(
     }
 }
 
+/**
+ * What a tap on a chat in the chat list does: a [ChatTap] with [prefetch], whose slide to wait for is the one pushing
+ * the conversation, so not with [twoPanes], and which stops waiting, and reading, when the chat list leaves the
+ * screen; without [prefetch], it opens the chat at once.
+ */
+@Composable
+private fun rememberChatTap(
+    prefetch: PrefetchChatHistory?,
+    scope: CoroutineScope,
+    twoPanes: Boolean,
+    opener: PaneOpener,
+): (chatId: Long) -> Unit {
+    val currentTwoPanes = rememberUpdatedState(twoPanes)
+    val tap =
+        remember(prefetch, scope, opener) {
+            prefetch?.let {
+                ChatTap(it, scope, slides = { !currentTwoPanes.value }, OpenChatTrace::begin) { chatId ->
+                    opener.open(chatId, beginsTrace = false)
+                }
+            }
+        }
+    DisposableEffect(tap) { onDispose { tap?.cancel() } }
+    return remember(tap, opener) { tap?.let { it::tap } ?: opener::openChat }
+}
+
 /** What the layout hands up when its panes cannot show something: one pane for a chat, two for a profile or info. */
 private class PaneCallbacks(
     val onOpenChat: (chatId: Long, messageId: Long?) -> Unit,
@@ -460,13 +490,17 @@ private class PaneOpener(
         messageId: Long,
     ) = open(chatId, messageId)
 
-    /** Opens chat [chatId], at [messageId] or in its forum topic [topicId] if either is given. */
+    /**
+     * Opens chat [chatId], at [messageId] or in its forum topic [topicId] if either is given; its open-chat trace
+     * begins here unless it began at the tap ([beginsTrace] false, [ChatTap]).
+     */
     fun open(
         chatId: Long,
         messageId: Long? = null,
         topicId: Int? = null,
+        beginsTrace: Boolean = true,
     ) {
-        OpenChatTrace.begin(chatId)
+        if (beginsTrace) OpenChatTrace.begin(chatId)
         if (!twoPanes.value) {
             place.clear()
             val opened = callbacks.value
