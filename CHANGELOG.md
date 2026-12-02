@@ -95,6 +95,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- A Mini App's consent dialog offers a bot's privacy policy only when it is a web address, and says so when no
+  browser can open it instead of crashing.
 - Replying from a Conversation widget to a locked chat asks for the passcode first, and shows nothing of the
   chat until it is opened.
 - With several accounts, pictures and animated stickers come from the account on screen, and the account

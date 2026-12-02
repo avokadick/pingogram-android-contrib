@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
 import org.drinkless.tdlib.TdApi
+import java.net.URI
+import java.net.URISyntaxException
 import javax.inject.Inject
 import kotlin.reflect.KClass
 
@@ -162,10 +164,28 @@ private fun TdApi.UserFullInfo.toChatBots(botUserId: Long): ChatBots {
                 animation = info.animation?.toAnimation(),
                 // td_api.tl: a Web App's address; without one the menu is the bot's commands.
                 menuButton = info.menuButton?.takeIf { it.url.isNotBlank() }?.let { BotMenuButton(it.text, it.url) },
-                privacyPolicyUrl = info.privacyPolicyUrl?.takeIf { it.isNotBlank() },
+                privacyPolicyUrl = info.privacyPolicyUrl.webAddressOrNull(),
             ),
     )
 }
+
+/**
+ * This address, trimmed, if it is a web page's (http or https, with a host); null otherwise. A bot sets its privacy
+ * policy's address itself, and the consent dialog hands it to the browser: no other scheme (`intent:`, `file:`,
+ * `javascript:`) may get that far.
+ */
+private fun String?.webAddressOrNull(): String? {
+    val address = this?.trim().orEmpty()
+    val uri =
+        try {
+            URI(address)
+        } catch (_: URISyntaxException) {
+            return null
+        }
+    return address.takeIf { uri.scheme?.lowercase() in WEB_SCHEMES && !uri.host.isNullOrEmpty() }
+}
+
+private val WEB_SCHEMES = setOf("http", "https")
 
 /** A group's bots' commands, bot by bot; none for a group without bots. */
 private fun Array<TdApi.BotCommands?>?.toChatBots(): ChatBots {
