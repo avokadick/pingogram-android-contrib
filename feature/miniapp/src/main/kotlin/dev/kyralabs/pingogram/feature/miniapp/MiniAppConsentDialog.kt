@@ -36,6 +36,7 @@ import dev.kyralabs.pingogram.core.ui.theme.spacing
  * send `/privacy` to the bot without one); "Privacy policy" and Telegram's "Mini Apps terms" as buttons that open
  * them in the browser; for a link whose bot asks, "Allow Pizza Bot to send me messages" as a checkbox row, on at
  * first as the login button's dialog. "Cancel" closes the Mini App, "Open" opens it ([onOpen] with the checkbox).
+ * Where no app opens a link (no browser), [onLinkUnavailable].
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -44,6 +45,7 @@ internal fun MiniAppConsentDialog(
     consent: MiniAppConsent,
     onOpen: (allowWriteAccess: Boolean) -> Unit,
     onCancel: () -> Unit,
+    onLinkUnavailable: () -> Unit,
 ) {
     var allowWriteAccess by rememberSaveable { mutableStateOf(true) }
     AlertDialog(
@@ -59,7 +61,7 @@ internal fun MiniAppConsentDialog(
                     Text(stringResource(R.string.miniapp_consent_attachment_menu, botName))
                 }
                 Text(stringResource(dataNotice(hasPolicy = consent.privacyPolicyUrl != null)))
-                ConsentLinks(consent.privacyPolicyUrl)
+                ConsentLinks(consent.privacyPolicyUrl, onLinkUnavailable)
                 if (consent.asksWriteAccess) {
                     WriteAccessRow(botName, allowWriteAccess) { allowWriteAccess = it }
                 }
@@ -83,18 +85,31 @@ internal fun MiniAppConsentDialog(
 private fun dataNotice(hasPolicy: Boolean) =
     if (hasPolicy) R.string.miniapp_consent_data else R.string.miniapp_consent_data_no_policy
 
-/** The bot's privacy policy, where it has one, and Telegram's Mini Apps terms: buttons opening them in the browser. */
+/**
+ * The bot's privacy policy, where it has one, and Telegram's Mini Apps terms: buttons opening them in the browser, or
+ * [onUnavailable] where no app opens them.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ConsentLinks(privacyPolicyUrl: String?) {
+private fun ConsentLinks(
+    privacyPolicyUrl: String?,
+    onUnavailable: () -> Unit,
+) {
     val uriHandler = LocalUriHandler.current
+    val open = { uri: String ->
+        try {
+            uriHandler.openUri(uri)
+        } catch (_: IllegalArgumentException) {
+            onUnavailable()
+        }
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
         if (privacyPolicyUrl != null) {
-            TextButton(onClick = { uriHandler.openUri(privacyPolicyUrl) }, shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = { open(privacyPolicyUrl) }, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.miniapp_consent_policy))
             }
         }
-        TextButton(onClick = { uriHandler.openUri(TERMS_URL) }, shapes = ButtonDefaults.shapes()) {
+        TextButton(onClick = { open(TERMS_URL) }, shapes = ButtonDefaults.shapes()) {
             Text(stringResource(R.string.miniapp_consent_terms))
         }
     }

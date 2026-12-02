@@ -79,28 +79,41 @@ class AnimatedStickers(
             ) = value.allocationByteCount
         }
 
+    /** How many times [clear] ran: an animation whose download began before the last one is not kept. */
+    @Volatile
+    private var generation = 0
+
     /**
      * The animation of TDLib file [fileId], downloading the file first if needed; null when it cannot be downloaded or
      * holds no animation. A file is decoded once however many show it at a time, and different files decode side by
      * side on [renderDispatcher]: no sticker waits for another's file.
      */
-    internal suspend fun animation(fileId: Int): StickerAnimation? =
-        decoded[fileId] ?: downloadedPath(fileId)?.let { path ->
+    internal suspend fun animation(fileId: Int): StickerAnimation? {
+        decoded[fileId]?.let { return it }
+        val since = generation
+        return downloadedPath(fileId)?.let { path ->
             val lock = decoding.getOrPut(fileId) { Mutex() }
             try {
-                lock.withLock { decoded[fileId] ?: decode(fileId, path) }
+                lock.withLock { decoded[fileId] ?: decode(fileId, path, since) }
             } finally {
                 // Whoever still waits on it finds the animation decoded; a later caller gets a new lock.
                 decoding.remove(fileId, lock)
             }
         }
+    }
 
-    /** File [fileId] at [path] decoded, and kept; null when it holds no animation. */
+    /**
+     * File [fileId] at [path] decoded; kept unless [clear] ran since its download began ([since]), as it is then
+     * another TDLib's file.
+     */
     private suspend fun decode(
         fileId: Int,
         path: String,
+        since: Int,
     ): StickerAnimation? =
-        withContext(renderDispatcher) { decoder.decode(File(path)) }?.also { decoded.put(fileId, it) }
+        withContext(renderDispatcher) { decoder.decode(File(path)) }?.also {
+            if (generation == since) decoded.put(fileId, it)
+        }
 
     /** The first frame of [animation] (file [fileId]) at [width] × [height] pixels, from the frame cache. */
     internal suspend fun firstFrame(
@@ -111,11 +124,12 @@ class AnimatedStickers(
     ): Bitmap {
         val key = FrameKey(fileId, width, height)
         firstFrames[key]?.let { return it }
+        val since = generation
         val bitmap =
             withContext(renderDispatcher) {
                 createBitmap(width, height).also { animation.newRenderer().render(0, it) }
             }
-        firstFrames.put(key, bitmap)
+        if (generation == since) firstFrames.put(key, bitmap)
         return bitmap
     }
 
@@ -129,8 +143,12 @@ class AnimatedStickers(
     /** How many first frames the frame cache holds, of every sticker and size; for tests. */
     internal val firstFrameCount: Int get() = firstFrames.snapshot().size
 
-    /** Forgets every animation and frame: TDLib closed, and the next instance reuses file ids for other files. */
+    /**
+     * Forgets every animation and frame, and the ones still loading: TDLib closed or another account became active, and
+     * file ids belong to one TDLib instance.
+     */
     fun clear() {
+        generation++
         decoded.evictAll()
         firstFrames.evictAll()
     }

@@ -18,6 +18,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -28,6 +29,7 @@ import dev.kyralabs.pingogram.core.ui.component.EmptyState
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
 import dev.kyralabs.pingogram.core.ui.illustration.Illustrations
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageButton
+import kotlinx.coroutines.launch
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
@@ -90,18 +92,21 @@ internal fun MiniAppScreen(
             MiniAppPageContent(shown, page, onRetry = { onEvent(MiniAppScreenEvent.Retry) })
         }
     }
-    MiniAppScreenDialogs(state, title, onEvent)
+    val scope = rememberCoroutineScope()
+    val linkUnavailable = stringResource(R.string.miniapp_link_unavailable)
+    MiniAppScreenDialogs(state, title, onEvent) { scope.launch { snackbarHostState.showSnackbar(linkUnavailable) } }
 }
 
 /**
  * The screen's dialogs over the page: asking before the first open, the page's popup, what the page asks to do for
- * the user, and whether to close.
+ * the user, and whether to close. [onLinkUnavailable] where no app opens a link of theirs.
  */
 @Composable
 private fun MiniAppScreenDialogs(
     state: MiniAppUiState,
     title: String,
     onEvent: (MiniAppScreenEvent) -> Unit,
+    onLinkUnavailable: () -> Unit,
 ) {
     (state.page as? MiniAppPage.Asking)?.let { asking ->
         MiniAppConsentDialog(
@@ -109,6 +114,7 @@ private fun MiniAppScreenDialogs(
             consent = asking.consent,
             onOpen = { onEvent(MiniAppScreenEvent.Agree(it)) },
             onCancel = { onEvent(MiniAppScreenEvent.Close) },
+            onLinkUnavailable = onLinkUnavailable,
         )
     }
     state.chrome.popup?.let { popup -> MiniAppPopupDialog(popup) { onEvent(MiniAppScreenEvent.PopupClosed(it)) } }

@@ -4,6 +4,7 @@ import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.InlineBot
 import dev.kyralabs.pingogram.core.domain.model.InlineQueryResults
 import dev.kyralabs.pingogram.core.domain.model.Location
+import dev.kyralabs.pingogram.core.domain.model.PreparedInlineMessage
 import dev.kyralabs.pingogram.core.domain.model.ReplyTarget
 import dev.kyralabs.pingogram.core.domain.model.SendOptions
 
@@ -34,6 +35,15 @@ interface InlineBotRepository {
         offset: String = "",
         location: Location? = null,
     ): Outcome<InlineQueryResults>
+
+    /**
+     * The message bot [botUserId] prepared as [preparedMessageId] for its Mini App to share (td_api.tl
+     * `getPreparedInlineMessage`); null where its result is of a kind Pingogram cannot show. Send it with [send].
+     */
+    suspend fun preparedMessage(
+        botUserId: Long,
+        preparedMessageId: String,
+    ): Outcome<PreparedInlineMessage?>
 
     /**
      * Sends result [resultId] of query [queryId] into chat [chatId] (td_api.tl `sendInlineQueryResultMessage`), with

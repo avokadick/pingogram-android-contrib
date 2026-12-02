@@ -13,6 +13,7 @@ import dev.kyralabs.pingogram.core.testing.TdApiFixtures.chat
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures.photoSize
 import dev.kyralabs.pingogram.core.testing.TdApiFixtures.user
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.drinkless.tdlib.TdApi
@@ -95,6 +96,35 @@ class TdlibBotInfoRepositoryTest {
                 cancelAndIgnoreRemainingEvents()
             }
             assertEquals(BOT, client.sentOf<TdApi.GetUserFullInfo>().single().userId)
+        }
+
+    @Test
+    fun `a privacy policy is kept only as a web address, trimmed`() =
+        runTest {
+            botChat()
+            val policies =
+                listOf(
+                    "  https://example.org/privacy\n",
+                    "HTTP://example.org/privacy",
+                    "javascript:alert(1)",
+                    "intent://scan#Intent;scheme=zxing;end",
+                    "file:///sdcard/policy.html",
+                    "tg://resolve?domain=durov",
+                    "https://",
+                    "not an address",
+                    " ",
+                ).map { address ->
+                    client.on(
+                        TdApi.GetUserFullInfo::class,
+                        TdResult.Success(fullInfo(botInfo(privacyPolicyUrl = address))),
+                    )
+                    (repository().chatBots(BOT).first() as Outcome.Success).value.bot?.privacyPolicyUrl
+                }
+
+            assertEquals(
+                listOf(POLICY, "HTTP://example.org/privacy", null, null, null, null, null, null, null),
+                policies,
+            )
         }
 
     @Test

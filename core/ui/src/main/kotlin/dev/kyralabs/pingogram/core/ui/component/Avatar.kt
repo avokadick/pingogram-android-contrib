@@ -102,6 +102,8 @@ import kotlinx.coroutines.launch
  * @param selected shows the selected look instead of the avatar.
  * @param onSelection the avatar sits on a selected or open row, whose `secondaryContainer` would swallow a
  *   container-colored placeholder.
+ * @param account the slot of the account whose photo it is, when not the active one's (the account switcher), so it is
+ *   fetched from that account's TDLib (`docs/adr/0031-multiple-accounts.md`).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -118,6 +120,7 @@ fun Avatar(
     shape: AvatarShape = AvatarShape.Circle,
     selected: Boolean = false,
     onSelection: Boolean = false,
+    account: Int? = null,
 ) {
     val fileId = photo?.small?.id
     // From 0 while the photo loads to 1 once it shows; starts over for another photo.
@@ -163,7 +166,7 @@ fun Avatar(
         )
         if (fileId != null && photoAlpha != null) {
             AvatarPhoto(
-                fileId = fileId,
+                image = TdlibFileImage(fileId, account = account),
                 size = size,
                 photoShape = rememberAvatarClip(clipShape, shape),
                 alpha = photoAlpha,
@@ -187,7 +190,7 @@ private fun Modifier.fadingOutAs(photoAlpha: Animatable<Float, AnimationVector1D
 
 @Composable
 private fun AvatarPhoto(
-    fileId: Int,
+    image: TdlibFileImage,
     size: Dp,
     photoShape: AvatarClip,
     alpha: Animatable<Float, AnimationVector1D>,
@@ -197,10 +200,10 @@ private fun AvatarPhoto(
     val sizePx = with(LocalDensity.current) { size.roundToPx().coerceAtLeast(1) }
     val mask = photoShape.mask
     val request =
-        remember(context, fileId, sizePx, mask) {
+        remember(context, image, sizePx, mask) {
             ImageRequest
                 .Builder(context)
-                .data(TdlibFileImage(fileId))
+                .data(image)
                 .size(sizePx)
                 .apply { if (mask != null) transformations(mask) }
                 .build()

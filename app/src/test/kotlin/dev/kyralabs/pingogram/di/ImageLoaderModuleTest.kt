@@ -17,7 +17,10 @@ import dev.kyralabs.pingogram.core.domain.model.DownloadPriority
 import dev.kyralabs.pingogram.core.domain.model.FileState
 import dev.kyralabs.pingogram.core.domain.model.FileUpload
 import dev.kyralabs.pingogram.core.domain.repository.FileRepository
+import dev.kyralabs.pingogram.core.testing.FakeAccountGraphs
+import dev.kyralabs.pingogram.core.ui.image.TdlibFileFetcher
 import dev.kyralabs.pingogram.core.ui.image.TdlibFileImage
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -39,7 +42,10 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import kotlin.time.Duration.Companion.seconds
 
-/** The app's Coil image loader: TDLib files through the fetcher, cached in memory only, until TDLib closes. */
+/**
+ * The app's Coil image loader: TDLib files through the fetcher, from the account each image names or the active one,
+ * cached in memory only, until another account becomes active or a TDLib closes.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class ImageLoaderModuleTest {
@@ -58,7 +64,10 @@ class ImageLoaderModuleTest {
         val files = DownloadedFiles(mapOf(FILE_ID to image.path))
         // Coil resumes requests on the main thread, which this test blocks under Robolectric.
         val imageLoader =
-            tdlibImageLoader(context, files).newBuilder().mainCoroutineContext(Dispatchers.Unconfined).build()
+            tdlibImageLoader(context, TdlibFileFetcher.Factory(files))
+                .newBuilder()
+                .mainCoroutineContext(Dispatchers.Unconfined)
+                .build()
 
         val first = imageLoader.load(FILE_ID)
         val second = imageLoader.load(FILE_ID)
@@ -70,23 +79,47 @@ class ImageLoaderModuleTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun `clears the memory cache when TDLib closes, and only then`() =
+    fun `clears the memory cache when another account becomes active or any account's TDLib closes, and only then`() =
         runTest {
-            val authSteps = MutableSharedFlow<AuthStep>()
-            val imageLoader = tdlibImageLoader(context, DownloadedFiles(emptyMap()))
-            imageLoader.clearMemoryCacheWhenTdlibCloses(authSteps, backgroundScope)
+            val firstSteps = MutableSharedFlow<AuthStep>()
+            val secondSteps = MutableSharedFlow<AuthStep>()
+            val graphs =
+                FakeAccountGraphs(
+                    persistentListOf(
+                        account(0, DownloadedFiles(emptyMap()), firstSteps),
+                        account(1, DownloadedFiles(emptyMap()), secondSteps),
+                    ),
+                )
+            val imageLoader = tdlibImageLoader(context, factoryOf(graphs))
+            imageLoader.clearMemoryCacheOn(graphs.staleAccountFiles(), backgroundScope)
             runCurrent()
             val memoryCache = checkNotNull(imageLoader.memoryCache)
-            memoryCache[MemoryCache.Key("tdlib-file:$FILE_ID")] = MemoryCache.Value(ColorImage())
 
-            authSteps.emit(AuthStep.LoggingOut)
-            runCurrent()
-            assertEquals(1, memoryCache.keys.size)
+            fun cacheOne() {
+                memoryCache[MemoryCache.Key("tdlib-file:$FILE_ID")] = MemoryCache.Value(ColorImage())
+            }
 
-            authSteps.emit(AuthStep.Closed)
+            cacheOne()
+            secondSteps.emit(AuthStep.LoggingOut)
             runCurrent()
+            val afterLoggingOut = memoryCache.keys.size
+            graphs.active.value = 1
+            runCurrent()
+            val afterSwitch = memoryCache.keys.size
+            cacheOne()
+            firstSteps.emit(AuthStep.Closed)
+            runCurrent()
+
+            assertEquals(1, afterLoggingOut)
+            assertEquals(0, afterSwitch)
             assertTrue(memoryCache.keys.isEmpty())
         }
+
+    private fun factoryOf(graphs: FakeAccountGraphs) =
+        TdlibFileFetcher.Factory(
+            filesOf = { slot -> graphs.repositories(slot)?.fileRepository() },
+            activeSlot = { graphs.active.value },
+        )
 
     private fun ImageLoader.load(fileId: Int): SuccessResult =
         runBlocking {
@@ -112,11 +145,15 @@ class ImageLoaderModuleTest {
 }
 
 /** Files that are on the device already, at the given paths. */
-private class DownloadedFiles(
+internal class DownloadedFiles(
     private val paths: Map<Int, String>,
 ) : FileRepository {
-    override fun observe(fileId: Int): Flow<FileState> =
-        paths[fileId]?.let { path -> flowOf(FileState.Downloaded(path, size = 0)) } ?: flowOf()
+    val observed = mutableListOf<Int>()
+
+    override fun observe(fileId: Int): Flow<FileState> {
+        observed += fileId
+        return paths[fileId]?.let { path -> flowOf(FileState.Downloaded(path, size = 0)) } ?: flowOf()
+    }
 
     override fun observeUpload(fileId: Int): Flow<FileUpload> = flowOf()
 

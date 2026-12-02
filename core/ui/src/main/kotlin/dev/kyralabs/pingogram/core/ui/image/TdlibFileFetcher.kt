@@ -41,6 +41,8 @@ class TdlibFileFetcher internal constructor(
     private val image: TdlibFileImage,
     private val fileRepository: FileRepository,
     private val shown: ShownDownloads = ShownDownloads(),
+    /** Whether the account the file was asked of is still the one it belongs to: false once a switch overtook it. */
+    private val stillCurrent: () -> Boolean = { true },
 ) : Fetcher {
     override suspend fun fetch(): FetchResult {
         val download = Download()
@@ -53,6 +55,8 @@ class TdlibFileFetcher internal constructor(
                     withContext(NonCancellable) { fileRepository.cancelShownDownload(image.fileId) }
                 }
             }
+        // The active account changed while it waited: the file is the old account's, not to be cached as the new one's.
+        if (!stillCurrent()) throw TdlibFileImageException(image.fileId, "the active account changed")
         return SourceFetchResult(
             source = ImageSource(file = path.toPath(), fileSystem = FileSystem.SYSTEM),
             // Coil's decoders recognise the format from the file's header.
@@ -118,18 +122,29 @@ class TdlibFileFetcher internal constructor(
 
     /**
      * Creates a [TdlibFileFetcher] for each [TdlibFileImage], all sharing one [ShownDownloads]; register it in the
-     * app's `ImageLoader`.
+     * app's `ImageLoader`. An image of a named account asks that account's files ([filesOf]); one of the active account
+     * asks the account active as it starts ([activeSlot]), and fails if another is active once the file is there.
      */
     class Factory(
-        private val fileRepository: FileRepository,
+        private val filesOf: (slot: Int) -> FileRepository?,
+        private val activeSlot: () -> Int,
     ) : Fetcher.Factory<TdlibFileImage> {
+        /** One account's files, for previews and tests. */
+        constructor(fileRepository: FileRepository) : this(filesOf = { fileRepository }, activeSlot = { 0 })
+
         private val shown = ShownDownloads()
 
         override fun create(
             data: TdlibFileImage,
             options: Options,
             imageLoader: ImageLoader,
-        ): Fetcher = TdlibFileFetcher(data, fileRepository, shown)
+        ): Fetcher {
+            val slot = data.account ?: activeSlot()
+            val files =
+                filesOf(slot) ?: return Fetcher { throw TdlibFileImageException(data.fileId, "no account $slot") }
+            val stillCurrent: () -> Boolean = if (data.account == null) ({ activeSlot() == slot }) else ({ true })
+            return TdlibFileFetcher(data, files, shown, stillCurrent)
+        }
     }
 }
 

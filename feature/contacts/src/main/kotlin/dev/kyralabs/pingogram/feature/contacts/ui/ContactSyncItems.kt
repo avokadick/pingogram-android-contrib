@@ -16,7 +16,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -200,7 +199,7 @@ internal fun ContactSyncStatusRow(
                 Text(stringResource(R.string.contacts_sync_now))
             }
         },
-        colors = ListItemDefaults.colors(),
+        colors = listItemColors(selected = false),
         content = { Text(stringResource(R.string.contacts_sync_on_title)) },
     )
 }
@@ -222,6 +221,7 @@ internal fun InviteRow(
     ListItem(
         modifier = modifier.padding(insets),
         contentPadding = insetContentPadding(insets),
+        colors = listItemColors(selected = false),
         leadingContent = {
             Avatar(
                 photo = null,

@@ -97,6 +97,12 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
 ### Fixed
 - The Feed tab in the chat list's folder bar now keeps the design system's gap before the first folder tab instead of
   touching it.
+- A Mini App's consent dialog offers a bot's privacy policy only when it is a web address, and says so when no
+  browser can open it instead of crashing.
+- Replying from a Conversation widget to a locked chat asks for the passcode first, and shows nothing of the
+  chat until it is opened.
+- With several accounts, pictures and animated stickers come from the account on screen, and the account
+  switcher shows each account's own photo, instead of another account's file with the same number.
 - On tablets and unfolded phones, Contacts' Invite, My QR and Scan buttons line up with the list below them instead
   of stretching across the window.
 - Round video messages show their picture while they play, growing to the chat's width, instead of playing only
