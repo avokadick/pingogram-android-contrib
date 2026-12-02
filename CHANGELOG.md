@@ -95,6 +95,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- The Feed tab in the chat list's folder bar now keeps the design system's gap before the first folder tab instead of
+  touching it.
 - On tablets and unfolded phones, Contacts' Invite, My QR and Scan buttons line up with the list below them instead
   of stretching across the window.
 - Round video messages show their picture while they play, growing to the chat's width, instead of playing only
