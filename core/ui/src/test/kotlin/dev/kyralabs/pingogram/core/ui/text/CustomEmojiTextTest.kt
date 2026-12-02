@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.TextEntity
 import dev.kyralabs.pingogram.core.domain.model.TextEntityType
+import dev.kyralabs.pingogram.core.ui.link.LinksNotTapped
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals
@@ -103,7 +104,8 @@ class CustomEmojiTextTest {
         return results.map { checkNotNull(it) }
     }
 
-    private fun annotated(text: FormattedText) = text.toAnnotatedString(STYLES, drawsBlocks = true)
+    private fun annotated(text: FormattedText) =
+        text.toAnnotatedString(STYLES, drawsBlocks = true, onLinkClick = LinksNotTapped)
 
     @Test
     fun `a custom emoji's picture covers its fallback emoji, on its line, in a square`() {
@@ -170,7 +172,13 @@ class CustomEmojiTextTest {
     fun `a custom emoji in a hidden spoiler gets no picture, until the spoiler shows`() {
         val text = formatted("Psst 🎉 here", "🎉" to 1, spoiler = 5..6)
 
-        val revealed = text.toAnnotatedString(STYLES, spoilersRevealed = true, drawsBlocks = true)
+        val revealed =
+            text.toAnnotatedString(
+                STYLES,
+                spoilersRevealed = true,
+                drawsBlocks = true,
+                onLinkClick = LinksNotTapped,
+            )
         val (hidden, shown) = layouts(listOf(annotated(text) to BODY_SIZE, revealed to BODY_SIZE))
 
         assertEquals(emptyList<CustomEmojiPlacement>(), hidden.customEmojiPlacements())

@@ -38,13 +38,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.unit.IntOffset
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.PasskeyAssertion
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
+import dev.kyralabs.pingogram.core.ui.link.rememberAppUriHandler
 import dev.kyralabs.pingogram.core.ui.passkey.PasskeyCredentials
 import dev.kyralabs.pingogram.core.ui.passkey.PasskeyResult
 import dev.kyralabs.pingogram.core.ui.passkey.rememberPasskeyCredentials
@@ -74,7 +74,7 @@ fun AuthRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberAppUriHandler()
     val resources = LocalResources.current
     val context = LocalContext.current
     val showErrorDetails = isDebuggable()

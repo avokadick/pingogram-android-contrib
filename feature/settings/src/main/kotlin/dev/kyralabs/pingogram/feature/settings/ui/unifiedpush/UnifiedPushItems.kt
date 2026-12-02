@@ -14,9 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import dev.kyralabs.pingogram.core.domain.model.PushTestResult
+import dev.kyralabs.pingogram.core.ui.link.rememberAppUriHandler
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.theme.spacing
@@ -69,7 +69,7 @@ internal fun SettingsGroupScope.unifiedPushItems(
     }
     if (state.needsDistributor && !state.enabled) {
         item(key = GET_NTFY) { shapes ->
-            val uris = LocalUriHandler.current
+            val uris = rememberAppUriHandler()
             SettingsListItem(onClick = { runCatching { uris.openUri(NTFY_ON_F_DROID) } }, shapes = shapes) {
                 Text(stringResource(R.string.settings_unified_push_get_ntfy))
             }

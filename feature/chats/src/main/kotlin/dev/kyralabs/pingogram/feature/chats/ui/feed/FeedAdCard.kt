@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import coil3.compose.AsyncImage
 import dev.kyralabs.pingogram.core.ui.image.TdlibFileImage
+import dev.kyralabs.pingogram.core.ui.link.rememberAppLinkListener
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.rememberFormattedTextStyles
@@ -80,8 +81,14 @@ internal fun FeedAdCard(
         ) {
             AdHeader(ad, channelTitle, currentOnEvent)
             if (ad.text.text.isNotEmpty()) {
+                val links = rememberAppLinkListener()
                 val styles = rememberFormattedTextStyles()
-                val text = remember(ad.text, styles) { ad.text.toAnnotatedString(styles, spoilersRevealed = true) }
+                val text =
+                    remember(
+                        links,
+                        ad.text,
+                        styles,
+                    ) { ad.text.toAnnotatedString(styles, spoilersRevealed = true, onLinkClick = links) }
                 Text(text, style = MaterialTheme.typography.bodyLarge.userContent)
             }
             ad.media?.let { media ->

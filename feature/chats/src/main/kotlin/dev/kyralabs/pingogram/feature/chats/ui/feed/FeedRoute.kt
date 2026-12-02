@@ -13,10 +13,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.ui.link.openUnchanged
+import dev.kyralabs.pingogram.core.ui.link.rememberAppUriHandler
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.feature.chats.R
@@ -75,7 +75,7 @@ private fun FeedEffects(
     val context = LocalContext.current
     val resources = LocalResources.current
     val showDetails = isDebuggable()
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberAppUriHandler()
     val currentOnOpenPost by rememberUpdatedState(onOpenPost)
     val currentOnForward by rememberUpdatedState(onForward)
     LaunchedEffect(effects) {

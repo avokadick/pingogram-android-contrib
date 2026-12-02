@@ -100,9 +100,8 @@ pingogram:
     active: true
   PingogramPlatformLinks:
     # LocalUriHandler.current and LinkAnnotation.Url in production code outside core:ui's AppUriHandler.kt: a dialog,
-    # sheet or popup window has the platform's LocalUriHandler, so links must open through the app's handler. Turned
-    # on with the call sites moved onto core:ui's helpers.
-    active: false
+    # sheet or popup window has the platform's LocalUriHandler, so links must open through the app's handler.
+    active: true
   PingogramMotionDefault:
     # Animations in :feature:* and :app production code that leave their spec to Compose's defaults, and literal
     # tweens, durations and easings in :app and core:ui (docs/DESIGN_SYSTEM.md §5 and §5.1 Q-26,

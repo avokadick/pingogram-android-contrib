@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.Photo
+import dev.kyralabs.pingogram.core.ui.link.rememberAppLinkListener
 import dev.kyralabs.pingogram.core.ui.text.rememberFormattedTextStyles
 import dev.kyralabs.pingogram.core.ui.text.spokenList
 import dev.kyralabs.pingogram.core.ui.text.toAnnotatedString
@@ -70,8 +71,9 @@ internal fun WelcomeMessageCard(
 ) {
     val spacing = MaterialTheme.spacing
     val resources = LocalResources.current
+    val links = rememberAppLinkListener()
     val styles = rememberFormattedTextStyles()
-    val text = remember(item.text, styles) { item.text.toAnnotatedString(styles) }
+    val text = remember(links, item.text, styles) { item.text.toAnnotatedString(styles, onLinkClick = links) }
     val kind = stringResource(item.kind)
     val other = stringResource(R.string.welcome_other_text)
     val label = stringResource(R.string.welcome_message_description, position)

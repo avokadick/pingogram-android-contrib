@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import dev.kyralabs.pingogram.core.ui.component.Avatar
 import dev.kyralabs.pingogram.core.ui.component.AvatarShape
+import dev.kyralabs.pingogram.core.ui.link.rememberAppLinkListener
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.rememberFormattedTextStyles
@@ -113,8 +114,9 @@ internal fun FeedPostCard(
         ) {
             PostHeader(post, onMore)
             post.text?.let { text ->
+                val links = rememberAppLinkListener()
                 val styles = rememberFormattedTextStyles()
-                val styled = remember(text, styles) { text.toAnnotatedString(styles) }
+                val styled = remember(links, text, styles) { text.toAnnotatedString(styles, onLinkClick = links) }
                 Text(styled, style = MaterialTheme.typography.bodyLarge.userContent)
             }
             post.media?.let { FeedPostMedia(it) }

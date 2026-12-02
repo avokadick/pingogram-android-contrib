@@ -47,6 +47,7 @@ import dev.kyralabs.pingogram.core.domain.model.Poll
 import dev.kyralabs.pingogram.core.domain.model.PollOption
 import dev.kyralabs.pingogram.core.domain.model.PollType
 import dev.kyralabs.pingogram.core.ui.component.GrowingVisibility
+import dev.kyralabs.pingogram.core.ui.link.rememberAppLinkListener
 import dev.kyralabs.pingogram.core.ui.text.rememberFormattedTextStyles
 import dev.kyralabs.pingogram.core.ui.text.toAnnotatedString
 import dev.kyralabs.pingogram.core.ui.text.userContent
@@ -319,8 +320,12 @@ private fun PollExplanation(
     val explanation = pollExplanation(poll)
     val score = quizScore(LocalResources.current, poll)
     if (explanation == null && score == null) return
+    val links = rememberAppLinkListener()
     val styles = rememberFormattedTextStyles(codeBackground = colors.container, spoilerColor = colors.spoiler)
-    val text = remember(explanation, styles) { explanation?.toAnnotatedString(styles, spoilersRevealed = true) }
+    val text =
+        remember(links, explanation, styles) {
+            explanation?.toAnnotatedString(styles, spoilersRevealed = true, onLinkClick = links)
+        }
     Column(
         modifier =
             Modifier

@@ -37,6 +37,7 @@ import dev.kyralabs.pingogram.core.domain.model.MemberFilter
 import dev.kyralabs.pingogram.core.ui.component.LocalVoiceChats
 import dev.kyralabs.pingogram.core.ui.component.VoiceChatSummary
 import dev.kyralabs.pingogram.core.ui.component.VoiceChats
+import dev.kyralabs.pingogram.core.ui.link.rememberAppLinkListener
 import dev.kyralabs.pingogram.core.ui.text.mentionTarget
 import dev.kyralabs.pingogram.core.ui.text.numericContent
 import dev.kyralabs.pingogram.core.ui.text.rememberFormattedTextStyles
@@ -170,6 +171,7 @@ private fun DescriptionRow(
     onEvent: (ChatInfoEvent) -> Unit,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
+    val links = rememberAppLinkListener()
     val styles = rememberFormattedTextStyles()
     val onMention =
         remember {
@@ -178,7 +180,9 @@ private fun DescriptionRow(
             }
         }
     val annotated =
-        remember(description, styles, onMention) { description.toAnnotatedString(styles, onMentionClick = onMention) }
+        remember(links, description, styles, onMention) {
+            description.toAnnotatedString(styles, onMentionClick = onMention, onLinkClick = links)
+        }
     val copy = stringResource(R.string.profile_copy)
     SegmentedListItem(
         shapes = shapes,

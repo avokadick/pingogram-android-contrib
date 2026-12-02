@@ -23,9 +23,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import dev.kyralabs.pingogram.core.ui.link.rememberAppUriHandler
 import dev.kyralabs.pingogram.core.ui.theme.spacing
 
 /**
@@ -95,7 +95,7 @@ private fun ConsentLinks(
     privacyPolicyUrl: String?,
     onUnavailable: () -> Unit,
 ) {
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberAppUriHandler()
     val open = { uri: String ->
         try {
             uriHandler.openUri(uri)

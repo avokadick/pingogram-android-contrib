@@ -11,9 +11,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.kyralabs.pingogram.core.ui.link.rememberAppUriHandler
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.core.ui.text.resolve
@@ -50,7 +50,7 @@ internal fun ChatInfoRoute(
     val notes by notesViewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(media.chatId) { media.chatId?.let(notesViewModel::open) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberAppUriHandler()
     val currentNavigation by rememberUpdatedState(navigation)
     val mediaActions =
         remember(uriHandler) {

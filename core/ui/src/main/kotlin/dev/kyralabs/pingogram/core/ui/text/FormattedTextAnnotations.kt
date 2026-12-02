@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.em
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.TextEntity
 import dev.kyralabs.pingogram.core.domain.model.TextEntityType
+import dev.kyralabs.pingogram.core.ui.link.appLink
 
 /**
  * This text with its entities as an [AnnotatedString] in [styles]. Offsets count UTF-16 code units, as TDLib sends
@@ -30,7 +31,8 @@ import dev.kyralabs.pingogram.core.domain.model.TextEntityType
  *   (monospace on [FormattedTextStyles.codeBackground]; the language of pre-code is not shown), block quotes (italic),
  *   and rich messages' marked text (on the code background), subscripts and superscripts (smaller, shifted).
  * - **Links**: URLs, text URLs, email addresses and phone numbers are [LinkAnnotation.Url]s (`https://` added to a URL
- *   without a scheme, `mailto:`, `tel:`), which `Text` opens with `LocalUriHandler` unless [onLinkClick] handles them.
+ *   without a scheme, `mailto:`, `tel:`), opened by [onLinkClick]: `rememberAppLinkListener()` for the app's handler
+ *   in every window, `LinksNotTapped` for text that is edited rather than tapped.
  * - **Mentions** (`@username`) and mention names (a user without a username) are colored and, with [onMentionClick],
  *   [LinkAnnotation.Clickable]s whose tag names who they mention ([mentionTarget]): the profile opens from them.
  *   Hashtags, cashtags, bot commands and media timestamps are colored; tapping them does nothing yet. Dates stay as
@@ -52,7 +54,7 @@ fun FormattedText.toAnnotatedString(
     styles: FormattedTextStyles,
     spoilersRevealed: Boolean = false,
     onSpoilerClick: LinkInteractionListener? = null,
-    onLinkClick: LinkInteractionListener? = null,
+    onLinkClick: LinkInteractionListener,
     drawsBlocks: Boolean = false,
     onMentionClick: LinkInteractionListener? = null,
     onCustomEmojiClick: LinkInteractionListener? = null,
@@ -78,7 +80,7 @@ fun FormattedText.toAnnotatedString(
                 if (url != null &&
                     shown
                 ) {
-                    addLink(LinkAnnotation.Url(url, linkStyles, onLinkClick), range.start, range.end)
+                    addLink(appLink(url, linkStyles, onLinkClick), range.start, range.end)
                 }
                 if (shown) {
                     addMention(range, text, mentionStyles, onMentionClick)

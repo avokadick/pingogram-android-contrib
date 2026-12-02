@@ -42,6 +42,7 @@ import coil3.request.ImageRequest
 import dev.kyralabs.pingogram.core.domain.model.Photo
 import dev.kyralabs.pingogram.core.ui.component.Avatar
 import dev.kyralabs.pingogram.core.ui.image.TdlibFileImage
+import dev.kyralabs.pingogram.core.ui.link.rememberAppLinkListener
 import dev.kyralabs.pingogram.core.ui.text.rememberFormattedTextStyles
 import dev.kyralabs.pingogram.core.ui.text.resolve
 import dev.kyralabs.pingogram.core.ui.text.toAnnotatedString
@@ -178,12 +179,13 @@ private fun PinBadge(number: Int) {
 /** The whole text with its formatting, or what kind of message it is. */
 @Composable
 private fun CardText(card: PinnedCard) {
+    val links = rememberAppLinkListener()
     val styles = rememberFormattedTextStyles()
     val kind = card.kind?.resolve()
     if (kind != null) {
         Text(kind, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
     } else if (card.text.text.isNotEmpty()) {
-        val text = remember(card.text, styles) { card.text.toAnnotatedString(styles) }
+        val text = remember(links, card.text, styles) { card.text.toAnnotatedString(styles, onLinkClick = links) }
         Text(text, style = MaterialTheme.typography.bodyLarge.userContent)
     }
 }

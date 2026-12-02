@@ -128,7 +128,7 @@ import dev.kyralabs.pingogram.share.IncomingShare
  *
  * Telegram links (`docs/adr/0013-deep-links.md`) open through [links]: [linkToOpen], the one another app opened
  * Pingogram with, once the account is logged in (reported to [onLinkOpened]), and every one tapped in the app, which
- * the app's `LocalUriHandler` hands over ([rememberLinkUriHandler], provided by `MainActivity`). What comes of them
+ * the app's link handler hands over ([rememberLinkUriHandler], provided by `MainActivity`). What comes of them
  * ([LinkHandling]) opens a screen or shows a snackbar in the shell's own [SnackbarHost], above the floating navigation
  * bar's place and the keyboard.
  *

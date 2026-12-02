@@ -49,6 +49,7 @@ import coil3.request.ImageRequest
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.Photo
 import dev.kyralabs.pingogram.core.ui.image.TdlibFileImage
+import dev.kyralabs.pingogram.core.ui.link.rememberAppLinkListener
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreview
 import dev.kyralabs.pingogram.core.ui.preview.PingogramPreviews
 import dev.kyralabs.pingogram.core.ui.text.rememberFormattedTextStyles
@@ -213,8 +214,9 @@ private fun PackLabel(
 
 @Composable
 private fun WelcomeMessageRow(item: WelcomeItem) {
+    val links = rememberAppLinkListener()
     val styles = rememberFormattedTextStyles()
-    val text = remember(item.text, styles) { item.text.toAnnotatedString(styles) }
+    val text = remember(links, item.text, styles) { item.text.toAnnotatedString(styles, onLinkClick = links) }
     Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
         item.photo?.let { WelcomePhoto(it) }
         if (item.text.text.isNotEmpty()) {

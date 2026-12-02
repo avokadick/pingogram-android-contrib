@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 /**
  * Calls a user (`REQUIREMENTS.md` FR-V1): what the call buttons of the conversation and the profile ([CallButtonMenu])
  * and a call's service message ("Call back") do. `:app` provides it from `feature:calls`, which features do not
- * depend on, as links go through `LocalUriHandler`.
+ * depend on, as links go through the app's link handler (`LocalAppUriHandler`).
  */
 interface CallStarter {
     /** Opens the call screen and calls user [userId], audio only. */

@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,6 +26,7 @@ import dev.kyralabs.pingogram.core.domain.model.InlineKeyboardButtonType
 import dev.kyralabs.pingogram.core.domain.model.RichBlock
 import dev.kyralabs.pingogram.core.domain.model.RichCaption
 import dev.kyralabs.pingogram.core.domain.model.richMediaId
+import dev.kyralabs.pingogram.core.ui.link.rememberAppUriHandler
 import dev.kyralabs.pingogram.core.ui.text.userContent
 import dev.kyralabs.pingogram.core.ui.theme.sizes
 import dev.kyralabs.pingogram.core.ui.theme.spacing
@@ -61,7 +61,7 @@ internal fun RichMedia(
 ) {
     val sizes = MaterialTheme.sizes
     val shape = MaterialTheme.shapes.medium
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberAppUriHandler()
     val id = richMediaId(scope.messageId, block.index)
     val url = (block as? RichBlock.Photo)?.url?.takeIf { it.isNotBlank() }
     val onEvent = scope.onEvent
@@ -162,7 +162,7 @@ private fun RichCaptionText(
 @Composable
 internal fun RichButtonRow(block: RichBlock.ButtonRow) {
     val iconSize = MaterialTheme.sizes.inlineIcon
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberAppUriHandler()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),

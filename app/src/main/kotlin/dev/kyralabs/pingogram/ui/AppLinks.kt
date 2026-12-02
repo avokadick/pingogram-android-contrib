@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +34,7 @@ import dev.kyralabs.pingogram.core.domain.model.SharedContent
 import dev.kyralabs.pingogram.core.ui.component.LoadingIndicatorDelay
 import dev.kyralabs.pingogram.core.ui.component.LocalVoiceChats
 import dev.kyralabs.pingogram.core.ui.component.floatingToolbarInsets
+import dev.kyralabs.pingogram.core.ui.link.rememberPlatformUriHandler
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.feature.chat.navigation.ShareNotices
@@ -56,7 +56,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * The app's [UriHandler] (`LocalUriHandler`, provided by `MainActivity` around the app): Telegram links tapped
+ * The app's [UriHandler] (`LocalAppUriHandler`, provided by `MainActivity` around the app): Telegram links tapped
  * anywhere in the app open through [links] while someone is logged in ([LinkUriHandler]); signed out, or without
  * [links], they open in a browser. Every other link goes to [platform], the system's handler, without its tracking
  * parameters while [cleansLinks] (`REQUIREMENTS.md` FR-X8).
@@ -66,7 +66,7 @@ internal fun rememberLinkUriHandler(
     links: LinkDispatcher?,
     uiState: MainActivityUiState,
     cleansLinks: Boolean = false,
-    platform: UriHandler = LocalUriHandler.current,
+    platform: UriHandler = rememberPlatformUriHandler(),
 ): UriHandler {
     val context = LocalContext.current
     val currentUiState by rememberUpdatedState(uiState)

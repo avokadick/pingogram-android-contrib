@@ -38,7 +38,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
@@ -51,6 +50,8 @@ import dev.kyralabs.pingogram.core.domain.model.PollMedia
 import dev.kyralabs.pingogram.core.domain.model.PollOption
 import dev.kyralabs.pingogram.core.domain.model.richMediaId
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
+import dev.kyralabs.pingogram.core.ui.link.appLink
+import dev.kyralabs.pingogram.core.ui.link.rememberAppLinkListener
 import dev.kyralabs.pingogram.core.ui.text.rememberFormattedTextStyles
 import dev.kyralabs.pingogram.core.ui.text.toAnnotatedString
 import dev.kyralabs.pingogram.core.ui.text.userContent
@@ -145,8 +146,12 @@ internal fun PollHeader(
             style = MaterialTheme.typography.titleMedium.userContent,
         )
         if (description.text.isNotEmpty()) {
+            val links = rememberAppLinkListener()
             val styles = rememberFormattedTextStyles(codeBackground = colors.container, spoilerColor = colors.spoiler)
-            val text = remember(description, styles) { description.toAnnotatedString(styles, spoilersRevealed = true) }
+            val text =
+                remember(links, description, styles) {
+                    description.toAnnotatedString(styles, spoilersRevealed = true, onLinkClick = links)
+                }
             Text(text = text, color = colors.secondaryContent, style = MaterialTheme.typography.bodyMedium.userContent)
         }
     }
@@ -173,10 +178,11 @@ internal fun OptionText(
         )
         (option.media as? PollMedia.Link)?.let { link ->
             val label = link.label()
+            val links = rememberAppLinkListener()
             val text =
-                remember(link, label, colors.accent) {
+                remember(link, label, colors.accent, links) {
                     buildAnnotatedString {
-                        withLink(LinkAnnotation.Url(link.url, TextLinkStyles(SpanStyle(color = colors.accent)))) {
+                        withLink(appLink(link.url, TextLinkStyles(SpanStyle(color = colors.accent)), links)) {
                             append(label)
                         }
                     }

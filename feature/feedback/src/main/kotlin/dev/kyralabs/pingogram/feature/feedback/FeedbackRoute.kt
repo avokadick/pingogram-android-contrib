@@ -14,14 +14,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.kyralabs.pingogram.core.ui.link.rememberAppUriHandler
 import kotlinx.coroutines.launch
 
 /**
  * The feedback page: hoists [FeedbackViewModel] and carries out what the user asked for, the share sheet, the browser
- * (the issue page, through the app's `LocalUriHandler`) or the clipboard, with a snackbar where Android shows no
+ * (the issue page, through the app's link handler) or the clipboard, with a snackbar where Android shows no
  * confirmation of its own. [onBack] leaves the page.
  */
 @Composable
@@ -33,7 +33,7 @@ internal fun FeedbackRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberAppUriHandler()
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->

@@ -2,10 +2,10 @@ package dev.kyralabs.pingogram.feature.chat.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.LinkInteractionListener
 import dev.kyralabs.pingogram.core.ui.link.openUnchanged
+import dev.kyralabs.pingogram.core.ui.link.rememberAppUriHandler
 
 /**
  * Opens a link of a message with the platform's handler. A link no app opens (a `tg://` link on a device without an
@@ -23,12 +23,12 @@ internal fun rememberLinkOpener(): LinkInteractionListener {
 }
 
 /**
- * Opens a URI with the app's handler ([LocalUriHandler]), [unchanged] exactly as given (a sponsored message's link,
- * [openUnchanged]); false if no app on the device opens it.
+ * Opens a URI with the app's handler ([rememberAppUriHandler]), [unchanged] exactly as given (a sponsored message's
+ * link, [openUnchanged]); false if no app on the device opens it.
  */
 @Composable
 internal fun rememberUriOpener(unchanged: Boolean = false): (String) -> Boolean {
-    val uriHandler = LocalUriHandler.current
+    val uriHandler = rememberAppUriHandler()
     return remember(uriHandler, unchanged) {
         { uri ->
             try {

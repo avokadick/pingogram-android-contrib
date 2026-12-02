@@ -101,6 +101,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- Links tapped in dialogs and sheets get the same handling as elsewhere: Pingogram's own links open in the app,
+  and others lose their tracking parameters when that setting is on.
 - With large text, the phone number's calling code and number sit one above the other, so "Code" is never cut in
   two.
 - Custom emoji from your emoji packs show in the emoji panel as soon as their pack loads, instead of only

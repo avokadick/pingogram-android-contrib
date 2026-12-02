@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.ui.component.CallButtonMenu
 import dev.kyralabs.pingogram.core.ui.component.LocalCallStarter
+import dev.kyralabs.pingogram.core.ui.link.rememberAppLinkListener
 import dev.kyralabs.pingogram.core.ui.text.bidiIsolated
 import dev.kyralabs.pingogram.core.ui.text.formatPhoneNumber
 import dev.kyralabs.pingogram.core.ui.text.mentionTarget
@@ -247,9 +248,13 @@ private fun BioRow(
     onEvent: (ProfileEvent) -> Unit,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
+    val links = rememberAppLinkListener()
     val styles = rememberFormattedTextStyles()
     val onMention = remember { LinkInteractionListener { link -> mentionOf(link)?.let(currentOnEvent) } }
-    val annotated = remember(bio, styles, onMention) { bio.toAnnotatedString(styles, onMentionClick = onMention) }
+    val annotated =
+        remember(links, bio, styles, onMention) {
+            bio.toAnnotatedString(styles, onMentionClick = onMention, onLinkClick = links)
+        }
     val copy = stringResource(R.string.profile_copy)
     SegmentedListItem(
         shapes = shapes,

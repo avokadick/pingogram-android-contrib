@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.max
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.ui.component.StateCrossfade
+import dev.kyralabs.pingogram.core.ui.link.rememberAppLinkListener
 import dev.kyralabs.pingogram.core.ui.text.rememberFormattedTextStyles
 import dev.kyralabs.pingogram.core.ui.text.resolve
 import dev.kyralabs.pingogram.core.ui.text.toAnnotatedString
@@ -229,10 +230,16 @@ internal fun ExpandableCaption(
     var expanded by rememberSaveable(key) { mutableStateOf(false) }
     var spoilersRevealed by rememberSaveable(key) { mutableStateOf(false) }
     var cut by remember(key) { mutableStateOf(false) }
+    val links = rememberAppLinkListener()
     val styles = rememberFormattedTextStyles()
     val text =
-        remember(caption, styles, spoilersRevealed) {
-            caption.toAnnotatedString(styles, spoilersRevealed, onSpoilerClick = { spoilersRevealed = true })
+        remember(links, caption, styles, spoilersRevealed) {
+            caption.toAnnotatedString(
+                styles,
+                spoilersRevealed,
+                onSpoilerClick = { spoilersRevealed = true },
+                onLinkClick = links,
+            )
         }
     val windowHeight =
         with(LocalDensity.current) {

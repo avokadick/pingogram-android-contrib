@@ -26,6 +26,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.TextEntityType
+import dev.kyralabs.pingogram.core.ui.link.LinksNotTapped
 import dev.kyralabs.pingogram.core.ui.text.FormattedTextStyles
 import dev.kyralabs.pingogram.core.ui.text.rememberFormattedTextStyles
 import dev.kyralabs.pingogram.core.ui.text.toAnnotatedString
@@ -79,7 +80,7 @@ private class FormattingTransformation(
             FormattedText(
                 current,
                 entities.toImmutableList(),
-            ).toAnnotatedString(styles, spoilersRevealed = true)
+            ).toAnnotatedString(styles, spoilersRevealed = true, onLinkClick = LinksNotTapped)
         for (span in formatted.spanStyles) addStyle(span.item, span.start, span.end)
         for (link in formatted.getLinkAnnotations(0, formatted.length)) {
             link.item.styles
