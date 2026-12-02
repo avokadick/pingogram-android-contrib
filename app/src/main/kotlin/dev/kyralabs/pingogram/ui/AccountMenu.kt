@@ -240,6 +240,7 @@ private fun AccountMenuEntry(
                 name = account.name,
                 id = account.userId,
                 size = MaterialTheme.sizes.avatarExtraSmall,
+                account = account.slot,
             )
         },
         trailingContent =

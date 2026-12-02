@@ -95,6 +95,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- With several accounts, pictures and animated stickers come from the account on screen, and the account
+  switcher shows each account's own photo, instead of another account's file with the same number.
 - On tablets and unfolded phones, Contacts' Invite, My QR and Scan buttons line up with the list below them instead
   of stretching across the window.
 - Round video messages show their picture while they play, growing to the chat's width, instead of playing only

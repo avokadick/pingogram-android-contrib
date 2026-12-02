@@ -11,15 +11,12 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.kyralabs.pingogram.core.common.ApplicationScope
-import dev.kyralabs.pingogram.core.domain.model.AuthStep
-import dev.kyralabs.pingogram.core.domain.repository.AuthRepository
-import dev.kyralabs.pingogram.core.domain.repository.FileRepository
+import dev.kyralabs.pingogram.core.domain.repository.AccountGraphs
 import dev.kyralabs.pingogram.core.ui.image.TdlibFileFetcher
 import dev.kyralabs.pingogram.core.ui.image.TdlibFileImage
 import dev.kyralabs.pingogram.core.ui.image.TdlibFileImageKeyer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import javax.inject.Singleton
 
@@ -34,19 +31,23 @@ object ImageLoaderModule {
     @Singleton
     fun imageLoader(
         @ApplicationContext context: Context,
-        fileRepository: FileRepository,
-        authRepository: AuthRepository,
+        graphs: AccountGraphs,
         @ApplicationScope scope: CoroutineScope,
     ): ImageLoader =
-        tdlibImageLoader(context, fileRepository).also { imageLoader ->
-            imageLoader.clearMemoryCacheWhenTdlibCloses(authRepository.authStep, scope)
-        }
+        tdlibImageLoader(
+            context,
+            TdlibFileFetcher.Factory(
+                filesOf = { slot -> graphs.repositories(slot)?.fileRepository() },
+                activeSlot = { graphs.activeSlot.value },
+            ),
+        ).also { imageLoader -> imageLoader.clearMemoryCacheOn(graphs.staleAccountFiles(), scope) }
 }
 
 /**
  * Loads [TdlibFileImage]s from TDLib's files ([TdlibFileFetcher]) and keeps decoded images in memory only:
  *
- * - a memory cache of 25% of the app's memory class, keyed by file id ([TdlibFileImageKeyer]);
+ * - a memory cache of 25% of the app's memory class, keyed by file id and, for another account's images, its slot
+ *   ([TdlibFileImageKeyer]); the active account's are dropped on a switch ([clearMemoryCacheOn]);
  * - no disk cache: TDLib keeps the files, and a second copy would only take storage;
  * - hardware bitmaps, which keep pixels in graphics memory, out of the app's heap;
  * - no network: Coil has no network fetcher (no `coil-network-*` artifact, `gradle/libs.versions.toml`), and
@@ -55,31 +56,25 @@ object ImageLoaderModule {
  */
 internal fun tdlibImageLoader(
     context: Context,
-    fileRepository: FileRepository,
+    fetcher: TdlibFileFetcher.Factory,
 ): ImageLoader =
     ImageLoader
         .Builder(context)
         .components {
             add(TdlibFileImageKeyer())
-            add(TdlibFileFetcher.Factory(fileRepository))
+            add(fetcher)
         }.memoryCache { MemoryCache.Builder().maxSizePercent(context, MEMORY_CACHE_PERCENT).build() }
         .diskCache(null)
         .allowHardware(true)
         .serviceLoaderEnabled(false)
         .build()
 
-/**
- * Empties the memory cache whenever TDLib closes ([AuthStep.Closed], after logout): file ids belong to one TDLib
- * instance, and the next one reuses them for other files. [authSteps] reports `Closed` from TDLib's updates, which,
- * unlike the conflated auth state, never skip it.
- */
-internal fun ImageLoader.clearMemoryCacheWhenTdlibCloses(
-    authSteps: Flow<AuthStep>,
+/** Empties the memory cache each time [stale] emits: the active account's file ids now name other files. */
+internal fun ImageLoader.clearMemoryCacheOn(
+    stale: Flow<Unit>,
     scope: CoroutineScope,
 ) {
-    scope.launch {
-        authSteps.filterIsInstance<AuthStep.Closed>().collect { memoryCache?.clear() }
-    }
+    scope.launch { stale.collect { memoryCache?.clear() } }
 }
 
 private const val MEMORY_CACHE_PERCENT = 0.25
