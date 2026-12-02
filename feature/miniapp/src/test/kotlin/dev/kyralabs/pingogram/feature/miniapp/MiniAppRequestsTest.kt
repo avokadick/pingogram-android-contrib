@@ -136,9 +136,6 @@ class MiniAppRequestsTest {
             val requests = requests(MiniAppSource.Button)
 
             requests.handle(MiniAppEvent.RequestWriteAccess)
-            requests.handle(MiniAppEvent.RequestWriteAccess)
-            runCurrent()
-            requests.handle(MiniAppEvent.RequestWriteAccess)
             runCurrent()
             assertEquals(listOf<MiniAppQuestion?>(MiniAppQuestion.WriteAccess), questions)
             assertEquals(listOf("canWriteToUser($BOT)"), repository.calls)
@@ -202,7 +199,6 @@ class MiniAppRequestsTest {
             val requests = requests(MiniAppSource.Button)
 
             requests.handle(MiniAppEvent.RequestPhone)
-            requests.handle(MiniAppEvent.RequestWriteAccess)
             runCurrent()
             assertEquals(listOf<MiniAppQuestion?>(MiniAppQuestion.Phone), questions)
             assertTrue(repository.calls.isEmpty())
@@ -228,6 +224,33 @@ class MiniAppRequestsTest {
             assertEquals(listOf("sharePhone($BOT)"), repository.calls)
             assertEquals(
                 listOf(phone(sent = false), MiniAppEffect.Failed(DomainError.Network), phone(sent = false)),
+                effects,
+            )
+        }
+
+    @Test
+    fun `requests for the user while one is checked or asked are answered cancelled at once`() =
+        runTest {
+            val requests = requests(MiniAppSource.Button)
+
+            requests.handle(MiniAppEvent.RequestWriteAccess)
+            requests.handle(MiniAppEvent.RequestPhone)
+            requests.handle(MiniAppEvent.RequestWriteAccess)
+            assertEquals(listOf(phone(sent = false), writeAccess(allowed = false)), effects)
+
+            runCurrent()
+            requests.handle(MiniAppEvent.RequestWriteAccess)
+            requests.handle(MiniAppEvent.RequestPhone)
+
+            assertEquals(listOf<MiniAppQuestion?>(MiniAppQuestion.WriteAccess), questions)
+            assertEquals(listOf("canWriteToUser($BOT)"), repository.calls)
+            assertEquals(
+                listOf(
+                    phone(sent = false),
+                    writeAccess(allowed = false),
+                    writeAccess(allowed = false),
+                    phone(sent = false),
+                ),
                 effects,
             )
         }

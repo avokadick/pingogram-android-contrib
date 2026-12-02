@@ -21,7 +21,7 @@
     <string name="miniapp_write_access_body">%1$s will be able to send you messages in its chat. You can block it there at any time.</string>
     <string name="miniapp_allow">Allow</string>
     <string name="miniapp_phone_title">Share your phone number with %1$s?</string>
-    <string name="miniapp_phone_body">%1$s will get your phone number and name as a contact in its chat.</string>
+    <string name="miniapp_phone_body">%1$s will get your number and name as a message in your chat with it.</string>
     <string name="miniapp_share_phone">Share</string>
     <string name="miniapp_cancel">Cancel</string>
     <string name="miniapp_no_payments">Pingogram doesn\'t take payments, so this payment was cancelled.</string>

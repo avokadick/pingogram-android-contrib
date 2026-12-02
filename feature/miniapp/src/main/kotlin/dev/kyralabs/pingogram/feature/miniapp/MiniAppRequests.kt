@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
  * - **The phone number** (`web_app_request_phone`): always asked; only "Share" sends the user's own contact into the
  *   bot's chat (`docs/adr/0044-mini-apps.md` point 6), "Cancel" sends nothing.
  *
- * While one is checked or asked, the page's further requests for the user are dropped.
+ * While one is checked or asked, the page's further requests for the user are answered cancelled at once.
  */
 internal class MiniAppRequests(
     private val route: MiniAppRoute,
@@ -60,12 +60,12 @@ internal class MiniAppRequests(
             }
 
             MiniAppEvent.RequestWriteAccess -> {
-                checkWriteAccess()
+                forUser(RequestAnswers::writeAccessRequested, ::checkWriteAccess)
                 true
             }
 
             MiniAppEvent.RequestPhone -> {
-                ask(MiniAppQuestion.Phone)
+                forUser(RequestAnswers::phoneRequested) { ask(MiniAppQuestion.Phone) }
                 true
             }
 
@@ -111,14 +111,23 @@ internal class MiniAppRequests(
         }
     }
 
+    /**
+     * Starts [request] for the user; while another is checked or asked, answers this one cancelled ([answer] false) at
+     * once, so the page never waits for an answer that would not come.
+     */
+    private fun forUser(
+        answer: (done: Boolean) -> MiniAppAnswer,
+        request: () -> Unit,
+    ) {
+        if (question != null || checkingWriteAccess) onEffect(MiniAppEffect.Answer(answer(false))) else request()
+    }
+
     private fun ask(asked: MiniAppQuestion) {
-        if (question != null) return
         question = asked
         onQuestion(asked)
     }
 
     private fun checkWriteAccess() {
-        if (question != null || checkingWriteAccess) return
         checkingWriteAccess = true
         scope.launch {
             val can = repository.actForUser(route.botUserId, MiniAppUserAction.CheckWriteAccess)
