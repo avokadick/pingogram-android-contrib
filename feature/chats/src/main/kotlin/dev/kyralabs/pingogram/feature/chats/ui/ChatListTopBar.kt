@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -40,6 +39,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -54,6 +54,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.kyralabs.pingogram.core.domain.model.ConnectionStatus
@@ -318,25 +320,25 @@ private fun HiddenArchiveButton(
                 title
             }
         },
-    ) {
-        BadgedBox(
-            badge = {
-                if (count > 0) {
-                    // The row's muted surfaceVariant would vanish on the button's secondaryContainer: its own
-                    // secondary role stays muted beside the unread badges in primary.
-                    Badge(
-                        containerColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary,
-                    ) { Text(unreadCountText(count)) }
-                }
-            },
-        ) { Icon(painterResource(UiR.drawable.ic_archive), contentDescription = null) }
-    }
+        badge = {
+            if (count > 0) {
+                // The row's muted surfaceVariant would vanish on the button's secondaryContainer: its own secondary
+                // role stays muted beside the unread badges in primary.
+                Badge(
+                    containerColor = MaterialTheme.colorScheme.secondary,
+                    contentColor = MaterialTheme.colorScheme.onSecondary,
+                ) { Text(unreadCountText(count)) }
+            }
+        },
+    ) { Icon(painterResource(UiR.drawable.ic_archive), contentDescription = null) }
 }
 
 /**
  * An action of a top bar: a `FilledTonalIconButton` showing [icon], named [label] in its plain tooltip (on a long
- * press or hover) and for screen readers, or by [description] for them, built only when they read it.
+ * press or hover) and for screen readers, or by [description] for them, built only when they read it. A [badge] sits
+ * over the button's top end, inside its 48 dp but not inside the button, which clips its content to its shape; its
+ * text grows with the font up to [BADGE_MAX_FONT_SCALE] only, so at large fonts it neither hides the icon nor leaves
+ * the window. Screen readers hear what it counts in the [description].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -345,6 +347,7 @@ internal fun TopBarAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     description: (() -> String)? = null,
+    badge: (@Composable () -> Unit)? = null,
     icon: @Composable () -> Unit,
 ) {
     TooltipBox(
@@ -354,17 +357,29 @@ internal fun TopBarAction(
     ) {
         // 48 dp tonal circles (docs/DESIGN_SYSTEM.md §13.2).
         val size = tabHeaderActionSize()
-        FilledTonalIconButton(
-            onClick = onClick,
-            modifier =
-                modifier
-                    .size(size)
-                    .semantics { contentDescription = description?.invoke() ?: label },
-            shapes = IconButtonDefaults.shapes(),
-            content = icon,
-        )
+        Box(modifier) {
+            FilledTonalIconButton(
+                onClick = onClick,
+                modifier =
+                    Modifier
+                        .size(size)
+                        .semantics { contentDescription = description?.invoke() ?: label },
+                shapes = IconButtonDefaults.shapes(),
+                content = icon,
+            )
+            if (badge != null) {
+                Box(Modifier.align(Alignment.TopEnd).clearAndSetSemantics {}) {
+                    val density = LocalDensity.current
+                    val capped = Density(density.density, density.fontScale.coerceAtMost(BADGE_MAX_FONT_SCALE))
+                    CompositionLocalProvider(LocalDensity provides capped, content = badge)
+                }
+            }
+        }
     }
 }
+
+/** The largest font scale a [TopBarAction]'s badge follows, where it still leaves the button's icon to be seen. */
+private const val BADGE_MAX_FONT_SCALE = 1.3f
 
 /** Leaves selection mode, in the top bar's navigation slot. */
 @Composable

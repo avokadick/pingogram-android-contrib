@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -237,18 +236,15 @@ internal fun HeaderMentionsButton(
                 label
             }
         },
-    ) {
-        BadgedBox(
-            badge = {
-                // Read here alone, so a count changing recomposes the badge and nothing else.
-                val count = summary().mentionChats
-                if (count > 0) {
-                    Badge(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ) { Text(unreadCountText(count)) }
-                }
-            },
-        ) { Icon(painterResource(UiR.drawable.ic_alternate_email), contentDescription = null) }
-    }
+        badge = {
+            // Read here alone, so a count changing recomposes the badge and nothing else.
+            val count = summary().mentionChats
+            if (count > 0) {
+                Badge(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ) { Text(unreadCountText(count)) }
+            }
+        },
+    ) { Icon(painterResource(UiR.drawable.ic_alternate_email), contentDescription = null) }
 }

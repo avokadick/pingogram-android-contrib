@@ -65,6 +65,14 @@ class ChatListScreenScreenshotTest(
         capture(ScreenshotVariant.Light, "fontScale200")
     }
 
+    /** At 200% font scale in the dark theme: the header's buttons keep their badges whole, over their top end. */
+    @Test
+    @Config(fontScale = FONT_SCALE_200)
+    fun fontScale200Dark() {
+        assumeTrue(stateName == "contentWithFolders")
+        capture(ScreenshotVariant.Dark, "fontScale200Dark")
+    }
+
     /** With Appearance → Chat list → "Edit folders button" off, the folder row ends at the tabs (owner, 2026-11-07). */
     @Test
     fun withoutEditFoldersButton() {
