@@ -42,4 +42,6 @@ internal class FakeStickerFiles : FileRepository {
     }
 
     override suspend fun cancelDownload(fileId: Int): Outcome<Unit> = Outcome.Success(Unit)
+
+    override suspend fun cancelShownDownload(fileId: Int): Outcome<Unit> = Outcome.Success(Unit)
 }

@@ -11,7 +11,8 @@ import coil3.request.Options
  *
  * With [download] (the default) the fetcher downloads the file if it is not on the device yet; without, it only waits
  * for it: a photo that automatic download leaves for a tap (`docs/PERFORMANCE.md` §7) shows once something else
- * downloaded it.
+ * downloaded it. With [cancelsWhenGone] (a message's photo, large enough to matter), a download it started stops once
+ * no image wants the file any more, e.g. its row has left the screen ([TdlibFileFetcher]).
  *
  * File ids belong to one TDLib instance: after logout the next session reuses them for other files, so the app clears
  * the memory cache when TDLib closes.
@@ -19,6 +20,7 @@ import coil3.request.Options
 data class TdlibFileImage(
     val fileId: Int,
     val download: Boolean = true,
+    val cancelsWhenGone: Boolean = false,
 )
 
 /**

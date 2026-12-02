@@ -150,6 +150,7 @@ internal fun PhotoImage(
                 modifier = Modifier.matchParentSize(),
                 colorFilter = colorFilter,
                 download = downloads.photos,
+                cancelsWhenGone = true,
             )
             // Until the image shows: once it is loaded, its fade-in's target is 1.
             if (!downloads.photos && alpha.targetValue < 1f) {

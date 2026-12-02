@@ -32,4 +32,10 @@ interface FileRepository {
 
     /** Stops downloading [fileId]. What was downloaded stays, and [download] continues from there. */
     suspend fun cancelDownload(fileId: Int): Outcome<Unit>
+
+    /**
+     * Stops downloading [fileId] that the app started to show it, now that nothing shows it, as [cancelDownload] does,
+     * unless the user asked for the file ([DownloadPriority.Requested]): their download goes on.
+     */
+    suspend fun cancelShownDownload(fileId: Int): Outcome<Unit>
 }

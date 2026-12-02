@@ -31,7 +31,8 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class TdlibFileFetcherTest {
     private val files = FakeFileRepository()
-    private val fetcher = TdlibFileFetcher(TdlibFileImage(FILE_ID), files)
+    private val shown = ShownDownloads()
+    private val fetcher = TdlibFileFetcher(TdlibFileImage(FILE_ID), files, shown)
 
     @Test
     fun `loads a downloaded file in place, from TDLib's files`() =
@@ -151,6 +152,79 @@ class TdlibFileFetcherTest {
             assertEquals(0, files.observers)
             assertEquals(listOf(FILE_ID to DownloadPriority.Visible), files.downloads)
             assertEquals(emptyList<Int>(), files.cancelledDownloads)
+            assertEquals(emptyList<Int>(), files.cancelledShownDownloads)
+        }
+
+    @Test
+    fun `a photo stops the download it started once it leaves, and continues it when it comes back`() =
+        runTest {
+            files.state.value = FileState.NotDownloaded(SIZE, canBeDownloaded = true)
+
+            val row = launch { photo().fetch() }
+            runCurrent()
+            files.state.value = FileState.Downloading(downloadedSize = SIZE / 2, size = SIZE, isActive = true)
+            runCurrent()
+            row.cancelAndJoin()
+
+            assertEquals(listOf(FILE_ID), files.cancelledShownDownloads)
+            // What came stays: the row coming back asks again and continues from there.
+            files.state.value = FileState.Downloading(downloadedSize = SIZE / 2, size = SIZE, isActive = false)
+            val back = async { photo().fetch() }
+            runCurrent()
+            files.state.value = FileState.Downloading(downloadedSize = SIZE / 2, size = SIZE, isActive = true)
+            runCurrent()
+            files.state.value = FileState.Downloaded(PATH, SIZE)
+            assertEquals(PATH.toPath(), (back.await() as SourceFetchResult).source.file())
+            assertEquals(List(2) { FILE_ID to DownloadPriority.Visible }, files.downloads)
+            assertEquals(listOf(FILE_ID), files.cancelledShownDownloads)
+        }
+
+    @Test
+    fun `a photo leaving keeps the download while another image still shows the file`() =
+        runTest {
+            files.state.value = FileState.NotDownloaded(SIZE, canBeDownloaded = true)
+
+            val row = launch { photo().fetch() }
+            runCurrent()
+            files.state.value = FileState.Downloading(downloadedSize = SIZE / 4, size = SIZE, isActive = true)
+            // The same photo in another row, and in the media viewer, which does not stop downloads by itself.
+            val otherRow = launch { photo().fetch() }
+            val viewer = launch { TdlibFileFetcher(TdlibFileImage(FILE_ID), files, shown).fetch() }
+            runCurrent()
+            row.cancelAndJoin()
+            otherRow.cancelAndJoin()
+
+            assertEquals(emptyList<Int>(), files.cancelledShownDownloads)
+            viewer.cancelAndJoin()
+            assertEquals(listOf(FILE_ID), files.cancelledShownDownloads)
+        }
+
+    @Test
+    fun `a photo leaves running a download that was on its way before it`() =
+        runTest {
+            // The user's save, or another screen's download.
+            files.state.value = FileState.Downloading(downloadedSize = SIZE / 4, size = SIZE, isActive = true)
+
+            val row = launch { photo().fetch() }
+            runCurrent()
+            row.cancelAndJoin()
+
+            assertEquals(emptyList<Int>(), files.cancelledShownDownloads)
+        }
+
+    @Test
+    fun `a photo that showed its file stops nothing`() =
+        runTest {
+            files.state.value = FileState.NotDownloaded(SIZE, canBeDownloaded = true)
+
+            val row = async { photo().fetch() }
+            runCurrent()
+            files.state.value = FileState.Downloading(downloadedSize = SIZE / 2, size = SIZE, isActive = true)
+            runCurrent()
+            files.state.value = FileState.Downloaded(PATH, SIZE)
+            row.await()
+
+            assertEquals(emptyList<Int>(), files.cancelledShownDownloads)
         }
 
     @Test
@@ -172,6 +246,9 @@ class TdlibFileFetcherTest {
             assertEquals(emptyList<Pair<Int, DownloadPriority>>(), files.downloads)
         }
 
+    /** A message's photo, sharing [shown] with the other requests of a test as one image loader's do. */
+    private fun photo() = TdlibFileFetcher(TdlibFileImage(FILE_ID, cancelsWhenGone = true), files, shown)
+
     private suspend fun fetchError(): TdlibFileImageException =
         assertInstanceOf(TdlibFileImageException::class.java, runCatching { fetcher.fetch() }.exceptionOrNull())
 
@@ -189,6 +266,7 @@ private class FakeFileRepository : FileRepository {
     val observed = mutableListOf<Int>()
     val downloads = mutableListOf<Pair<Int, DownloadPriority>>()
     val cancelledDownloads = mutableListOf<Int>()
+    val cancelledShownDownloads = mutableListOf<Int>()
 
     /** Collectors of [observe] right now. */
     var observers = 0
@@ -218,6 +296,11 @@ private class FakeFileRepository : FileRepository {
 
     override suspend fun cancelDownload(fileId: Int): Outcome<Unit> {
         cancelledDownloads += fileId
+        return Outcome.Success(Unit)
+    }
+
+    override suspend fun cancelShownDownload(fileId: Int): Outcome<Unit> {
+        cancelledShownDownloads += fileId
         return Outcome.Success(Unit)
     }
 }

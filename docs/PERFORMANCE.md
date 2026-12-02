@@ -213,7 +213,9 @@ from the first measurement on the owner's phone (`dumpsys meminfo` with one, two
   in memory as it opened (the timeout, a notification, a link) shows them once its enter has settled. The `openChat`
   trace begins at the tap, before the wait, and ends when the messages are drawn, so `OpenChatBenchmark` measures both.
 - Files: `downloadFile(priority)` — 32 for visible media, 16 for prefetch, 1 for background;
-  `cancelDownloadFile` when the item leaves the viewport by more than one screen. Pingogram does not limit how many
+  `cancelDownloadFile` when the item leaves the screen: a message's photo stops the download its image started once
+  no image shows the file (`TdlibFileFetcher`, counted across rows and the media viewer), unless the user asked for
+  the file, and the row coming back continues it; avatars and thumbnails finish. Pingogram does not limit how many
   downloads run at once: TDLib schedules them itself, by priority, over its own connections. Each observed file has
   a state of its own in `TdlibFileRepository`, so an `updateFile` wakes only that file's observers, and the last 1,000
   files seen downloaded in full show again without a `getFile`.

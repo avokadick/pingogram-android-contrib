@@ -126,4 +126,6 @@ private class DownloadedFiles(
     ): Outcome<Unit> = error("Already downloaded: $fileId")
 
     override suspend fun cancelDownload(fileId: Int): Outcome<Unit> = error("Not downloading: $fileId")
+
+    override suspend fun cancelShownDownload(fileId: Int): Outcome<Unit> = error("Not downloading: $fileId")
 }

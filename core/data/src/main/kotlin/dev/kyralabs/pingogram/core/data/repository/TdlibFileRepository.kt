@@ -93,6 +93,9 @@ class TdlibFileRepository
         override suspend fun cancelDownload(fileId: Int): Outcome<Unit> =
             client.request(TdApi.CancelDownloadFile(fileId, false)).map {}
 
+        override suspend fun cancelShownDownload(fileId: Int): Outcome<Unit> =
+            if (transfers.isDownloading(fileId)) Outcome.Success(Unit) else cancelDownload(fileId)
+
         private suspend fun fetch(slot: FileSlot) {
             client.request(TdApi.GetFile(slot.fileId)).onSuccess { file -> files.reportIfUnknown(slot, file) }
         }

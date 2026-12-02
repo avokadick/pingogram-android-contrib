@@ -280,6 +280,34 @@ class TdlibFileRepositoryTest {
             assertEquals(listOf<Any>(FILE_ID, false), listOf(sent.fileId, sent.onlyIfPending))
         }
 
+    @Test
+    fun `cancelShownDownload stops a download the user did not ask for`() =
+        runTest {
+            client.on(TdApi.CancelDownloadFile::class, TdResult.Success(TdApi.Ok()))
+            client.on(TdApi.DownloadFile::class) { TdResult.Success(downloading(downloadedSize = SIZE / 2)) }
+            val repository = repository()
+            repository.download(FILE_ID, DownloadPriority.Visible)
+
+            val result = repository.cancelShownDownload(FILE_ID)
+
+            assertEquals(Outcome.Success(Unit), result)
+            assertEquals(listOf(FILE_ID), client.sentOf<TdApi.CancelDownloadFile>().map { it.fileId })
+        }
+
+    @Test
+    fun `cancelShownDownload leaves a download the user asked for running`() =
+        runTest {
+            client.on(TdApi.CancelDownloadFile::class, TdResult.Success(TdApi.Ok()))
+            client.on(TdApi.DownloadFile::class) { TdResult.Success(downloading(downloadedSize = SIZE / 2)) }
+            val repository = repository()
+            repository.download(FILE_ID, DownloadPriority.Requested)
+
+            val result = repository.cancelShownDownload(FILE_ID)
+
+            assertEquals(Outcome.Success(Unit), result)
+            assertEquals(emptyList<TdApi.CancelDownloadFile>(), client.sentOf<TdApi.CancelDownloadFile>())
+        }
+
     private companion object {
         const val FILE_ID = 7
         const val OTHER_FILE_ID = 8

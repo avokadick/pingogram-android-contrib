@@ -915,6 +915,11 @@ class FakeFileRepository : FileRepository {
         calls += "cancel:$fileId"
         return onCancel(fileId)
     }
+
+    override suspend fun cancelShownDownload(fileId: Int): Outcome<Unit> {
+        calls += "cancelShown:$fileId"
+        return Outcome.Success(Unit)
+    }
 }
 
 /**

@@ -90,6 +90,9 @@ class TdlibTransferRepository private constructor(
         return answer.map {}
     }
 
+    /** Whether the user's download of file [fileId] ([download]) is still on its way. */
+    internal fun isDownloading(fileId: Int): Boolean = fileId in store.state.value.downloads
+
     override suspend fun cancelAll(): Outcome<Unit> {
         val state = store.state.value
         val requests =
