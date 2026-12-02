@@ -51,8 +51,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
-- The pinned messages bar floats over the messages, as the composer does: the messages and the wallpaper
-  scroll under it, and the list keeps its place as the bar comes and goes.
+- The bars at the top of a conversation (pinned messages, voice chat, translate, scheduled messages, the welcome
+  pack and the chat's suggestions) float over the messages in one stack, as the composer does: the messages and the
+  wallpaper scroll under them, and the list keeps its place as a bar comes and goes.
 - A chat opens with its messages already in place as it slides in, rather than laying them out in the middle of the
   slide.
 - Scrolling a chat full of photos, videos and albums is smoother.

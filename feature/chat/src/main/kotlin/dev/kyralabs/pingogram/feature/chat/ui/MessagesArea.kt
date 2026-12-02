@@ -1,8 +1,10 @@
 package dev.kyralabs.pingogram.feature.chat.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
@@ -18,15 +20,15 @@ import dev.kyralabs.pingogram.feature.chat.ui.composer.ComposerUiState
 import dev.kyralabs.pingogram.feature.chat.ui.drop.ChatDropZone
 import dev.kyralabs.pingogram.feature.chat.ui.drop.chatDropTarget
 import dev.kyralabs.pingogram.feature.chat.ui.drop.rememberChatDropState
-import dev.kyralabs.pingogram.feature.chat.ui.pinned.PinnedBarSlot
 
 /**
  * The messages, between the bars and the composer. A photo, video or GIF going to or from the media viewer stays
  * within them; files dragged from another app drop on all of them, where the chat takes attachments (board 35a). The
- * pinned messages bar floats over their top, as the composer over their bottom (`docs/DESIGN_SYSTEM.md` §6): the
- * messages run under it, and the list's top padding grows by its height while it shows.
+ * conversation's [topBars] (its action bar, the voice chat, pinned messages, translate, scheduled messages and welcome
+ * pack bars) float over their top in one stack, as the composer's bars over their bottom (`docs/DESIGN_SYSTEM.md` §6):
+ * the messages run under them, and the list's top padding grows by the stack's height.
  */
-@Suppress("LongParameterList") // The state and the list's parts, and the overlay drawn above them.
+@Suppress("LongParameterList") // The state and the list's parts, the overlay drawn above them and the top bars.
 @Composable
 internal fun ColumnScope.MessagesArea(
     state: ChatUiState,
@@ -36,13 +38,14 @@ internal fun ColumnScope.MessagesArea(
     contentPadding: PaddingValues,
     nextChannel: NextChannel?,
     overlay: @Composable () -> Unit,
+    topBars: @Composable ColumnScope.() -> Unit,
 ) {
     val drop = rememberChatDropState()
-    // The pinned bar's height with its inset, 0 while it is hidden: read in layout, by the list and the date pill.
-    val pinnedBarHeight = remember { mutableIntStateOf(0) }
+    // The top bars' height with their insets, 0 while none shows: read in layout, by the list and the date pill.
+    val topBarsHeight = remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val typingPadding = contentPadding.withTypingRoom(state.typing)
-    val bodyPadding = remember(typingPadding, density) { FloatingTopPadding(typingPadding, pinnedBarHeight, density) }
+    val bodyPadding = remember(typingPadding, density) { FloatingTopPadding(typingPadding, topBarsHeight, density) }
     val takesFiles = (state.composer as? ComposerUiState.Available)?.attachOptions?.isNotEmpty() == true
     Box(
         Modifier
@@ -52,17 +55,16 @@ internal fun ColumnScope.MessagesArea(
                 onEvent(if (isMedia) ChatEvent.AttachMedia(uris) else ChatEvent.AttachFiles(uris))
             },
     ) {
-        ChatBody(state, onEvent, listState, bubbleResources, bodyPadding, nextChannel, pinnedBarHeight)
+        ChatBody(state, onEvent, listState, bubbleResources, bodyPadding, nextChannel, topBarsHeight)
         MessagesBottom(state.typing, contentPadding)
-        PinnedBarSlot(
-            bar = state.pinnedBar,
-            onEvent = onEvent,
-            padding = contentPadding,
+        Column(
             modifier =
                 Modifier
                     .align(Alignment.TopCenter)
-                    .onSizeChanged { pinnedBarHeight.intValue = it.height }
-                    .testTag(PINNED_BAR_TEST_TAG),
+                    .fillMaxWidth()
+                    .onSizeChanged { topBarsHeight.intValue = it.height }
+                    .testTag(TOP_BARS_TEST_TAG),
+            content = topBars,
         )
         overlay()
         ChatDropZone(
@@ -75,5 +77,5 @@ internal fun ColumnScope.MessagesArea(
     }
 }
 
-/** The floating pinned messages bar's place, for tests. */
-internal const val PINNED_BAR_TEST_TAG = "pinned_bar"
+/** The floating stack of the conversation's top bars, for tests. */
+internal const val TOP_BARS_TEST_TAG = "top_bars"

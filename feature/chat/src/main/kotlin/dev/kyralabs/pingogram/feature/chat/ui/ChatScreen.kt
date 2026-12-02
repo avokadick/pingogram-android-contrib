@@ -362,14 +362,17 @@ private fun ChatScaffold(
             // The messages' sheet on the conversation's wallpaper, which shows blurred around it over a Telegram one.
             ConversationSheet(innerPadding, Modifier.consumeWindowInsets(innerPadding)) { contentPadding ->
                 Column(Modifier.fillMaxSize()) {
-                    // What TDLib suggests about a chat someone new started, then a keyword alert's matches (board 30).
-                    ConversationCards(contentPadding)
-                    // The chat's voice chat, joined on feature:calls' screen (ADR 0023).
-                    state.header?.let { VoiceChatBarSlot(it.chatId, contentPadding) }
-                    TranslateBarSlot(state.translateBar, onEvent, contentPadding)
-                    ScheduledBarSlot(state.scheduledBar, onOpenScheduledMessages, contentPadding)
-                    WelcomePackSlot(welcome, onWelcomeEvent, contentPadding)
-                    MessagesArea(state, onEvent, listState, bubbleResources, contentPadding, nextChannel, overlay)
+                    MessagesArea(state, onEvent, listState, bubbleResources, contentPadding, nextChannel, overlay) {
+                        // What TDLib suggests about a chat someone new started, then a keyword alert's matches (board
+                        // 30).
+                        ConversationCards(contentPadding)
+                        // The chat's voice chat, joined on feature:calls' screen (ADR 0023).
+                        state.header?.let { VoiceChatBarSlot(it.chatId, contentPadding) }
+                        PinnedBarSlot(state.pinnedBar, onEvent, contentPadding)
+                        TranslateBarSlot(state.translateBar, onEvent, contentPadding)
+                        ScheduledBarSlot(state.scheduledBar, onOpenScheduledMessages, contentPadding)
+                        WelcomePackSlot(welcome, onWelcomeEvent, contentPadding)
+                    }
                 }
             }
         }
@@ -458,7 +461,7 @@ private fun ChatScreenBottomBar(
 /**
  * What the sheet shows for [state]'s content: progress, an empty or error state, or the messages; below the newest of
  * a read channel's, once the list reaches it, the pull toward the [nextChannel] ([NextChannelIndicator]). The floating
- * date pill sits [floatingTop] pixels lower, below the pinned messages bar.
+ * date pill sits [floatingTop] pixels lower, below the stack of top bars.
  */
 @Suppress("LongParameterList") // The state, its list and what the bubbles share, the sheet's padding, the next channel.
 @Composable

@@ -19,6 +19,7 @@ import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
 import dev.kyralabs.pingogram.feature.chat.R
 import dev.kyralabs.pingogram.feature.chat.ui.preview.ChatPreviewData
 import dev.kyralabs.pingogram.feature.chat.ui.preview.PinnedPreviewData
+import dev.kyralabs.pingogram.feature.chat.ui.preview.TranslationPreviewData
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals
@@ -30,12 +31,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The pinned messages bar floats over the messages (`docs/DESIGN_SYSTEM.md` §6): they scroll under it, the oldest
- * clears it at the top of the list, and it showing or hiding leaves the list where it was.
+ * The conversation's top bars float over the messages in one stack (`docs/DESIGN_SYSTEM.md` §6): the messages scroll
+ * under it, the oldest clears it at the top of the list, and a bar showing or hiding leaves the list where it was.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = COMPACT)
-class PinnedBarFloatingTest {
+class TopBarsFloatingTest {
     @get:Rule(order = 0)
     val componentActivity = ComponentActivityRegistration()
 
@@ -47,7 +48,7 @@ class PinnedBarFloatingTest {
     @Test
     fun `messages scroll under the bar, and the oldest clears it at the top of the list`() {
         setScreen()
-        val bar = bounds(PINNED_BAR_TEST_TAG)
+        val bar = bounds(TOP_BARS_TEST_TAG)
 
         val underBar = messageBounds().filter { it.overlaps(bar) }
         composeRule.onNodeWithTag(MESSAGE_LIST_TEST_TAG).performScrollToIndex(lastIndex())
@@ -60,7 +61,7 @@ class PinnedBarFloatingTest {
     @Test
     fun `the bar showing or hiding leaves the list where it was, and its room goes with it`() {
         setScreen()
-        val bar = bounds(PINNED_BAR_TEST_TAG)
+        val bar = bounds(TOP_BARS_TEST_TAG)
         val newestWithBar = composeRule.onNodeWithText(NEWEST, useUnmergedTree = true).getBoundsInRoot()
 
         state = state.copy(pinnedBar = null)
@@ -75,6 +76,27 @@ class PinnedBarFloatingTest {
         assertEquals(newestWithBar, newestWithoutBar)
         assertTrue("Without the bar the oldest message rises into its room", oldestWithoutBar.top < bar.bottom)
         assertEquals(oldestWithoutBar, oldestWithBarAgain)
+    }
+
+    @Test
+    fun `the bars stack, the list's room follows the whole stack, and a bar joining it moves no message`() {
+        setScreen()
+        val pinnedOnly = bounds(TOP_BARS_TEST_TAG)
+        val newestBefore = composeRule.onNodeWithText(NEWEST, useUnmergedTree = true).getBoundsInRoot()
+
+        state = state.copy(translateBar = TranslationPreviewData.barOff)
+        composeRule.waitForIdle()
+        val stack = bounds(TOP_BARS_TEST_TAG)
+        val newestAfter = composeRule.onNodeWithText(NEWEST, useUnmergedTree = true).getBoundsInRoot()
+        composeRule.onNodeWithTag(MESSAGE_LIST_TEST_TAG).performScrollToIndex(lastIndex())
+        val oldest = composeRule.onNodeWithText(OLDEST, useUnmergedTree = true).getBoundsInRoot()
+
+        assertTrue("The translate bar joins the stack", stack.bottom > pinnedOnly.bottom)
+        assertEquals(newestBefore, newestAfter)
+        assertTrue(
+            "The oldest message ${oldest.top} clears the stack's bottom ${stack.bottom}",
+            oldest.top >= stack.bottom,
+        )
     }
 
     private fun setScreen() {

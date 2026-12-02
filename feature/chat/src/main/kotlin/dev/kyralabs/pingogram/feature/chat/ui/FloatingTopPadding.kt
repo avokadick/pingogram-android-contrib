@@ -8,9 +8,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 
 /**
- * [base] with [floating] pixels more at the top: room for what floats over the top of the messages (the pinned messages
- * bar), so the oldest message clears it. [floating] is read where the padding is, in layout, so the bar growing in or
- * shrinking away remeasures the list without composing it.
+ * [base] with [floating] pixels more at the top: room for what floats over the top of the messages (the stack of the
+ * conversation's top bars), so the oldest message clears it. [floating] is read where the padding is, in layout, so a
+ * bar growing in or shrinking away remeasures the list without composing it.
  */
 @Stable
 internal class FloatingTopPadding(
