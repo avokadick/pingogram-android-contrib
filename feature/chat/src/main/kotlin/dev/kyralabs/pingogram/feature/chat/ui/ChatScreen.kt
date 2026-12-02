@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
@@ -26,6 +27,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.IntState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -36,10 +38,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.ConnectionStatus
 import dev.kyralabs.pingogram.core.domain.model.SendOptions
@@ -364,7 +366,6 @@ private fun ChatScaffold(
                     ConversationCards(contentPadding)
                     // The chat's voice chat, joined on feature:calls' screen (ADR 0023).
                     state.header?.let { VoiceChatBarSlot(it.chatId, contentPadding) }
-                    PinnedBarSlot(state.pinnedBar, onEvent, contentPadding)
                     TranslateBarSlot(state.translateBar, onEvent, contentPadding)
                     ScheduledBarSlot(state.scheduledBar, onOpenScheduledMessages, contentPadding)
                     WelcomePackSlot(welcome, onWelcomeEvent, contentPadding)
@@ -456,7 +457,8 @@ private fun ChatScreenBottomBar(
 
 /**
  * What the sheet shows for [state]'s content: progress, an empty or error state, or the messages; below the newest of
- * a read channel's, once the list reaches it, the pull toward the [nextChannel] ([NextChannelIndicator]).
+ * a read channel's, once the list reaches it, the pull toward the [nextChannel] ([NextChannelIndicator]). The floating
+ * date pill sits [floatingTop] pixels lower, below the pinned messages bar.
  */
 @Suppress("LongParameterList") // The state, its list and what the bubbles share, the sheet's padding, the next channel.
 @Composable
@@ -467,6 +469,7 @@ internal fun BoxScope.ChatBody(
     bubbleResources: BubbleResources,
     contentPadding: PaddingValues,
     nextChannel: NextChannel?,
+    floatingTop: IntState,
 ) {
     val bodyModifier = Modifier.fillMaxSize().padding(contentPadding)
     when (val content = state.content) {
@@ -520,7 +523,11 @@ internal fun BoxScope.ChatBody(
             FloatingDatePill(
                 items = content.items,
                 listState = listState,
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = MaterialTheme.spacing.small),
+                modifier =
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .offset { IntOffset(0, floatingTop.intValue) }
+                        .padding(top = MaterialTheme.spacing.small),
             )
         }
     }
@@ -547,15 +554,10 @@ private fun MessageList(
     val jumpState = bubbleResources.jump
     val motionScheme = MaterialTheme.motionScheme
     val spacing = MaterialTheme.spacing
-    val layoutDirection = LocalLayoutDirection.current
     val showsNewerState = content.isLoadingNewer || content.newerError != null
+    // Read in layout, not here: the floating pinned bar's height is part of the top (FloatingTopPadding).
     val listPadding =
-        PaddingValues(
-            start = contentPadding.calculateStartPadding(layoutDirection) + spacing.medium,
-            top = contentPadding.calculateTopPadding(),
-            end = contentPadding.calculateEndPadding(layoutDirection) + spacing.medium,
-            bottom = contentPadding.calculateBottomPadding() + spacing.small,
-        )
+        remember(contentPadding, spacing) { contentPadding.inset(horizontal = spacing.medium, bottom = spacing.small) }
     LazyColumn(
         modifier =
             modifier

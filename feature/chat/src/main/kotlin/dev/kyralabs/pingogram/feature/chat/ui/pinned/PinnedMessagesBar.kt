@@ -310,15 +310,16 @@ private fun PinnedMessagesBarFilePreview() {
 }
 
 /**
- * The place of the [PinnedMessagesBar] at the top of the conversation's sheet, inset from its sides and top as its rows
- * are ([padding]: the sheet's content padding). The bar grows in and shrinks away on the default spatial spring,
- * fading on the effects springs, keeping the last bar while it leaves.
+ * The place of the [PinnedMessagesBar], floating over the top of the messages, inset from the sheet's sides and top as
+ * its rows are ([padding]: the sheet's content padding); nothing is drawn behind it but its own card. The bar grows in
+ * and shrinks away on the default spatial spring, fading on the effects springs, keeping the last bar while it leaves.
  */
 @Composable
 internal fun PinnedBarSlot(
     bar: PinnedBar?,
     onEvent: (ChatEvent) -> Unit,
     padding: PaddingValues,
+    modifier: Modifier = Modifier,
 ) {
     val motion = MaterialTheme.motionScheme
     val last = remember { mutableStateOf(bar) }
@@ -328,6 +329,7 @@ internal fun PinnedBarSlot(
     val small = MaterialTheme.spacing.small
     AnimatedVisibility(
         visible = bar != null,
+        modifier = modifier,
         enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
         exit = shrinkVertically(motion.defaultSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
     ) {
