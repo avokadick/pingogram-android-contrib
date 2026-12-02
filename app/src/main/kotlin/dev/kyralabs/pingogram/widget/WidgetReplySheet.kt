@@ -45,11 +45,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.dialog
+import androidx.navigation.toRoute
 import dev.kyralabs.pingogram.R
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.navigation.WidgetReplyRoute
 import dev.kyralabs.pingogram.core.ui.component.Avatar
 import dev.kyralabs.pingogram.core.ui.component.AvatarShape
+import dev.kyralabs.pingogram.core.ui.component.LocalLockedChatGate
 import dev.kyralabs.pingogram.core.ui.component.NoDialogWindowDim
 import dev.kyralabs.pingogram.core.ui.component.PingogramBottomSheet
 import dev.kyralabs.pingogram.core.ui.component.SheetDialogProperties
@@ -63,25 +65,31 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
 /**
  * The reply sheet a Conversation widget's Reply opens ([WidgetReplyRoute]), a dialog destination whose own window dims
  * nothing. [onClose] once it closes; once the reply is sent, the app goes to the background too, back to the home
- * screen it came from.
+ * screen it came from. A locked chat asks for the passcode first, as its conversation does (`LocalLockedChatGate`).
  */
 internal fun NavGraphBuilder.widgetReply(onClose: () -> Unit) {
-    dialog<WidgetReplyRoute>(dialogProperties = SheetDialogProperties) {
+    dialog<WidgetReplyRoute>(dialogProperties = SheetDialogProperties) { entry ->
         NoDialogWindowDim()
-        val viewModel: WidgetReplyViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val currentOnClose by rememberUpdatedState(onClose)
-        val activity = LocalActivity.current
-        val haptics = LocalHapticFeedback.current
-        LaunchedEffect(viewModel) {
-            viewModel.sent.collect {
-                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                currentOnClose()
-                activity?.moveTaskToBack(true)
-            }
-        }
-        WidgetReplySheet(state, rememberTextFieldState(), viewModel::send, onClose)
+        LocalLockedChatGate.current(entry.toRoute<WidgetReplyRoute>().chatId) { WidgetReplyDestination(onClose) }
     }
+}
+
+/** The reply sheet once its chat may show: hoists [WidgetReplyViewModel]. */
+@Composable
+private fun WidgetReplyDestination(onClose: () -> Unit) {
+    val viewModel: WidgetReplyViewModel = hiltViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val currentOnClose by rememberUpdatedState(onClose)
+    val activity = LocalActivity.current
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(viewModel) {
+        viewModel.sent.collect {
+            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            currentOnClose()
+            activity?.moveTaskToBack(true)
+        }
+    }
+    WidgetReplySheet(state, rememberTextFieldState(), viewModel::send, onClose)
 }
 
 /**
@@ -151,14 +159,16 @@ private fun ReplyHeader(state: WidgetReplyState) {
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar(
-            photo = state.photo,
-            name = title,
-            id = state.chatId,
-            size = MaterialTheme.sizes.avatarSmall,
-            placeholderIcon = state.placeholderIcon,
-            shape = state.shape,
-        )
+        if (!state.isLocked) {
+            Avatar(
+                photo = state.photo,
+                name = title,
+                id = state.chatId,
+                size = MaterialTheme.sizes.avatarSmall,
+                placeholderIcon = state.placeholderIcon,
+                shape = state.shape,
+            )
+        }
         Column {
             Text(
                 text = stringResource(R.string.widget_reply_to),
@@ -201,7 +211,7 @@ private fun ReplyField(
         )
         FilledIconButton(
             onClick = { onSend(text.text.toString()) },
-            enabled = !state.isSending && text.text.isNotBlank(),
+            enabled = !state.isSending && !state.isLocked && text.text.isNotBlank(),
             modifier = Modifier.padding(bottom = MaterialTheme.spacing.small),
             shapes = IconButtonDefaults.shapes(),
         ) {

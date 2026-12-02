@@ -12,6 +12,7 @@ import dev.kyralabs.pingogram.core.domain.model.Chat
 import dev.kyralabs.pingogram.core.domain.model.ChatType
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.ProfilePhoto
+import dev.kyralabs.pingogram.core.domain.repository.ChatLockRepository
 import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.MessageRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
@@ -33,7 +34,8 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
  * The reply sheet: chat [chatId]'s title (a string resource in its place for Saved Messages, [titleRes]), photo,
- * avatar shape and placeholder icon; whether the reply is on its way, and why the last one was not sent.
+ * avatar shape and placeholder icon; whether the reply is on its way, and why the last one was not sent. While the
+ * chat is locked, or whether it is is not known yet ([isLocked]), nothing of it: no title, no photo.
  */
 @Immutable
 data class WidgetReplyState(
@@ -45,13 +47,15 @@ data class WidgetReplyState(
     val titleRes: Int? = null,
     val isSending: Boolean = false,
     val error: DomainError? = null,
+    val isLocked: Boolean = false,
 )
 
 /**
  * The small reply sheet a Conversation widget's Reply opens (board 33, owner decision 2026-11-15): it names the chat
  * and sends the text typed as a message of it ([send], `MessageRepository.sendText`, which clears the chat's draft as
  * the composer does), only on the send button's tap. Once TDLib took the message, [sent]; a refusal keeps the text
- * and says why ([WidgetReplyState.error]).
+ * and says why ([WidgetReplyState.error]). A locked chat (`docs/adr/0029-locked-chats.md`) shows and sends nothing
+ * until it is opened, nor while the locked chats are not known yet.
  */
 @HiltViewModel
 class WidgetReplyViewModel
@@ -59,6 +63,7 @@ class WidgetReplyViewModel
         private val chatId: Long,
         chat: Flow<Chat?>,
         myUserId: Flow<Long?>,
+        private val hiddenChatIds: StateFlow<Set<Long>?>,
         private val sendText: suspend (FormattedText) -> Outcome<Unit>,
     ) : ViewModel() {
         @Inject
@@ -67,10 +72,12 @@ class WidgetReplyViewModel
             chatRepository: ChatRepository,
             userRepository: UserRepository,
             messageRepository: MessageRepository,
+            chatLockRepository: ChatLockRepository,
         ) : this(
             savedStateHandle.toRoute<WidgetReplyRoute>().chatId,
             chatRepository.chat(savedStateHandle.toRoute<WidgetReplyRoute>().chatId),
             userRepository.myUserId,
+            chatLockRepository.hiddenChatIds,
             { text -> messageRepository.sendText(savedStateHandle.toRoute<WidgetReplyRoute>().chatId, text) },
         )
 
@@ -82,13 +89,21 @@ class WidgetReplyViewModel
         val sent: Flow<Unit> = sentChannel.receiveAsFlow()
 
         val state: StateFlow<WidgetReplyState> =
-            combine(chat, myUserId, sending) { chat, me, now ->
-                (chat?.toState(me) ?: WidgetReplyState(chatId)).copy(isSending = now.isSending, error = now.error)
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), WidgetReplyState(chatId))
+            combine(chat, myUserId, sending, hiddenChatIds) { chat, me, now, hidden ->
+                val shown = if (isLocked(hidden)) LOCKED else chat?.toState(me) ?: WidgetReplyState(chatId)
+                shown.copy(chatId = chatId, isSending = now.isSending, error = now.error)
+            }.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+                LOCKED.copy(chatId = chatId),
+            )
 
-        /** Sends [text] to the chat; nothing for blank text or while a reply is on its way. */
+        /**
+         * Sends [text] to the chat; nothing for blank text, while a reply is on its way, or while the chat is locked or
+         * whether it is is not known yet.
+         */
         fun send(text: String) {
-            if (text.isBlank() || sending.value.isSending) return
+            if (text.isBlank() || sending.value.isSending || isLocked(hiddenChatIds.value)) return
             sending.value = Sending(isSending = true)
             viewModelScope.launch {
                 when (val outcome = sendText(FormattedText(text.trim(), persistentListOf()))) {
@@ -99,6 +114,8 @@ class WidgetReplyViewModel
             }
         }
 
+        private fun isLocked(hidden: Set<Long>?): Boolean = hidden == null || chatId in hidden
+
         private data class Sending(
             val isSending: Boolean = false,
             val error: DomainError? = null,
@@ -106,6 +123,9 @@ class WidgetReplyViewModel
 
         private companion object {
             const val STOP_TIMEOUT_MILLIS = 5_000L
+
+            /** A locked chat's sheet, which names nothing of it. */
+            val LOCKED = WidgetReplyState(chatId = 0, isLocked = true)
         }
     }
 

@@ -24,6 +24,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -32,6 +33,7 @@ import org.junit.jupiter.api.Test
 class WidgetReplyViewModelTest {
     private val sentTexts = mutableListOf<String>()
     private var answer: Outcome<Unit> = Outcome.Success(Unit)
+    private val hidden = MutableStateFlow<Set<Long>?>(emptySet())
 
     @BeforeEach
     fun setUp() {
@@ -48,6 +50,7 @@ class WidgetReplyViewModelTest {
             chatId = TRIP,
             chat = MutableStateFlow(chat()),
             myUserId = MutableStateFlow(ME),
+            hiddenChatIds = hidden,
             sendText = { text ->
                 sentTexts += text.text
                 answer
@@ -106,6 +109,44 @@ class WidgetReplyViewModelTest {
 
             assertEquals(listOf("Hi", "Hi"), sentTexts)
             assertNull(viewModel.state.value.error)
+        }
+
+    @Test
+    fun `a locked chat names nothing of itself and sends nothing, until it is opened`() =
+        runTest {
+            hidden.value = setOf(TRIP)
+            val viewModel = viewModel()
+
+            val locked = viewModel.state.value
+            viewModel.send("Booked it!")
+            runCurrent()
+            val sentWhileLocked = sentTexts.toList()
+            hidden.value = emptySet()
+            runCurrent()
+            viewModel.send("Booked it!")
+            runCurrent()
+
+            assertTrue(locked.isLocked)
+            assertEquals("", locked.title)
+            assertNull(locked.photo)
+            assertNull(locked.titleRes)
+            assertEquals(emptyList<String>(), sentWhileLocked)
+            assertEquals("Trip", viewModel.state.value.title)
+            assertEquals(listOf("Booked it!"), sentTexts)
+        }
+
+    @Test
+    fun `before the locked chats are known it names nothing and sends nothing`() =
+        runTest {
+            hidden.value = null
+            val viewModel = viewModel()
+
+            viewModel.send("Booked it!")
+            runCurrent()
+
+            assertTrue(viewModel.state.value.isLocked)
+            assertEquals("", viewModel.state.value.title)
+            assertEquals(emptyList<String>(), sentTexts)
         }
 
     private fun chat() =
