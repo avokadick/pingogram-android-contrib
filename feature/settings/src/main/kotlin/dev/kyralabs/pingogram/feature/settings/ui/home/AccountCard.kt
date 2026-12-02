@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -184,42 +185,74 @@ private fun PhoneNumber(formatted: String) {
     }
 }
 
-/** "Edit profile", "QR code" and the account menu's button, sharing the row. */
+/**
+ * "Edit profile", "QR code" and the account menu's button, sharing the row; from 150% font "QR code" goes under the
+ * other two, the full width, so neither label is cut.
+ */
 @Composable
 private fun CardActions(
     onEditProfile: () -> Unit,
     onQrCode: () -> Unit,
     switcher: AccountSwitcher?,
 ) {
-    val colors = MaterialTheme.colorScheme
     val spacing = MaterialTheme.spacing
-    Row(horizontalArrangement = Arrangement.spacedBy(spacing.small), verticalAlignment = Alignment.CenterVertically) {
-        Button(
-            onClick = onEditProfile,
-            modifier = Modifier.weight(1f),
-            shapes = ButtonDefaults.shapes(),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = colors.onPrimaryContainer,
-                    contentColor = colors.primaryContainer,
-                ),
-        ) {
-            Text(
-                text = stringResource(R.string.settings_edit_profile_button),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.labelLargeEmphasized,
-            )
+    val gap = Arrangement.spacedBy(spacing.small)
+    if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
+        Column(verticalArrangement = gap) {
+            Row(horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
+                EditProfileButton(onEditProfile, Modifier.weight(1f))
+                switcher?.let { SwitchAccountButton(it) }
+            }
+            QrCodeButton(onQrCode, Modifier.fillMaxWidth())
         }
-        FilledTonalButton(onClick = onQrCode, modifier = Modifier.weight(1f), shapes = ButtonDefaults.shapes()) {
-            Text(
-                text = stringResource(R.string.settings_home_qr_code),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.labelLarge,
-            )
+    } else {
+        Row(horizontalArrangement = gap, verticalAlignment = Alignment.CenterVertically) {
+            EditProfileButton(onEditProfile, Modifier.weight(1f))
+            QrCodeButton(onQrCode, Modifier.weight(1f))
+            switcher?.let { SwitchAccountButton(it) }
         }
-        switcher?.let { SwitchAccountButton(it) }
+    }
+}
+
+/** "Edit profile", a filled [Button] in the card's inverse colors. */
+@Composable
+private fun EditProfileButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        shapes = ButtonDefaults.shapes(),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = colors.onPrimaryContainer,
+                contentColor = colors.primaryContainer,
+            ),
+    ) {
+        Text(
+            text = stringResource(R.string.settings_edit_profile_button),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelLargeEmphasized,
+        )
+    }
+}
+
+/** "QR code", a [FilledTonalButton]. */
+@Composable
+private fun QrCodeButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    FilledTonalButton(onClick = onClick, modifier = modifier, shapes = ButtonDefaults.shapes()) {
+        Text(
+            text = stringResource(R.string.settings_home_qr_code),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
@@ -304,3 +337,6 @@ private fun AccountMenuItems(
         }
     }
 }
+
+/** From this font scale "QR code" goes under "Edit profile". */
+private const val LARGE_FONT_SCALE = 1.5f

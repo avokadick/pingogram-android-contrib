@@ -151,6 +151,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   while the phone slept: they still come once Android lets them.
 - The daily digest and birthday reminders come after the phone restarts without opening the app first. The app now
   asks Android to tell it when the phone has started.
+- With large text, Settings' account card shows "Edit profile" whole, with "QR code" under it, and About's two buttons
+  go one under the other when they don't fit side by side.
 
 ## [2.5.1] - 2026-12-02
 

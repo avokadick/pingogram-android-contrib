@@ -60,6 +60,10 @@ class AccountCardScreenshotTest {
     fun premiumFontScale200() = capture(ThemeMode.Light, SettingsPreviewData.premiumAccount)
 
     @Test
+    @Config(fontScale = FONT_SCALE_200)
+    fun premiumFontScale200Dark() = capture(ThemeMode.Dark, SettingsPreviewData.premiumAccount)
+
+    @Test
     fun demoLight() = capture(ThemeMode.Light, SettingsPreviewData.demoAccount, demo = true)
 
     @Test
