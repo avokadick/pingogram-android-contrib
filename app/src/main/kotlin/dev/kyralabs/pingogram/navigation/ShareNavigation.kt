@@ -13,20 +13,30 @@ import dev.kyralabs.pingogram.MainActivityUiState
 import dev.kyralabs.pingogram.core.domain.model.SharedContent
 import dev.kyralabs.pingogram.core.navigation.ChatRoute
 import dev.kyralabs.pingogram.core.navigation.ShareRoute
+import dev.kyralabs.pingogram.core.navigation.SwitchInlineRoute
 import dev.kyralabs.pingogram.feature.chat.navigation.shareSheet
+import dev.kyralabs.pingogram.feature.chat.navigation.switchInlineSheet
 import dev.kyralabs.pingogram.feature.chat.ui.share.ShareInbox
 import dev.kyralabs.pingogram.share.IncomingShare
 
 /**
  * The share sheet (`REQUIREMENTS.md` FR-N2, direct share), a dialog destination of `feature:chat` above whatever
  * screen shows: it leaves once closed, and the one chat picked in it opens above that screen, the share waiting in its
- * composer.
+ * composer. The chat picker of a Mini App's inline query switch ([SwitchInlineRoute], `docs/adr/0044-mini-apps.md`)
+ * leaves and opens the chat picked the same way, the query waiting in its composer.
  */
 internal fun NavGraphBuilder.share(navController: NavHostController) {
     shareSheet(
         onClose = { navController.popBackStack<ShareRoute>(inclusive = true) },
         onOpenChat = { chatId ->
             navController.popBackStack<ShareRoute>(inclusive = true)
+            navController.openSharedChat(chatId, fromOutside = false)
+        },
+    )
+    switchInlineSheet(
+        onClose = { navController.popBackStack<SwitchInlineRoute>(inclusive = true) },
+        onOpenChat = { chatId ->
+            navController.popBackStack<SwitchInlineRoute>(inclusive = true)
             navController.openSharedChat(chatId, fromOutside = false)
         },
     )

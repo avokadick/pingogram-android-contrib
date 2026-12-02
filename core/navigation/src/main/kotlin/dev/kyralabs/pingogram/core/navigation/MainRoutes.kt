@@ -618,6 +618,23 @@ data class ShareRoute(
 )
 
 /**
+ * The chat picker of a Mini App's inline query switch (`docs/adr/0044-mini-apps.md` point 6), `:feature:chat`: a
+ * dialog destination above whatever shows, of the chats where the user can write, of the kinds [users], [bots],
+ * [groups] and [channels] allow. The chat picked opens with [text] ("@bot query") in its composer, nothing sent.
+ */
+@Serializable
+data class SwitchInlineRoute(
+    val text: String,
+    val users: Boolean = true,
+    val bots: Boolean = true,
+    val groups: Boolean = true,
+    val channels: Boolean = true,
+) {
+    // The query is the page's.
+    override fun toString() = "SwitchInlineRoute(users=$users, bots=$bots, groups=$groups, channels=$channels)"
+}
+
+/**
  * The chat picker of the Conversation widget [appWidgetId] (board 33), which the widget's "Choose a chat" opens: a
  * dialog destination of `:app` above whatever shows.
  */

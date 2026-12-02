@@ -6,8 +6,6 @@ import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.CallbackAnswer
 import dev.kyralabs.pingogram.core.domain.model.CallbackData
 import dev.kyralabs.pingogram.core.domain.model.CallbackPayload
-import dev.kyralabs.pingogram.core.domain.model.Chat
-import dev.kyralabs.pingogram.core.domain.model.ChatType
 import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.InlineKeyboardButton
 import dev.kyralabs.pingogram.core.domain.model.InlineKeyboardButtonType
@@ -18,8 +16,6 @@ import dev.kyralabs.pingogram.core.domain.model.ReplyMarkup
 import dev.kyralabs.pingogram.core.domain.model.SharedContent
 import dev.kyralabs.pingogram.core.domain.model.SwitchInlineTarget
 import dev.kyralabs.pingogram.core.domain.model.User
-import dev.kyralabs.pingogram.core.domain.model.UserType
-import dev.kyralabs.pingogram.core.domain.model.WriteAccess
 import dev.kyralabs.pingogram.core.domain.model.isTelegramLink
 import dev.kyralabs.pingogram.core.domain.repository.BotButtonRepository
 import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
@@ -137,7 +133,7 @@ internal class ChatBotButtons(
                 if (request == null) {
                     flowOf(null)
                 } else {
-                    chatTargets.targets { chat, access, user -> request.allows(chat, access, user) }.map { found ->
+                    chatTargets.targets(request.target::allows).map { found ->
                         SwitchInlineSheet(
                             query = request.text,
                             targets = found.targets,
@@ -473,21 +469,7 @@ internal class ChatBotButtons(
     private class PickerRequest(
         val text: String,
         val target: SwitchInlineTarget.ChosenChat,
-    ) {
-        /** Chats where the user can write, of the kinds the bot allows; never a secret chat. */
-        fun allows(
-            chat: Chat,
-            access: WriteAccess,
-            user: User?,
-        ): Boolean =
-            access == WriteAccess.Allowed &&
-                when (val type = chat.type) {
-                    is ChatType.Private -> if (user?.type == UserType.Bot) target.bots else target.users
-                    is ChatType.BasicGroup -> target.groups
-                    is ChatType.Supergroup -> if (type.isChannel) target.channels else target.groups
-                    is ChatType.Secret -> false
-                }
-    }
+    )
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
