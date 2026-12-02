@@ -176,6 +176,22 @@ class AnimatedStickersTest {
         }
 
     @Test
+    fun `a sticker whose download began before a clear is shown but not kept, as it is another account's`() =
+        runTest {
+            files.state.value = FileState.NotDownloaded(size = 100, canBeDownloaded = true)
+
+            val loading = async { stickers.animation(FILE_ID) }
+            runCurrent()
+            stickers.clear()
+            files.state.value = FileState.Downloaded(pulseTgs(folder.root).path, size = 100)
+            val shown = loading.await()
+            stickers.animation(FILE_ID)
+
+            assertNotNull(shown)
+            assertEquals(2, decodes)
+        }
+
+    @Test
     fun `power saving holds stickers still, and they play on once it is off`() =
         runTest {
             val still = MutableStateFlow(true)

@@ -92,6 +92,21 @@ class TdlibFileFetcherTest {
         }
 
     @Test
+    fun `fails once its file is there if another account became active meanwhile, so it is never cached as its`() =
+        runTest {
+            var active = true
+            val overtaken = TdlibFileFetcher(TdlibFileImage(FILE_ID), files, shown, stillCurrent = { active })
+            files.state.value = FileState.NotDownloaded(SIZE, canBeDownloaded = true)
+
+            val result = async { runCatching { overtaken.fetch() } }
+            runCurrent()
+            active = false
+            files.state.value = FileState.Downloaded(PATH, SIZE)
+
+            assertInstanceOf(TdlibFileImageException::class.java, result.await().exceptionOrNull())
+        }
+
+    @Test
     fun `fails when TDLib refuses the download`() =
         runTest {
             files.state.value = FileState.NotDownloaded(SIZE, canBeDownloaded = true)
