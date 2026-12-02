@@ -6,9 +6,11 @@ import dev.kyralabs.pingogram.core.common.result.map
 import dev.kyralabs.pingogram.core.data.di.AccountScoped
 import dev.kyralabs.pingogram.core.data.mapper.toInlineQueryResults
 import dev.kyralabs.pingogram.core.data.mapper.toInputMessageReplyTo
+import dev.kyralabs.pingogram.core.data.mapper.toPreparedInlineMessage
 import dev.kyralabs.pingogram.core.domain.model.InlineBot
 import dev.kyralabs.pingogram.core.domain.model.InlineQueryResults
 import dev.kyralabs.pingogram.core.domain.model.Location
+import dev.kyralabs.pingogram.core.domain.model.PreparedInlineMessage
 import dev.kyralabs.pingogram.core.domain.model.ReplyTarget
 import dev.kyralabs.pingogram.core.domain.model.SendOptions
 import dev.kyralabs.pingogram.core.domain.repository.InlineBotRepository
@@ -80,6 +82,14 @@ class TdlibInlineBotRepository
                 .request(TdApi.GetInlineQueryResults(botUserId, chatId, userLocation, query, offset))
                 .map { it.toInlineQueryResults() }
         }
+
+        override suspend fun preparedMessage(
+            botUserId: Long,
+            preparedMessageId: String,
+        ): Outcome<PreparedInlineMessage?> =
+            client
+                .request(TdApi.GetPreparedInlineMessage(botUserId, preparedMessageId))
+                .map { it.toPreparedInlineMessage() }
 
         override suspend fun send(
             chatId: Long,

@@ -1,9 +1,11 @@
 package dev.kyralabs.pingogram.feature.chat.ui
 
+import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.InlineBot
 import dev.kyralabs.pingogram.core.domain.model.InlineQueryResults
 import dev.kyralabs.pingogram.core.domain.model.Location
+import dev.kyralabs.pingogram.core.domain.model.PreparedInlineMessage
 import dev.kyralabs.pingogram.core.domain.model.ReplyTarget
 import dev.kyralabs.pingogram.core.domain.model.SendOptions
 import dev.kyralabs.pingogram.core.domain.repository.InlineBotRepository
@@ -11,7 +13,8 @@ import kotlinx.collections.immutable.persistentListOf
 
 /**
  * Inline bots as tests set them: the bots by username ([bots], none by default), each query's answer from [onResults]
- * (no results by default), and sends from [onSend]; every lookup, query and send is recorded.
+ * (no results by default), prepared messages from [onPrepared] (none by default), and sends from [onSend]; every
+ * lookup, query and send is recorded.
  */
 class FakeInlineBotRepository : InlineBotRepository {
     /** The bots by lower-case username; a username missing here names no inline bot. */
@@ -25,6 +28,10 @@ class FakeInlineBotRepository : InlineBotRepository {
     }
 
     var onSend: suspend () -> Outcome<Unit> = { Outcome.Success(Unit) }
+
+    var onPrepared: suspend (botUserId: Long, id: String) -> Outcome<PreparedInlineMessage?> = { _, _ ->
+        Outcome.Failure(DomainError.NotFound)
+    }
 
     val lookups = mutableListOf<String>()
     val queries = mutableListOf<Query>()
@@ -64,6 +71,11 @@ class FakeInlineBotRepository : InlineBotRepository {
         queries += sentQuery
         return onResults(sentQuery)
     }
+
+    override suspend fun preparedMessage(
+        botUserId: Long,
+        preparedMessageId: String,
+    ): Outcome<PreparedInlineMessage?> = onPrepared(botUserId, preparedMessageId)
 
     override suspend fun send(
         chatId: Long,

@@ -4,6 +4,8 @@ import dev.kyralabs.pingogram.core.domain.model.InlineQueryResults
 import dev.kyralabs.pingogram.core.domain.model.InlineResult
 import dev.kyralabs.pingogram.core.domain.model.InlineResultsButton
 import dev.kyralabs.pingogram.core.domain.model.InlineResultsButtonType
+import dev.kyralabs.pingogram.core.domain.model.PreparedInlineMessage
+import dev.kyralabs.pingogram.core.domain.model.SwitchInlineTarget
 import kotlinx.collections.immutable.toImmutableList
 import org.drinkless.tdlib.TdApi
 
@@ -18,6 +20,22 @@ internal fun TdApi.InlineQueryResults.toInlineQueryResults(): InlineQueryResults
         results = results.mapNotNull { it.toInlineResult() }.toImmutableList(),
         nextOffset = nextOffset.orEmpty(),
     )
+
+/**
+ * A bot's prepared message (td_api.tl `preparedInlineMessage`); null where its result is of a kind a newer TDLib
+ * added, or a sticker of a format Pingogram cannot show.
+ */
+internal fun TdApi.PreparedInlineMessage.toPreparedInlineMessage(): PreparedInlineMessage? {
+    val types = chatTypes
+    val targets =
+        SwitchInlineTarget.ChosenChat(
+            users = types?.allowUserChats == true,
+            bots = types?.allowBotChats == true,
+            groups = types?.allowGroupChats == true,
+            channels = types?.allowChannelChats == true,
+        )
+    return result?.toInlineResult()?.let { PreparedInlineMessage(inlineQueryId, it, targets) }
+}
 
 private fun TdApi.InlineQueryResultsButton.toButton(): InlineResultsButton? {
     val buttonType =

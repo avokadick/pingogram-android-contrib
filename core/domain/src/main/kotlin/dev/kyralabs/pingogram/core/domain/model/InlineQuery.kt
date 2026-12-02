@@ -33,6 +33,17 @@ data class InlineQueryResults(
 )
 
 /**
+ * A message a bot prepared for its Mini App to share (td_api.tl `preparedInlineMessage`): [result] of inline query
+ * [queryId], to send into a chat the user picks among the kinds [targets] allows. Telegram gives the result as the bot
+ * describes it, not the message it becomes: the bot composes that.
+ */
+data class PreparedInlineMessage(
+    val queryId: Long,
+    val result: InlineResult,
+    val targets: SwitchInlineTarget.ChosenChat,
+)
+
+/**
  * The button a bot shows above its inline results (td_api.tl `inlineQueryResultsButton`), named [text] by the bot:
  * [InlineResultsButtonType.StartBot] opens its chat to start it, [InlineResultsButtonType.WebApp] a Mini App.
  */
