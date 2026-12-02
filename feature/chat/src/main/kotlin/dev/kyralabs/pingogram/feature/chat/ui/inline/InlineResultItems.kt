@@ -70,7 +70,7 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
 /**
  * A photo, GIF, sticker or video result as a square cell of [cellSize] (decoded at [cellPx]), `extraSmall` corners as
  * the shared media's cells, dimmed in dark theme as the conversation's media; [highlighted] while a hardware keyboard
- * picked it (`secondaryContainer` behind it, `large` corners).
+ * picked it (`secondaryContainer` behind it, `large` corners). Only shown without [actions] ([InlineResultTarget]).
  */
 @Composable
 internal fun InlineResultCell(
@@ -78,7 +78,7 @@ internal fun InlineResultCell(
     cellSize: Dp,
     cellPx: Int,
     highlighted: Boolean,
-    actions: InlineSendActions,
+    actions: InlineSendActions?,
     modifier: Modifier = Modifier,
 ) {
     val colorFilter = MaterialTheme.pingogramColors.mediaColorFilter
@@ -155,12 +155,13 @@ private fun StickerCell(
  * item without a container of its own (the area's), its picture or kind's icon at the start in a `secondaryContainer`
  * circle as the shared media's file rows, the title in `bodyLarge` over what the bot says of it in `bodyMedium`, both
  * on one line, as user content; [highlighted] (`secondaryContainer`, `large`) while a hardware keyboard picked it.
+ * Only shown without [actions] ([InlineResultTarget]).
  */
 @Composable
 internal fun InlineResultRow(
     entry: InlineResultEntry,
     highlighted: Boolean,
-    actions: InlineSendActions,
+    actions: InlineSendActions?,
     modifier: Modifier = Modifier,
 ) {
     val texts = rowTexts(entry.result)

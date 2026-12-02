@@ -79,12 +79,39 @@ internal class InlineSendActions(
 )
 
 /**
+ * A result's touch target ([SendableResult]); without [actions], the result only shown (the preview of a Mini App's
+ * prepared message): no touch target, and screen readers hear "GIF, Cat" as text.
+ */
+@Composable
+internal fun InlineResultTarget(
+    entry: InlineResultEntry,
+    actions: InlineSendActions?,
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) {
+    if (actions == null) {
+        val description = spokenDescription(entry)
+        Box(modifier.clearAndSetSemantics { contentDescription = description }) { content() }
+    } else {
+        SendableResult(entry, actions, modifier, content)
+    }
+}
+
+/** How screen readers name [entry]: its kind and title, "GIF, Cat". */
+@Composable
+private fun spokenDescription(entry: InlineResultEntry): String {
+    val kind = stringResource(entry.result.kindLabel())
+    val title = entry.result.spokenTitle()
+    return listOf(kind, title).filter { it.isNotBlank() }.joinToString(", ")
+}
+
+/**
  * A result's touch target: a tap sends it (a `Confirm` haptic), a long press opens the send menu; screen readers hear
  * it as one button, "GIF, Cat", with the send menu's entries as custom actions.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun InlineResultTarget(
+private fun SendableResult(
     entry: InlineResultEntry,
     actions: InlineSendActions,
     modifier: Modifier,
@@ -92,8 +119,7 @@ internal fun InlineResultTarget(
 ) {
     var menuOpen by rememberSaveable(entry.key) { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
-    val kind = stringResource(entry.result.kindLabel())
-    val title = entry.result.spokenTitle()
+    val description = spokenDescription(entry)
     val sendLabel = stringResource(R.string.inline_result_send)
     val sound = soundChoice()
     val soundLabel = stringResource(sound.label)
@@ -113,7 +139,7 @@ internal fun InlineResultTarget(
                 onClick = send,
             ).clearAndSetSemantics {
                 role = Role.Button
-                contentDescription = listOf(kind, title).filter { it.isNotBlank() }.joinToString(", ")
+                contentDescription = description
                 onClick(sendLabel) {
                     send()
                     true

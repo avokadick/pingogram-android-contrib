@@ -718,6 +718,10 @@
     <!-- The field for a message sent before the shared one to several chats. -->
     <string name="share_comment">Add a comment</string>
     <string name="share_send">Send</string>
+    <!-- A Mini App's prepared message, above how its bot (%1$s) describes it: the bot writes the message sent. -->
+    <string name="prepared_message_via">via %1$s</string>
+    <!-- Beside "Send" once a chat is picked for a Mini App's prepared message. -->
+    <string name="prepared_message_hint">The bot writes the message that is sent</string>
     <!-- Snackbars after sending to several chats: to %d chats; or, when some refused, %1$d of %2$d and %3$s why. -->
     <plurals name="share_done">
         <item quantity="one">Sent to %d chat</item>

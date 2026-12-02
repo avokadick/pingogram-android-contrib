@@ -1,8 +1,14 @@
 package dev.kyralabs.pingogram.feature.chat.ui.bots
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -11,13 +17,14 @@ import dev.kyralabs.pingogram.core.common.PingogramDispatchers.Default
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.PreparedInlineMessage
-import dev.kyralabs.pingogram.core.domain.model.User
 import dev.kyralabs.pingogram.core.domain.repository.ChatRepository
 import dev.kyralabs.pingogram.core.domain.repository.GroupRepository
 import dev.kyralabs.pingogram.core.domain.repository.InlineBotRepository
 import dev.kyralabs.pingogram.core.domain.repository.SearchRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
 import dev.kyralabs.pingogram.core.navigation.PreparedMessageRoute
+import dev.kyralabs.pingogram.core.ui.text.UiText
+import dev.kyralabs.pingogram.core.ui.text.fullName
 import dev.kyralabs.pingogram.feature.chat.ui.forward.ChatTargets
 import dev.kyralabs.pingogram.feature.chat.ui.forward.ForwardTarget
 import dev.kyralabs.pingogram.feature.chat.ui.forward.TargetPreferences
@@ -102,7 +109,7 @@ class PreparedMessageViewModel internal constructor(
             emitAll(
                 combine(targets, selected, sending, users.user(route.botUserId)) { found, selected, sending, bot ->
                     PreparedMessageSheet(
-                        bot = bot,
+                        botName = bot?.fullName(),
                         message = entry,
                         targets = found.targets,
                         selectedId = selected,
@@ -165,7 +172,8 @@ class PreparedMessageViewModel internal constructor(
 /**
  * The prepared message's sheet ([PreparedMessageViewModel]).
  *
- * @property bot the bot that prepared the message, which composes the message it becomes; null until read.
+ * @property botName the name of the bot that prepared the message, which composes the message it becomes; null until
+ *   read.
  * @property message the message as the bot describes it, an inline result; null while it is read.
  * @property targets the chats it may go to: without a query Saved Messages first, then the main chat list; with one,
  *   the chats search found. Only chats of the kinds the bot allows, where the user can write.
@@ -177,7 +185,7 @@ class PreparedMessageViewModel internal constructor(
  */
 @Immutable
 data class PreparedMessageSheet(
-    val bot: User? = null,
+    val botName: UiText? = null,
     val message: InlineResultEntry? = null,
     val targets: ImmutableList<ForwardTarget> = persistentListOf(),
     val selectedId: Long? = null,
@@ -202,4 +210,20 @@ sealed interface PreparedMessageClose {
     data class Failed(
         val error: DomainError,
     ) : PreparedMessageClose
+}
+
+/**
+ * The [PreparedMessageRoute] destination: the sheet for its [PreparedMessageViewModel], above the Mini App. Once it
+ * ended, [onClose] gets how, for the Mini App's answer.
+ */
+@Composable
+internal fun PreparedMessageSheetRoute(
+    onClose: (PreparedMessageClose) -> Unit,
+    viewModel: PreparedMessageViewModel = hiltViewModel(),
+) {
+    val sheet by viewModel.sheet.collectAsStateWithLifecycle()
+    val closed by viewModel.closed.collectAsStateWithLifecycle()
+    if (closed == null) PreparedMessageBottomSheet(sheet, viewModel::onEvent)
+    val currentOnClose by rememberUpdatedState(onClose)
+    LaunchedEffect(closed) { closed?.let { currentOnClose(it) } }
 }

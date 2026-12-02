@@ -8,6 +8,7 @@ import dev.kyralabs.pingogram.core.domain.model.PreparedInlineMessage
 import dev.kyralabs.pingogram.core.domain.model.SwitchInlineTarget
 import dev.kyralabs.pingogram.core.domain.model.UserType
 import dev.kyralabs.pingogram.core.navigation.PreparedMessageRoute
+import dev.kyralabs.pingogram.core.ui.text.UiText
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.ADA
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.BASIC_GROUP_ID
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures.GROUP_CHAT
@@ -76,7 +77,7 @@ class PreparedMessageViewModelTest : ChatViewModelHarness() {
 
             val sheet = viewModel.sheet.value
             assertEquals(InlineResultEntry(QUERY_ID, ARTICLE), sheet.message)
-            assertEquals(BOT, sheet.bot?.id)
+            assertEquals(UiText.Plain("User $BOT"), sheet.botName)
             assertEquals(listOf(GROUP_CHAT, BOT), sheet.targets.map { it.chatId })
             assertNull(viewModel.closed.value)
         }
