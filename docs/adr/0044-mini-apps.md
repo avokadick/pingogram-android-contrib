@@ -158,6 +158,15 @@ Their behavior informs this record; no code is taken from them.
      a page learns of inline mode from `tgWebAppBotInline`, and telegram-web-app.js throws before sending it without.
      So for a bot without inline mode the page hears nothing; a snackbar says so once a Mini App, the Mini App stays
      open, nothing is inserted, and the page's further switches are ignored.
+   - **A prepared message** (`web_app_send_prepared_message`; owner, 2026-12-02): `getPreparedInlineMessage` gives
+     the bot's inline result and the chat types it may go to, not the message it becomes, which the bot writes when
+     `sendInlineQueryResultMessage` sends it. So the sheet above the Mini App previews the inline result in the inline
+     results' own tile, only shown, and names the bot ("via Pizza Bot") rather than drawing a bubble; the user picks
+     one chat of those types in the share sheet's list and taps "Send". One sheet at a time; how it ended answers the
+     page: sent, `prepared_message_sent`; dismissed, `prepared_message_failed` with `USER_DECLINED`; a failed read or
+     send, Telegram's error text (`MESSAGE_SEND_FAILED` without one) and the error's snackbar on the Mini App; a
+     result Pingogram cannot show yet, the sheet closes at once with nothing sent, `MESSAGE_SEND_FAILED`, and a
+     snackbar says Pingogram can't show this message yet, so the user knows why nothing happened.
    - Biometry, device and secure storage, motion sensors, home screen shortcuts, emoji status and sharing to a story
      answer unsupported until each gets its own decision.
 7. **Accounts and storage**: one WebView profile per account (`WebViewFeature.MULTI_PROFILE`), so accounts never share

@@ -81,7 +81,10 @@ internal class MiniAppInlineSwitch(
     }
 
     private companion object {
-        /** Where a Mini App opened from a chat comes from: a keyboard button, the menu, inline results. */
+        /**
+         * The sources of a Mini App opened in a chat: [MiniAppRoute.SOURCE_BUTTON], an inline keyboard button or the
+         * bot's menu button, and [MiniAppRoute.SOURCE_KEYBOARD], a reply keyboard button or the inline results' button.
+         */
         val FROM_CHAT = setOf(MiniAppRoute.SOURCE_BUTTON, MiniAppRoute.SOURCE_KEYBOARD)
     }
 }

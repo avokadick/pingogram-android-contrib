@@ -236,7 +236,9 @@ class ChatBotCommandsTest : ChatViewModelHarness() {
                     miniAppSettings.setEnabled(true)
                     send(viewModel, BotEvent.OpenMenu)
                     val opened = (awaitItem() as ChatEffect.OpenMiniApp).route
+                    // A button's launch from the bot's chat, so the Mini App's inline switches stay here.
                     assertEquals(MiniAppRoute.SOURCE_BUTTON, opened.source)
+                    assertEquals(BOT, opened.chatId)
                     assertEquals("https://example.org/app", opened.url)
                 }
                 assertNull(viewModel.botCommandsSheet.value)

@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.LinkTarget
+import dev.kyralabs.pingogram.core.navigation.PreparedMessageRoute
 import dev.kyralabs.pingogram.core.navigation.SwitchInlineRoute
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
@@ -46,13 +47,14 @@ import kotlinx.coroutines.launch
  * link opens in the browser only within a second of the user's tap in the page, a Telegram link's target through
  * [onOpenLinkTarget] above the Mini App. [onClose] leaves the screen once the Mini App closed; [onSwitchInline] leaves
  * it for an inline query switch, "@bot query" going into the composer of chat `chatId`, or of the chat the user picks
- * where it is null.
+ * where it is null; [onOpenPreparedMessage] opens the sheet of a prepared message above it.
  */
 @Composable
 internal fun MiniAppScreenRoute(
     onClose: () -> Unit,
     onOpenLinkTarget: (LinkTarget) -> Unit,
     onSwitchInline: (route: SwitchInlineRoute, chatId: Long?) -> Unit,
+    onOpenPreparedMessage: (PreparedMessageRoute) -> Unit,
     viewModel: MiniAppViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -61,7 +63,7 @@ internal fun MiniAppScreenRoute(
     val host = remember { MiniAppPageHost() }
     val density = LocalDensity.current.density
     val snackbars = remember { SnackbarHostState() }
-    val actions = routeActions(snackbars, onClose, onOpenLinkTarget, onSwitchInline)
+    val actions = routeActions(snackbars, onClose, onOpenLinkTarget, onSwitchInline, onOpenPreparedMessage)
 
     LaunchedEffect(viewModel) { viewModel.onEvent(MiniAppScreenEvent.Start(theme)) }
     LaunchedEffect(viewModel) {
@@ -96,13 +98,17 @@ internal fun MiniAppScreenRoute(
     )
 }
 
-/** The route's own actions: closing, a link's target, the browser, haptics, its snackbars and inline switches. */
+/**
+ * The route's own actions: closing, a link's target, the browser, haptics, its snackbars, inline switches and the sheet
+ * of a prepared message.
+ */
 @Composable
 private fun routeActions(
     snackbars: SnackbarHostState,
     onClose: () -> Unit,
     onOpenLinkTarget: (LinkTarget) -> Unit,
     onSwitchInline: (route: SwitchInlineRoute, chatId: Long?) -> Unit,
+    onOpenPreparedMessage: (PreparedMessageRoute) -> Unit,
 ): MiniAppRouteActions {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -112,6 +118,7 @@ private fun routeActions(
     val close by rememberUpdatedState(onClose)
     val openTarget by rememberUpdatedState(onOpenLinkTarget)
     val switchInline by rememberUpdatedState(onSwitchInline)
+    val openPreparedMessage by rememberUpdatedState(onOpenPreparedMessage)
     return remember(snackbars, haptics, uriHandler, resources) {
         MiniAppRouteActions(
             close = { close() },
@@ -122,12 +129,21 @@ private fun routeActions(
                 val text = snackbarText(effect, resources, showDetails)
                 if (text.isNotEmpty()) scope.launch { snackbars.showSnackbar(text) }
             },
-            switchInline = { switchInline(it.route, it.chatId) },
+            openScreen = { effect ->
+                when (effect) {
+                    is MiniAppEffect.SwitchInline -> switchInline(effect.route, effect.chatId)
+                    is MiniAppEffect.OpenPreparedMessage -> openPreparedMessage(effect.route)
+                    else -> Unit
+                }
+            },
         )
     }
 }
 
-/** What the snackbar of [effect] says: no payments, a link Pingogram does not open, no inline mode, or what failed. */
+/**
+ * What the snackbar of [effect] says: no payments, a link Pingogram does not open, no inline mode, a prepared message
+ * Pingogram cannot show, or what failed.
+ */
 private fun snackbarText(
     effect: MiniAppEffect,
     resources: Resources,
@@ -138,6 +154,8 @@ private fun snackbarText(
         MiniAppEffect.LinkUnavailable -> resources.getString(R.string.miniapp_link_unavailable)
         MiniAppEffect.NoInlineMode -> resources.getString(R.string.miniapp_no_inline_mode)
         is MiniAppEffect.Failed -> errorMessage(resources, effect.error, showDetails)
+        MiniAppEffect.PreparedMessageUnsupported -> resources.getString(R.string.miniapp_prepared_message_unsupported)
+        is MiniAppEffect.PreparedMessageFailed -> effect.notice
         else -> ""
     }
 

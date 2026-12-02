@@ -38,12 +38,15 @@ internal class MiniAppRouteActions(
     val openLink: (String) -> Unit,
     val haptic: (HapticFeedbackType) -> Unit,
     /**
-     * The snackbar of [MiniAppEffect.NoPayments], [MiniAppEffect.LinkUnavailable], [MiniAppEffect.NoInlineMode] or
-     * [MiniAppEffect.Failed].
+     * The snackbar of [MiniAppEffect.NoPayments], [MiniAppEffect.LinkUnavailable], [MiniAppEffect.NoInlineMode],
+     * [MiniAppEffect.Failed], [MiniAppEffect.PreparedMessageUnsupported] or [MiniAppEffect.PreparedMessageFailed].
      */
     val snackbar: (MiniAppEffect) -> Unit,
-    /** The Mini App leaves for an inline query switch ([MiniAppEffect.SwitchInline]). */
-    val switchInline: (MiniAppEffect.SwitchInline) -> Unit,
+    /**
+     * The screen of [MiniAppEffect.SwitchInline], which the Mini App leaves for, or of
+     * [MiniAppEffect.OpenPreparedMessage], whose sheet opens above it.
+     */
+    val openScreen: (MiniAppEffect) -> Unit,
 )
 
 /**
@@ -67,9 +70,13 @@ internal fun MiniAppPageHost.handle(
     MiniAppEffect.LinkUnavailable,
     MiniAppEffect.NoInlineMode,
     is MiniAppEffect.Failed,
+    MiniAppEffect.PreparedMessageUnsupported,
+    is MiniAppEffect.PreparedMessageFailed,
     -> actions.snackbar(effect)
 
-    is MiniAppEffect.SwitchInline -> actions.switchInline(effect)
+    is MiniAppEffect.SwitchInline,
+    is MiniAppEffect.OpenPreparedMessage,
+    -> actions.openScreen(effect)
 
     is MiniAppEffect.OpenLink -> openIfTapped(effect.url, actions.openLink)
 

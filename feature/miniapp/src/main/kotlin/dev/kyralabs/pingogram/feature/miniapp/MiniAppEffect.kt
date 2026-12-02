@@ -2,6 +2,7 @@ package dev.kyralabs.pingogram.feature.miniapp
 
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.LinkTarget
+import dev.kyralabs.pingogram.core.navigation.PreparedMessageRoute
 import dev.kyralabs.pingogram.core.navigation.SwitchInlineRoute
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppAnswer
@@ -59,6 +60,19 @@ sealed interface MiniAppEffect {
 
     /** The page asked for an inline query switch, but its bot has no inline mode: a snackbar; the Mini App stays. */
     data object NoInlineMode : MiniAppEffect
+
+    /** The page asked to share the message its bot prepared: the sheet [route] opens above the Mini App. */
+    data class OpenPreparedMessage(
+        val route: PreparedMessageRoute,
+    ) : MiniAppEffect
+
+    /** The prepared message is of a kind Pingogram cannot show yet, so nothing was sent: a snackbar says so. */
+    data object PreparedMessageUnsupported : MiniAppEffect
+
+    /** Reading or sending the prepared message failed: a snackbar with [notice], the reason in words. */
+    data class PreparedMessageFailed(
+        val notice: String,
+    ) : MiniAppEffect
 
     /** What the page asked of Telegram failed ([error]): a snackbar, and the Mini App stays open. */
     data class Failed(

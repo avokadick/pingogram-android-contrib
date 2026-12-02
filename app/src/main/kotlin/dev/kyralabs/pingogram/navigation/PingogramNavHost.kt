@@ -232,6 +232,7 @@ private fun NavGraphBuilder.mainGraph(
             onClose = { navController.popBackStack() },
             onOpenLinkTarget = onOpenLinkTarget,
             onSwitchInline = { route, chatId -> navController.switchInline(route, chatId, shares) },
+            onOpenPreparedMessage = { navController.navigate(it) },
         )
         // "Send feedback", from Settings → About (LocalFeedbackLauncher, provided by PingogramApp).
         feedbackScreen(onBack = { navController.popBackStack() })

@@ -76,7 +76,7 @@ class MiniAppInlineSwitchTest {
         }
 
     @Test
-    fun `without chat types, the query goes to the chat a button's Mini App was opened from`() =
+    fun `without chat types, the query goes to the chat that a button's or the menu's Mini App opened in`() =
         runTest {
             for (source in listOf(MiniAppRoute.SOURCE_BUTTON, MiniAppRoute.SOURCE_KEYBOARD)) {
                 inlineSwitch(source).handle(switch())

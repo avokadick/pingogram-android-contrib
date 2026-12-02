@@ -34,7 +34,9 @@ import javax.inject.Inject
  * ([MiniAppAsking], `docs/adr/0044-mini-apps.md` point 3), and only an HTTPS page shows. A launch from a button
  * ([MiniAppSource.Button]) is closed with `closeWebApp` however the screen ends: closed by the user, after the page
  * sent its message, or left (the view model cleared), on [applicationScope] so that leaving does not cancel it. What
- * the page posts and the user presses change the screen around it ([after], [afterBack]) and answer the page.
+ * the page posts and the user presses change the screen around it ([after], [afterBack]) and answer the page. How the
+ * sheet of a prepared message ended comes through [savedState], the destination's, where the app leaves it (none in
+ * tests that do not need it).
  */
 @HiltViewModel
 class MiniAppViewModel internal constructor(
@@ -44,6 +46,7 @@ class MiniAppViewModel internal constructor(
     private val consents: MiniAppConsentRepository,
     bots: MiniAppBots,
     private val applicationScope: CoroutineScope,
+    savedState: SavedStateHandle? = null,
 ) : ViewModel() {
     @Inject
     internal constructor(
@@ -53,7 +56,15 @@ class MiniAppViewModel internal constructor(
         consents: MiniAppConsentRepository,
         bots: MiniAppBots,
         @ApplicationScope applicationScope: CoroutineScope,
-    ) : this(savedStateHandle.toRoute<MiniAppRoute>(), repository, links, consents, bots, applicationScope)
+    ) : this(
+        savedStateHandle.toRoute<MiniAppRoute>(),
+        repository,
+        links,
+        consents,
+        bots,
+        applicationScope,
+        savedStateHandle,
+    )
 
     private val source =
         checkNotNull(MiniAppSource.entries.firstOrNull { it.name == route.source }) { "No source ${route.source}" }
@@ -86,12 +97,16 @@ class MiniAppViewModel internal constructor(
             effectChannel.trySend(switch)
         }
 
+    /** The page's prepared messages, whose sheet leaves how it ended in [savedState]; after [effectChannel] too. */
+    private val preparedMessages = MiniAppPreparedMessages(route) { effectChannel.trySend(it) }
+
     private var theme: MiniAppTheme? = null
     private var launchId: Long? = null
     private var loading: Job? = null
 
     init {
         viewModelScope.launch { repository.messageSent.collect { if (it == launchId) close() } }
+        savedState?.let { saved -> viewModelScope.launch { preparedMessages.takeResults(saved) } }
     }
 
     fun onEvent(event: MiniAppScreenEvent) {
@@ -124,7 +139,11 @@ class MiniAppViewModel internal constructor(
                 val link = event.event as? MiniAppEvent.OpenTelegramLink
                 when {
                     link != null -> openTelegramLink(link.pathFull)
-                    requests.handle(event.event) || inlineSwitch.handle(event.event) -> Unit
+
+                    requests.handle(event.event) ||
+                        inlineSwitch.handle(event.event) ||
+                        preparedMessages.handle(event.event) -> Unit
+
                     else -> apply(uiState.value.chrome.after(event.event))
                 }
             }
