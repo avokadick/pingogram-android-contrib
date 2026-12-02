@@ -152,7 +152,7 @@ private fun LockedPaidMedia(
     val description = stringResource(R.string.paid_media_locked_description, count, spokenStars)
     Box(
         Modifier
-            .clip(shape)
+            .clipCorners(shape)
             .semantics(mergeDescendants = true) { contentDescription = description },
     ) {
         Layout(
@@ -166,7 +166,7 @@ private fun LockedPaidMedia(
                     BlurredMinithumbnail(
                         minithumbnail = (item as? PaidMediaItem.Preview)?.minithumbnail,
                         fallback = fallback,
-                        modifier = Modifier.clip(itemShape),
+                        modifier = Modifier.clipCorners(itemShape),
                         colorFilter = dim,
                     )
                 }

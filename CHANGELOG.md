@@ -49,6 +49,7 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   other proxy when the one in use stops connecting, and says which.
 
 ### Changed
+- Scrolling a chat full of photos, videos and albums is smoother.
 - A photo you saw in the chat opens sharp from the start, without turning blurry while it grows into the viewer.
 - Videos open more smoothly, and the photo or video beside the one you opened is ready when you swipe to it.
 - A round video message grows into the chat more smoothly as it starts playing.

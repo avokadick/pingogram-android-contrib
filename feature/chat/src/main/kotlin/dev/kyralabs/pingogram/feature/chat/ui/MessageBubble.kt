@@ -20,7 +20,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
@@ -505,10 +504,12 @@ private fun PaddedBubble(
 }
 
 /**
- * Edge-to-edge media in a bubble as wide as the media and clipped to the bubble's [shape], one layout
+ * Edge-to-edge media in a bubble as wide as the media, on the bubble's [shape], one layout
  * ([rememberMediaBubbleMeasurePolicy]): the name, forward and reply above it with the usual padding; below it the
  * caption and link preview with the meta; without either, the meta (where it shows) on a pill over the media's bottom
- * end. The media's own corners ([mediaCorners]) are where the media viewer's container transform starts and ends.
+ * end. The media's own corners ([mediaCorners]) are where the media viewer's container transform starts and ends. The
+ * bubble is not clipped: its container is painted in its shape, the media clips itself to those corners without a path
+ * (`clipCorners`), and the rest keeps clear of the corners in the bubble's padding.
  */
 @Suppress("LongParameterList") // The bubble, its look, and what it passes on to its content.
 @Composable
@@ -557,8 +558,7 @@ private fun MediaBubble(
         modifier =
             modifier
                 .width(edgeToEdgeWidth(bubble.content, isAlbum = bubble.album != null))
-                .clip(shape)
-                .background(colors.container),
+                .background(colors.container, shape),
         measurePolicy = rememberMediaBubbleMeasurePolicy(textLayout),
     )
 }

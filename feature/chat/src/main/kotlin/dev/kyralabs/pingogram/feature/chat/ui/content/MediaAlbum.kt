@@ -104,7 +104,7 @@ internal fun MediaAlbum(
                             messageId = messageId ?: 0L,
                             shape = itemShape,
                             enabled = messageId != null && item.opensInViewer,
-                        ).clip(itemShape)
+                        ).clipCorners(itemShape)
                         .clickable(onClickLabel = openLabel) { onOpen(index) },
                 ) {
                     AlbumItem(
@@ -123,7 +123,8 @@ internal fun MediaAlbum(
                 }
             }
         },
-        modifier = modifier.clip(shape),
+        // No clip of its own: each item clips itself, the album's outer corners included, and the gaps draw nothing.
+        modifier = modifier,
         measurePolicy = remember(layout) { AlbumMeasurePolicy(layout) },
     )
 }

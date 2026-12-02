@@ -7,7 +7,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.style.TextOverflow
 import dev.kyralabs.pingogram.core.domain.model.FileState
 import dev.kyralabs.pingogram.core.domain.model.MessageContent
@@ -60,8 +59,8 @@ import kotlinx.collections.immutable.persistentSetOf
 /**
  * What a bubble shows of its message's content above the text or caption (`REQUIREMENTS.md` FR-C4): the one place
  * that dispatches on the kind of content, to the components of `ui.content`. The bubble frames them as their kind
- * asks ([isBare], [isEdgeToEdge]; [MessageBubbleRow]); edge-to-edge media is clipped by the bubble, so it is drawn
- * with square corners here.
+ * asks ([isBare], [isEdgeToEdge]; [MessageBubbleRow]); edge-to-edge media clips itself to [mediaShape], the corners
+ * it shows in the bubble, without a path clip (`clipCorners`): the bubble does not clip.
  *
  * - **Albums** ([ChatItem.Bubble.album]) are one [MediaAlbum] in [mediaShape]; tapping an item opens it by its own
  *   message.
@@ -212,7 +211,7 @@ private fun MediaContent(
                 content = content,
                 onOpen = onOpen,
                 modifier = shared,
-                shape = RectangleShape,
+                shape = mediaShape,
                 downloads = mediaDownloads,
                 onDownload = { fileId -> onEvent(ChatEvent.DownloadFile(fileId)) },
                 onCancelDownload = { fileId -> onEvent(ChatEvent.CancelDownload(fileId)) },
@@ -220,11 +219,11 @@ private fun MediaContent(
         }
 
         is MessageContent.Video -> {
-            MessageVideo(content, onOpen, shared, shape = RectangleShape)
+            MessageVideo(content, onOpen, shared, shape = mediaShape)
         }
 
         is MessageContent.Animation -> {
-            MessageAnimation(content, onOpen, shared, shape = RectangleShape)
+            MessageAnimation(content, onOpen, shared, shape = mediaShape)
         }
 
         is MessageContent.VideoNote -> {

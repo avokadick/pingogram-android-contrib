@@ -81,7 +81,7 @@ internal fun MessagePhoto(
         modifier =
             modifier
                 .size(displaySize)
-                .clip(shape)
+                .clipCorners(shape)
                 .clickable(onClickLabel = stringResource(R.string.content_open), onClick = onOpen)
                 .semantics { contentDescription = description },
     ) {
