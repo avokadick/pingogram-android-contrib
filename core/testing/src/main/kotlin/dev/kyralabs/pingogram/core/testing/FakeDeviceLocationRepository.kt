@@ -1,4 +1,4 @@
-package dev.kyralabs.pingogram.feature.chat.ui.location
+package dev.kyralabs.pingogram.core.testing
 
 import dev.kyralabs.pingogram.core.domain.model.DeviceLocation
 import dev.kyralabs.pingogram.core.domain.model.LocationAccess

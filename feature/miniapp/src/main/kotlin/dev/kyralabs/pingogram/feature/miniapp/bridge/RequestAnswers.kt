@@ -1,6 +1,8 @@
 package dev.kyralabs.pingogram.feature.miniapp.bridge
 
+import dev.kyralabs.pingogram.core.domain.model.DeviceLocation
 import org.json.JSONException
+import org.json.JSONObject
 import org.json.JSONTokener
 
 /** The answers to what a page asks of the user, each given only after the user's tap in Pingogram's own dialog. */
@@ -32,6 +34,37 @@ object RequestAnswers {
 
     /** [error] is `USER_DECLINED`, `MESSAGE_SEND_FAILED` or Telegram's error text. */
     fun preparedMessageFailed(error: String) = MiniAppAnswer("prepared_message_failed", mapOf("error" to error))
+
+    /**
+     * `location_checked`: a location can be asked for; [answer] is what the user answered for this bot, true for
+     * "Allow", false for "Don't allow", null where never asked.
+     */
+    fun locationChecked(answer: Boolean?) =
+        MiniAppAnswer(
+            "location_checked",
+            mapOf("available" to true, "access_requested" to (answer != null), "access_granted" to (answer == true)),
+        )
+
+    /**
+     * `location_requested`: [fix] with its horizontal accuracy, or none available. Android's search gives no altitude,
+     * course or speed, so those are null.
+     */
+    fun locationRequested(fix: DeviceLocation?): MiniAppAnswer {
+        val fields =
+            fix?.let {
+                mapOf(
+                    "available" to true,
+                    "latitude" to it.location.latitude,
+                    "longitude" to it.location.longitude,
+                    "horizontal_accuracy" to (it.accuracyMeters?.toDouble() ?: JSONObject.NULL),
+                ) + UNMEASURED.associateWith { JSONObject.NULL }
+            } ?: mapOf("available" to false)
+        return MiniAppAnswer("location_requested", fields)
+    }
+
+    /** What a page's location may carry that Android's search does not measure. */
+    private val UNMEASURED =
+        listOf("altitude", "course", "speed", "vertical_accuracy", "course_accuracy", "speed_accuracy")
 }
 
 /**
