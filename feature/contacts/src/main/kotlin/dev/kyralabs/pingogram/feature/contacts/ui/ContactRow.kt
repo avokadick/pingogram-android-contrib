@@ -91,7 +91,8 @@ internal fun ContactRow(
                     id = item.userId,
                     size = MaterialTheme.sizes.avatarRow,
                     isOnline = item.isOnline,
-                    onlineRingColor = colors.containerColor,
+                    // The row's own color under the dot's ring, which rests see-through over the sheet's.
+                    onlineRingColor = colors.containerColor.copy(alpha = 1f),
                     onSelection = menuOpen,
                 )
             },
@@ -202,11 +203,17 @@ private fun ContactMenu(
     }
 }
 
-/** The list item's colors, or its selected colors in place of its resting ones. */
+/**
+ * The list item's colors, or its selected colors in place of its resting ones. At rest its container is see-through:
+ * it would be the sheet's own `surface` under it, and every row would fill its area once more in every frame of a
+ * scroll (`docs/PERFORMANCE.md` §4). It fades from the same color, so a row turning selected looks as it did.
+ */
 @Composable
-private fun listItemColors(selected: Boolean): ListItemColors {
+internal fun listItemColors(selected: Boolean): ListItemColors {
     val colors = ListItemDefaults.colors()
-    if (!selected) return colors
+    if (!selected) {
+        return colors.copy(containerColor = colors.containerColor.copy(alpha = 0f), contentColor = colors.contentColor)
+    }
     return colors.copy(
         containerColor = colors.selectedContainerColor,
         contentColor = colors.selectedContentColor,
