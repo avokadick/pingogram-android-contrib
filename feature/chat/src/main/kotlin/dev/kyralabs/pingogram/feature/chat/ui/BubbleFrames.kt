@@ -268,11 +268,12 @@ internal fun EmojiBubble(
 
 /**
  * Bare content: no bubble, the name, forward and reply above it, the meta on a pill over its bottom end where
- * [ChatItem.Bubble.showsTime] says.
+ * [ChatItem.Bubble.showsTime] says. A round video message plays as [playback] says.
  */
 @Composable
 internal fun BareBubble(
     bubble: ChatItem.Bubble,
+    playback: Playback,
     colors: BubbleColors,
     onEvent: (ChatEvent) -> Unit,
     modifier: Modifier = Modifier,
@@ -288,7 +289,7 @@ internal fun BareBubble(
             MessageContentBody(
                 bubble,
                 fileState = null,
-                Playback.Stopped,
+                playback,
                 colors,
                 onEvent,
                 canTranscribe = canTranscribe,

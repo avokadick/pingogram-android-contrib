@@ -79,7 +79,8 @@ import kotlinx.collections.immutable.persistentSetOf
  *
  * @param fileState the state of the file of a voice message, song or document ([downloadableFileId]); null while
  *   unknown and for other content.
- * @param playback how a voice message or song plays; [Playback.Stopped] unless it is the one in the player.
+ * @param playback how a voice message, song or round video message plays; [Playback.Stopped] unless it is the one in
+ *   the player.
  * @param colors the colors of the bubble's side, for content that draws on the bubble.
  * @param mediaShape the corners edge-to-edge media shows in the bubble, which clips it: the bubble's own where the
  *   media meets its edge, square where a header or a caption follows. The container transform starts and ends there.

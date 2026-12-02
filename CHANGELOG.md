@@ -89,6 +89,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- Round video messages show their picture while they play, growing to the chat's width, instead of playing only
+  their sound behind a still circle.
 - Notifications you swipe away no longer come back a few seconds later, and swiping away the summary keeps all of
   them away.
 - A chat you swiped away shows only its new messages when the next one arrives, not the ones you swiped away again.

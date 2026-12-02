@@ -415,7 +415,7 @@ private fun MessageBubble(
             }
 
             FrameKind.Bare -> {
-                BareBubble(bubble, style.colors, onEvent, modifier, canTranscribe = resources.canTranscribe)
+                BareBubble(bubble, playback, style.colors, onEvent, modifier, canTranscribe = resources.canTranscribe)
             }
 
             FrameKind.Media -> {
