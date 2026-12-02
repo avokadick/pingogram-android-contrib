@@ -26,6 +26,8 @@ captures/
 *.apk
 *.aab
 mapping.txt
+# Profile dumps pulled from a device into the repo root (not the baseline profiles under app/src)
+/*.prof.txt
 
 # Node (tools/theme)
 node_modules/
