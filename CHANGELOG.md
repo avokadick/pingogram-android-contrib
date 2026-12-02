@@ -100,6 +100,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- With large text, the phone number's calling code and number sit one above the other, so "Code" is never cut in
+  two.
 - Custom emoji from your emoji packs show in the emoji panel as soon as their pack loads, instead of only
   after you tap each one.
 - The Feed tab in the chat list's folder bar now keeps the design system's gap before the first folder tab instead of

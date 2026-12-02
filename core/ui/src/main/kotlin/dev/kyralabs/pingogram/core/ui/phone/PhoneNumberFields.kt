@@ -1,6 +1,7 @@
 package dev.kyralabs.pingogram.core.ui.phone
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -91,7 +93,8 @@ fun CountryField(
  * The calling code ("+44") and the national number side by side, left to right in every language, the number grouped
  * by TDLib's [numberFormat] as it is typed ([PhoneNumberVisualTransformation]) while the state keeps digits only, with
  * the phone autofill hints; [error] below the number, reported to screen readers as its error. Done on the keyboard
- * calls [onDone].
+ * calls [onDone]. From 150% font the number goes under the calling code, each the full width: side by side, the code's
+ * label would break in the middle of its word.
  */
 @Suppress("LongParameterList") // The two fields' values, the format and error, where changes go, and the style.
 @Composable
@@ -110,12 +113,11 @@ fun PhoneNumberFields(
     val transformation = remember(numberFormat) { PhoneNumberVisualTransformation(numberFormat) }
     // A phone number reads left to right in every language: "+44 7911 123456", the calling code first.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
+        val code = @Composable { fieldModifier: Modifier ->
             TextField(
                 value = callingCode,
                 onValueChange = onCallingCodeChange,
-                modifier =
-                    Modifier.weight(CALLING_CODE_WEIGHT).semantics { contentType = ContentType.PhoneCountryCode },
+                modifier = fieldModifier.semantics { contentType = ContentType.PhoneCountryCode },
                 label = { Text(stringResource(R.string.phone_calling_code)) },
                 prefix = { Text("+") },
                 singleLine = true,
@@ -123,12 +125,13 @@ fun PhoneNumberFields(
                 shape = shape,
                 colors = colors,
             )
+        }
+        val national = @Composable { fieldModifier: Modifier ->
             TextField(
                 value = number,
                 onValueChange = onNumberChange,
                 modifier =
-                    Modifier
-                        .weight(NUMBER_WEIGHT)
+                    fieldModifier
                         .semantics {
                             contentType = ContentType.PhoneNumberNational
                             if (error != null) error(error)
@@ -144,6 +147,18 @@ fun PhoneNumberFields(
                 shape = shape,
                 colors = colors,
             )
+        }
+        val gap = Arrangement.spacedBy(MaterialTheme.spacing.small)
+        if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
+            Column(modifier = modifier, verticalArrangement = gap) {
+                code(Modifier.fillMaxWidth())
+                national(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(modifier = modifier, horizontalArrangement = gap) {
+                code(Modifier.weight(CALLING_CODE_WEIGHT))
+                national(Modifier.weight(NUMBER_WEIGHT))
+            }
         }
     }
 }
@@ -169,3 +184,6 @@ private fun FieldWarning(text: String) {
 
 private const val CALLING_CODE_WEIGHT = 1f
 private const val NUMBER_WEIGHT = 2.5f
+
+/** From this font scale the two fields are stacked. */
+private const val LARGE_FONT_SCALE = 1.5f

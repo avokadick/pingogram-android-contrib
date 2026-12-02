@@ -94,6 +94,16 @@ class AuthAdaptiveScreenshotTest {
     @Config(fontScale = FONT_SCALE_200)
     fun phoneNumberFontScale200() = capture("phoneNumberFontScale200", AuthPreviewData.phoneNumber)
 
+    // From 150% the calling code and the number are stacked, so "Code" never breaks mid-word.
+    @Test
+    @Config(fontScale = FONT_SCALE_200)
+    fun phoneNumberFontScale200Dark() =
+        capture("phoneNumberFontScale200Dark", AuthPreviewData.phoneNumber, ThemeMode.Dark)
+
+    @Test
+    @Config(qualifiers = EXPANDED)
+    fun phoneNumberExpandedDark() = capture("phoneNumberExpandedDark", AuthPreviewData.phoneNumber, ThemeMode.Dark)
+
     @Test
     @Config(fontScale = FONT_SCALE_200)
     fun countryPickerFontScale200() = capture("countryPickerFontScale200", AuthPreviewData.countryPicker)
@@ -137,9 +147,10 @@ class AuthAdaptiveScreenshotTest {
     private fun capture(
         name: String,
         state: AuthUiState,
+        themeMode: ThemeMode = ThemeMode.Light,
     ) {
         composeRule.setContent {
-            PingogramTheme(themeMode = ThemeMode.Light, dynamicColor = false) {
+            PingogramTheme(themeMode = themeMode, dynamicColor = false) {
                 AuthScreen(state = state, onEvent = {})
             }
         }
