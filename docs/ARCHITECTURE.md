@@ -1843,10 +1843,10 @@ FR-P5 (`docs/adr/0012-camerax-and-zxing-qr-scanner.md`, `docs/adr/0013-deep-link
   again, without the category, with its next update. `MainActivity`'s share filters stay, so the share sheet still
   lists Pingogram, whose own chat picker takes the share. No bubbles yet (they need a resizable chat activity of their
   own).
-- Android Auto and Wear OS take these notifications as they are (`docs/ANDROID_AUTO.md`): `:app`'s `gms` flavor declares
-  Android Auto's notification use (`res/xml/automotive_app_desc.xml`, a meta-data name, no library), and the
-  `MessagingStyle`, Reply and Mark as read follow its rules for messaging apps (`AndroidAutoNotificationTest`). No car
-  screen, no watch app.
+- Wear OS takes these notifications as they are (`docs/ANDROID_AUTO.md`): the `MessagingStyle`, Reply and Mark as read
+  follow Android Auto's rules for messaging apps (`AndroidAutoNotificationTest`). Android Auto itself is not declared
+  since 2.5.1 (owner, 2026-12-02: Play's Android Auto review asks for two accounts a Telegram client cannot give). No
+  car screen, no watch app.
 - Tapping opens the chat: an explicit intent to the launcher activity (`NotificationIntents`), which `MainActivity`
   hands to `PingogramNavHost` (`chatToOpen`), which pushes `ChatRoute` above the chat list once logged in. A reminder's
   and a keyword alert's name their message too (`NotificationIntents.openChat`'s `messageId`, read back with

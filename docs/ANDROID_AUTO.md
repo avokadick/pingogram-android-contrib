@@ -1,22 +1,24 @@
 # Android Auto and Wear OS
 
-`REQUIREMENTS.md` §5.9: Pingogram's message notifications reach the car and the watch as they are, through Android's
-own notification bridges. Pingogram has no car or watch app of its own: no screen in the car (Android Auto's
-templates), no Wear OS app (`REQUIREMENTS.md` §1.2). Nothing here needs a permission or a library.
+`REQUIREMENTS.md` §5.9: Pingogram's message notifications reach the watch as they are, through Android's own
+notification bridge; Android Auto is not declared (below). Pingogram has no car or watch app of its own: no screen in
+the car (Android Auto's templates), no Wear OS app (`REQUIREMENTS.md` §1.2). Nothing here needs a permission or a
+library.
 
 ## What Pingogram does
 
-- **Android Auto** shows the notifications of messaging apps in the car, reads them aloud and takes voice replies,
-  when the app declares it (`app/src/gms/AndroidManifest.xml`: the meta-data `com.google.android.gms.car.application`
-  pointing at `res/xml/automotive_app_desc.xml`, which uses `notification` only; `AndroidAutoManifestTest`). The name
-  is Android Auto's and brings no library, but the `foss` flavor declares no Google name at all
-  (`GoogleFreeManifestTest`), so only `gms` has it. Android Auto itself needs Google Play services. Whether `foss` should
-  declare it too, for `foss` installs on phones that have Android Auto, is the owner's call: it is one line in the main
-  manifest, and the Google-free check would have to allow that one name.
+- **Android Auto is not declared** (owner, 2026-12-02). Android Auto shows a messaging app's notifications in the car
+  only when the app declares it (the meta-data `com.google.android.gms.car.application`, pointing at an
+  `automotive_app_desc.xml` that uses `notification`). Google Play reviews an app that declares it against Android
+  Auto's quality guidelines, and that review asks for two accounts its reviewers can sign in to and message each other
+  with; a Telegram client cannot give those (every login needs a one-time code sent to the account's phone, and the
+  demo of `docs/adr/0034-demo-mode-for-store-review.md` is no account). `AndroidAutoManifestTest` checks that `gms`
+  does not declare it; `foss` declares no Google name at all (`GoogleFreeManifestTest`). Declaring it again is the
+  owner's decision, with an answer for that review; the notifications below already follow Android Auto's rules.
 - **Wear OS** shows a phone's notifications on the watch by itself; watches take the same `MessagingStyle`, the Reply
   action (voice, keyboard, smart replies) and Mark as read.
 - Both read the conversation notifications of `core:notifications` (`ConversationNotificationBuilder`), which follow
-  Android Auto's rules for messaging apps (checked by `AndroidAutoNotificationTest`):
+  Android Auto's rules for messaging apps, which watches read too (checked by `AndroidAutoNotificationTest`):
   - `NotificationCompat.MessagingStyle` with the user as a named `Person` ("You") and a named `Person` for each
     sender; group chats as group conversations with their title;
   - a **Reply** action with a `RemoteInput`, `SEMANTIC_ACTION_REPLY`, `setShowsUserInterface(false)` and generated

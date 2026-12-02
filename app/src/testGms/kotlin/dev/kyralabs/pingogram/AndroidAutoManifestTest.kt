@@ -5,32 +5,23 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.xmlpull.v1.XmlPullParser
 
 /**
- * The gms flavor declares Android Auto's notification use, and nothing else of Android Auto: no car screen
- * (docs/ANDROID_AUTO.md). foss declares no Google name (`GoogleFreeManifestTest`).
+ * The gms flavor does not declare Android Auto (owner, 2026-12-02). Google Play's review of an app that declares it
+ * asks for two accounts its reviewers can sign in to, which a Telegram client cannot give (docs/ANDROID_AUTO.md).
+ * Declaring it again is the owner's decision; foss declares no Google name at all (`GoogleFreeManifestTest`).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class AndroidAutoManifestTest {
     @Test
-    fun `Android Auto takes the conversation notifications, and nothing else of the app`() {
+    fun `the app does not declare Android Auto`() {
         val application = mergedManifest().elements("application").single()
         val auto =
-            application.elements("meta-data").single {
+            application.elements("meta-data").filter {
                 it.androidAttribute("name") == "com.google.android.gms.car.application"
             }
-        assertEquals("@xml/automotive_app_desc", auto.androidAttribute("resource"))
-        val uses = mutableListOf<String>()
-        val parser = RuntimeEnvironment.getApplication().resources.getXml(R.xml.automotive_app_desc)
-        while (parser.next() != XmlPullParser.END_DOCUMENT) {
-            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "uses") {
-                uses += parser.getAttributeValue(null, "name")
-            }
-        }
-        assertEquals(listOf("notification"), uses)
+        assertEquals(emptyList<Any>(), auto)
     }
 }
