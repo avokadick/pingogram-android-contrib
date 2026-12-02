@@ -2,9 +2,11 @@ package dev.kyralabs.pingogram.buildlogic
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.xml.sax.SAXParseException
 import java.io.File
 
 class TranslationsTest {
@@ -79,6 +81,19 @@ class TranslationsTest {
         assertEquals("pt-rBR", Translations.qualifierOf("pt-BR"))
         assertEquals("b+sr+Latn", Translations.qualifierOf("sr-Latn"))
         assertEquals("fil", Translations.qualifierOf("fil"))
+    }
+
+    @Test
+    fun `a strings file with a DOCTYPE is refused, and the file its entity names is never read`() {
+        val secret = File(root, "secret.txt").apply { writeText("api_hash") }
+        val xml =
+            """<?xml version="1.0" encoding="utf-8"?>
+            |<!DOCTYPE resources [<!ENTITY leak SYSTEM "${secret.toURI()}">]>
+            |<resources><string name="leak">&leak;</string></resources>
+            """.trimMargin()
+
+        assertThrows(SAXParseException::class.java) { Translations.names(xml) }
+        assertThrows(SAXParseException::class.java) { Translations.translatableNames(xml) }
     }
 
     @Test
