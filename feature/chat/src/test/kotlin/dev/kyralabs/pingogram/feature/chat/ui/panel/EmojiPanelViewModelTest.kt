@@ -3,6 +3,7 @@ package dev.kyralabs.pingogram.feature.chat.ui.panel
 import app.cash.turbine.test
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.common.result.Outcome
+import dev.kyralabs.pingogram.core.domain.model.CustomEmoji
 import dev.kyralabs.pingogram.core.domain.model.EmojiCategory
 import dev.kyralabs.pingogram.core.domain.model.EmojiGroup
 import dev.kyralabs.pingogram.core.domain.model.InlineBot
@@ -13,6 +14,7 @@ import dev.kyralabs.pingogram.core.domain.model.StickerSetKind
 import dev.kyralabs.pingogram.core.domain.model.StickerSetSummary
 import dev.kyralabs.pingogram.core.domain.repository.StickerSettings
 import dev.kyralabs.pingogram.core.domain.repository.StickerSuggestions
+import dev.kyralabs.pingogram.core.testing.FakeCustomEmojiRepository
 import dev.kyralabs.pingogram.core.testing.FakeStickerSettingsRepository
 import dev.kyralabs.pingogram.feature.chat.ui.ChatFixtures
 import dev.kyralabs.pingogram.feature.chat.ui.FakeInlineBotRepository
@@ -67,6 +69,14 @@ class EmojiPanelViewModelTest {
     private val emojiSets = FakeStickerSetRepository()
     private val users = FakeUserRepository()
 
+    // The account's custom emoji, which the conversation's renderer draws: the two of [PACK] and one of [OTHER_PACK].
+    private val customEmoji =
+        FakeCustomEmojiRepository(
+            listOf(501L, 502L, 601L).associateWith { id ->
+                CustomEmoji(id, sticker(fileId = id.toInt(), setId = PACK), needsRepainting = false)
+            },
+        )
+
     private fun viewModel() =
         EmojiPanelViewModel(
             CHAT_ID,
@@ -78,6 +88,7 @@ class EmojiPanelViewModelTest {
             stickerSettings,
             emojiSets,
             users,
+            customEmoji,
         )
 
     /** The user, signed in, with Telegram Premium where [premium], and an emoji pack [PACK] of [size] installed. */
@@ -495,6 +506,52 @@ class EmojiPanelViewModelTest {
         }
 
     @Test
+    fun `a pack's custom emoji are asked for as it loads, so its cells draw without being put in the text`() =
+        runTest {
+            withPack(premium = true)
+            val viewModel = viewModel()
+            opened(viewModel)
+
+            viewModel.onEvent(EmojiPanelEvent.PacksVisible(listOf(PACK)))
+            runCurrent()
+
+            val cells =
+                viewModel.uiState.value.packs
+                    .single()
+                    .emoji
+                    .map { it.customEmojiId }
+            assertEquals(listOf(501L, 502L), cells)
+            assertEquals(listOf(setOf(501L, 502L)), customEmoji.loads)
+            assertEquals(cells.toSet(), customEmoji.customEmoji.value.keys)
+        }
+
+    @Test
+    fun `only a pack that comes into view asks for its custom emoji`() =
+        runTest {
+            withPack(premium = true)
+            val other = StickerSetSummary(OTHER_PACK, "Pixel hands", 1, cover = null, kind = StickerSetKind.Emoji)
+            val pack = (emojiSets.installedEmoji.value as Outcome.Success).value.single()
+            emojiSets.installedEmoji.value = Outcome.Success(listOf(pack, other))
+            emojiSets.sets[OTHER_PACK] =
+                Outcome.Success(
+                    StickerSetDetails(
+                        other,
+                        persistentListOf(
+                            sticker(fileId = 3, setId = OTHER_PACK, emoji = "👍").copy(customEmojiId = 601),
+                        ),
+                    ),
+                )
+            val viewModel = viewModel()
+            opened(viewModel)
+
+            viewModel.onEvent(EmojiPanelEvent.PacksVisible(listOf(PACK)))
+            runCurrent()
+
+            assertEquals(listOf(setOf(501L, 502L)), customEmoji.loads)
+            assertTrue(601L !in customEmoji.customEmoji.value)
+        }
+
+    @Test
     fun `a pack that fails to load is asked for again when it next comes into view`() =
         runTest {
             withPack(premium = true)
@@ -520,6 +577,7 @@ class EmojiPanelViewModelTest {
 private const val CHAT_ID = 42L
 private const val ME = 7L
 private const val PACK = 900L
+private const val OTHER_PACK = 901L
 private const val GIF_BOT = 140L
 
 /** The pause after the last change of the query before it is searched, and a little more. */

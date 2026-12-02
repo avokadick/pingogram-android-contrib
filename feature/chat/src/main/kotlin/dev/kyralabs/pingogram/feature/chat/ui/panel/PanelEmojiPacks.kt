@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.domain.model.StickerSetKind
 import dev.kyralabs.pingogram.core.domain.model.StickerSetSummary
+import dev.kyralabs.pingogram.core.domain.repository.CustomEmojiRepository
 import dev.kyralabs.pingogram.core.domain.repository.StickerSetRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
 import kotlinx.collections.immutable.ImmutableList
@@ -28,14 +29,16 @@ import kotlinx.coroutines.launch
  * The user's emoji packs in the emoji tab (`REQUIREMENTS.md` FR-X29), for a Telegram Premium subscriber only: Telegram
  * lets only them send custom emoji, and `TdApi` says of no pack that its emoji are free, so others see none. The
  * installed custom emoji sets in the account's order ([sections]); a pack's emoji load when its section comes near the
- * screen ([load]), placeholders before, and one that fails is asked for again the next time. Its pictures load as
- * every custom emoji's do, by id.
+ * screen ([load]), placeholders before, and one that fails is asked for again the next time. Its custom emoji then go
+ * to the account's [customEmoji], which the conversation's renderer draws from, so they show without first being put
+ * in the text; each cell keeps its placeholder until its emoji is there.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class PanelEmojiPacks(
     private val scope: CoroutineScope,
     private val sets: StickerSetRepository,
     users: UserRepository,
+    private val customEmoji: CustomEmojiRepository,
 ) {
     private val isPremium: Flow<Boolean> =
         users.myUserId
@@ -78,6 +81,8 @@ internal class PanelEmojiPacks(
                             .map { PackEmoji(it.customEmojiId, it.emoji) }
                             .toImmutableList()
                     loaded.update { it.putting(setId, emoji) }
+                    // A failure leaves the placeholders, as a failed custom emoji leaves its fallback in texts.
+                    customEmoji.load(emoji.map { it.customEmojiId })
                 }
 
                 is Outcome.Failure -> {

@@ -17,6 +17,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorProducer
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
@@ -33,8 +36,8 @@ import dev.kyralabs.pingogram.core.ui.R as UiR
 
 /**
  * Pack [pack] in the emoji tab's grid: its title over its custom emoji, each a button that [onCustomEmoji] puts into
- * the text, screen readers reading the emoji it stands for; tonal placeholders until it loads. Without a [renderer]
- * (previews), the cells show the placeholders' tone.
+ * the text, screen readers reading the emoji it stands for; tonal placeholders until it loads, and in each cell until
+ * its emoji's picture is there. Without a [renderer] (previews), the cells show the placeholders' tone.
  */
 internal fun LazyGridScope.emojiPack(
     pack: EmojiPackSection,
@@ -84,7 +87,24 @@ private fun PackEmojiImage(
     if (renderer == null) {
         StickerPlaceholder(modifier)
     } else {
-        CustomEmojiImage(renderer, customEmojiId, tint, modifier)
+        CustomEmojiImage(renderer, customEmojiId, tint, modifier, placeholder = rememberStickerPlaceholder())
+    }
+}
+
+/**
+ * [StickerPlaceholder] drawn in the draw phase, for a custom emoji whose picture is not there yet: the same tone and
+ * shape, inset to the same size within the cell, so a newly loaded emoji replaces it without composing.
+ */
+@Composable
+private fun rememberStickerPlaceholder(): DrawScope.() -> Unit {
+    val color = MaterialTheme.colorScheme.surfaceContainerHigh
+    val shape = MaterialTheme.shapes.large
+    // StickerPlaceholder pads by `small` inside the cell; the image is already padded by `extraSmall`.
+    val inset = MaterialTheme.spacing.small - MaterialTheme.spacing.extraSmall
+    return remember(color, shape, inset) {
+        {
+            inset(inset.toPx()) { drawOutline(shape.createOutline(size, layoutDirection, this), color) }
+        }
     }
 }
 

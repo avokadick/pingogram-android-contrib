@@ -98,6 +98,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- Custom emoji from your emoji packs show in the emoji panel as soon as their pack loads, instead of only
+  after you tap each one.
 - The Feed tab in the chat list's folder bar now keeps the design system's gap before the first folder tab instead of
   touching it.
 - A Mini App's consent dialog offers a bot's privacy policy only when it is a web address, and says so when no
