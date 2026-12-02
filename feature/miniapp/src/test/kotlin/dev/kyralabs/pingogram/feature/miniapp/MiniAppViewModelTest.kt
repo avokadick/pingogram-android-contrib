@@ -13,9 +13,11 @@ import dev.kyralabs.pingogram.core.domain.model.ChatBots
 import dev.kyralabs.pingogram.core.domain.model.LinkTarget
 import dev.kyralabs.pingogram.core.domain.model.MiniAppTheme
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
+import dev.kyralabs.pingogram.core.domain.model.User
 import dev.kyralabs.pingogram.core.domain.repository.BotInfoRepository
 import dev.kyralabs.pingogram.core.domain.repository.LinkRepository
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
+import dev.kyralabs.pingogram.core.navigation.SwitchInlineRoute
 import dev.kyralabs.pingogram.core.testing.FakeMiniAppConsentRepository
 import dev.kyralabs.pingogram.core.testing.FakeMiniAppRepository
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback
@@ -51,6 +53,9 @@ class MiniAppViewModelTest {
     /** Agreed to already, so the other tests open at once; the asking tests forget it. */
     private val consents = FakeMiniAppConsentRepository().apply { confirmed += BOT }
     private val bots = FakeBotInfoRepository()
+
+    /** The bot as [MiniAppBots] reads it: one with inline mode. */
+    private var bot: Outcome<User> = Outcome.Success(inlineBot())
     private val created = mutableListOf<MiniAppViewModel>()
 
     @BeforeEach
@@ -68,7 +73,7 @@ class MiniAppViewModelTest {
         source: MiniAppSource = MiniAppSource.Button,
         appScope: CoroutineScope = backgroundScope,
         route: MiniAppRoute = MiniAppRoute(BOT, CHAT, source.name, url = BUTTON_URL),
-    ) = MiniAppViewModel(route, repository, links, consents, bots, appScope)
+    ) = MiniAppViewModel(route, repository, links, consents, MiniAppBots(bots) { bot }, appScope)
         .also { created += it }
 
     private fun TestScope.started(source: MiniAppSource = MiniAppSource.Button) =
@@ -175,6 +180,30 @@ class MiniAppViewModelTest {
                 assertEquals(MiniAppEffect.Close, awaitItem())
             }
             assertNotNull(repository.closed.singleOrNull())
+        }
+
+    @Test
+    fun `an inline query switch ends the launch as the Mini App leaves, and without inline mode it stays`() =
+        runTest {
+            val viewModel = started()
+            val switch = MiniAppScreenEvent.Page(MiniAppEvent.SwitchInlineQuery("cats", emptySet()))
+
+            viewModel.effects.test {
+                bot = Outcome.Success(inlineBot(isInline = false))
+                viewModel.onEvent(switch)
+                runCurrent()
+                assertEquals(MiniAppEffect.NoInlineMode, awaitItem())
+                assertTrue(repository.closed.isEmpty())
+            }
+
+            val other = started()
+            other.effects.test {
+                bot = Outcome.Success(inlineBot())
+                other.onEvent(switch)
+                runCurrent()
+                assertEquals(MiniAppEffect.SwitchInline(SwitchInlineRoute("@gif cats"), CHAT), awaitItem())
+            }
+            assertEquals(listOf(FakeMiniAppRepository.LAUNCH_ID), repository.closed)
         }
 
     @Test

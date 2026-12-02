@@ -4,11 +4,9 @@ import dev.kyralabs.pingogram.core.common.result.Outcome
 import dev.kyralabs.pingogram.core.common.result.map
 import dev.kyralabs.pingogram.core.common.result.onSuccess
 import dev.kyralabs.pingogram.core.domain.model.MiniAppOptions
-import dev.kyralabs.pingogram.core.domain.repository.BotInfoRepository
 import dev.kyralabs.pingogram.core.domain.repository.MiniAppConsentRepository
 import dev.kyralabs.pingogram.core.domain.repository.MiniAppRepository
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
-import kotlinx.coroutines.flow.first
 import java.net.URI
 import java.net.URISyntaxException
 
@@ -24,7 +22,7 @@ internal class MiniAppAsking(
     private val source: MiniAppSource,
     private val repository: MiniAppRepository,
     private val consents: MiniAppConsentRepository,
-    private val bots: BotInfoRepository,
+    private val bots: MiniAppBots,
 ) {
     /** Whether the bot was added to the attachment menu here. */
     private var addedToMenu = false
@@ -43,7 +41,9 @@ internal class MiniAppAsking(
         val adds = route.addsToAttachmentMenu
         val asksWriteAccess = route.requestsWriteAccess && (source == MiniAppSource.Link || adds)
         if (!asksWriteAccess && !adds && consents.isConfirmed(route.botUserId)) return Outcome.Success(null)
-        return site(options).map { site -> MiniAppConsent(hostOf(site), privacyPolicy(), asksWriteAccess, adds) }
+        return site(options).map { site ->
+            MiniAppConsent(hostOf(site), bots.privacyPolicy(route.botUserId), asksWriteAccess, adds)
+        }
     }
 
     private suspend fun site(options: MiniAppOptions): Outcome<String> {
@@ -62,10 +62,6 @@ internal class MiniAppAsking(
             }
         }
     }
-
-    /** The bot's privacy policy; null without one, or where it cannot be read now. */
-    private suspend fun privacyPolicy(): String? =
-        (bots.chatBots(route.botUserId).first() as? Outcome.Success)?.value?.bot?.privacyPolicyUrl
 }
 
 /** The host of [url] (`example.org`), or the address itself where it has none. */

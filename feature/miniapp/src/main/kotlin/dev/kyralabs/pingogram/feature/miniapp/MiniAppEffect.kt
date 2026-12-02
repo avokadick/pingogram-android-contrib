@@ -2,6 +2,7 @@ package dev.kyralabs.pingogram.feature.miniapp
 
 import dev.kyralabs.pingogram.core.common.result.DomainError
 import dev.kyralabs.pingogram.core.domain.model.LinkTarget
+import dev.kyralabs.pingogram.core.navigation.SwitchInlineRoute
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppAnswer
 import dev.kyralabs.pingogram.feature.miniapp.bridge.Requested
@@ -46,6 +47,18 @@ sealed interface MiniAppEffect {
      * open, nothing), or could not be read: a snackbar, never a browser.
      */
     data object LinkUnavailable : MiniAppEffect
+
+    /**
+     * The page switched to its bot's inline mode: the Mini App has ended and leaves, and [route]'s "@bot query" goes
+     * into the composer of chat [chatId], the one it was opened from, or of the chat the user picks where it is null.
+     */
+    data class SwitchInline(
+        val route: SwitchInlineRoute,
+        val chatId: Long?,
+    ) : MiniAppEffect
+
+    /** The page asked for an inline query switch, but its bot has no inline mode: a snackbar; the Mini App stays. */
+    data object NoInlineMode : MiniAppEffect
 
     /** What the page asked of Telegram failed ([error]): a snackbar, and the Mini App stays open. */
     data class Failed(

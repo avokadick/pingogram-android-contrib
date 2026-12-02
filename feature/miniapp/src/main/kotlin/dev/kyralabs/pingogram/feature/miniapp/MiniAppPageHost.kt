@@ -37,8 +37,13 @@ internal class MiniAppRouteActions(
     val openTarget: (LinkTarget) -> Unit,
     val openLink: (String) -> Unit,
     val haptic: (HapticFeedbackType) -> Unit,
-    /** The snackbar of [MiniAppEffect.NoPayments], [MiniAppEffect.LinkUnavailable] or [MiniAppEffect.Failed]. */
+    /**
+     * The snackbar of [MiniAppEffect.NoPayments], [MiniAppEffect.LinkUnavailable], [MiniAppEffect.NoInlineMode] or
+     * [MiniAppEffect.Failed].
+     */
     val snackbar: (MiniAppEffect) -> Unit,
+    /** The Mini App leaves for an inline query switch ([MiniAppEffect.SwitchInline]). */
+    val switchInline: (MiniAppEffect.SwitchInline) -> Unit,
 )
 
 /**
@@ -51,11 +56,23 @@ internal fun MiniAppPageHost.handle(
     actions: MiniAppRouteActions,
 ) = when (effect) {
     MiniAppEffect.Close -> actions.close()
+
     is MiniAppEffect.Answer -> send(effect.answer)
+
     is MiniAppEffect.Measure -> send(measure(effect.what))
+
     is MiniAppEffect.Haptic -> actions.haptic(effect.feedback.type())
-    MiniAppEffect.NoPayments, MiniAppEffect.LinkUnavailable, is MiniAppEffect.Failed -> actions.snackbar(effect)
+
+    MiniAppEffect.NoPayments,
+    MiniAppEffect.LinkUnavailable,
+    MiniAppEffect.NoInlineMode,
+    is MiniAppEffect.Failed,
+    -> actions.snackbar(effect)
+
+    is MiniAppEffect.SwitchInline -> actions.switchInline(effect)
+
     is MiniAppEffect.OpenLink -> openIfTapped(effect.url, actions.openLink)
+
     is MiniAppEffect.OpenTarget -> actions.openTarget(effect.target)
 }
 

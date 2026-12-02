@@ -228,7 +228,11 @@ private fun NavGraphBuilder.mainGraph(
         settings(navController)
         qrScanner(navController, onOpenLinkTarget)
         // A bot's Mini App, full screen above the screen it was opened from (docs/adr/0044-mini-apps.md).
-        miniAppScreen(onClose = { navController.popBackStack() }, onOpenLinkTarget = onOpenLinkTarget)
+        miniAppScreen(
+            onClose = { navController.popBackStack() },
+            onOpenLinkTarget = onOpenLinkTarget,
+            onSwitchInline = { route, chatId -> navController.switchInline(route, chatId, shares) },
+        )
         // "Send feedback", from Settings → About (LocalFeedbackLauncher, provided by PingogramApp).
         feedbackScreen(onBack = { navController.popBackStack() })
         // Full-screen search, on compact and medium windows (expanded ones dock it in the Chats tab's list pane):

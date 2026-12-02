@@ -135,11 +135,19 @@ Their behavior informs this record; no code is taken from them.
    - **Clipboard**: reading always answers empty (Pingogram's bots are not on Telegram's list).
    - **Links**: Telegram links go through `getInternalLinkType` with the Mini App kept open; other links open in the
      browser only after the user tapped in the page, `https` and `http` only.
-   - **Acting for the user**: the phone number, write access, an inline query switch and a prepared message each wait
-     for the user's tap in Pingogram's own dialog or sheet; a page cannot send a message by itself except the
-     keyboard button's one answer, which Telegram shows as a service message. Write access is the one exception
+   - **Acting for the user**: the phone number, write access and a prepared message each wait for the user's tap in
+     Pingogram's own dialog or sheet, and an inline query switch only fills a composer; a page cannot send a message
+     by itself except the keyboard button's one answer, which Telegram shows as a service message. Write access is the one exception
      (owner, 2026-12-01): where `canBotSendMessages` says the bot can already message the user, the page hears
      "allowed" without a dialog, as nothing changes; where the bot cannot, or the check fails, the user is asked.
+   - **An inline query switch** (`web_app_switch_inline_query`; owner, 2026-12-02): where the bot has inline mode
+     (`userTypeBot.is_inline`), the Mini App closes and "@bot query" goes into a composer, never sent, for the user
+     to edit, clear or send: that of the chat it was opened from where the page names no chat types; otherwise, or
+     where it was not opened from a chat (the bot's profile, a link, its main Mini App), that of the chat the user
+     picks in the switch-inline button's picker, of the kinds the page names. The bridge has no answer for this event:
+     a page learns of inline mode from `tgWebAppBotInline`, and telegram-web-app.js throws before sending it without.
+     So for a bot without inline mode the page hears nothing; a snackbar says so once a Mini App, the Mini App stays
+     open, nothing is inserted, and the page's further switches are ignored.
    - Biometry, device and secure storage, motion sensors, home screen shortcuts, emoji status and sharing to a story
      answer unsupported until each gets its own decision.
 7. **Accounts and storage**: one WebView profile per account (`WebViewFeature.MULTI_PROFILE`), so accounts never share

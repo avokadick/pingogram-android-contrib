@@ -10,14 +10,17 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.toRoute
 import dev.kyralabs.pingogram.MainActivityUiState
+import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.SharedContent
 import dev.kyralabs.pingogram.core.navigation.ChatRoute
+import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.navigation.ShareRoute
 import dev.kyralabs.pingogram.core.navigation.SwitchInlineRoute
 import dev.kyralabs.pingogram.feature.chat.navigation.shareSheet
 import dev.kyralabs.pingogram.feature.chat.navigation.switchInlineSheet
 import dev.kyralabs.pingogram.feature.chat.ui.share.ShareInbox
 import dev.kyralabs.pingogram.share.IncomingShare
+import kotlinx.collections.immutable.persistentListOf
 
 /**
  * The share sheet (`REQUIREMENTS.md` FR-N2, direct share), a dialog destination of `feature:chat` above whatever
@@ -40,6 +43,24 @@ internal fun NavGraphBuilder.share(navController: NavHostController) {
             navController.openSharedChat(chatId, fromOutside = false)
         },
     )
+}
+
+/**
+ * A Mini App's inline query switch (`docs/adr/0044-mini-apps.md` point 6): the Mini App leaves, and [route]'s
+ * "@bot query" goes into the composer of chat [chatId], the one it was opened from, shown again beneath it ([shares]),
+ * or, where it is null, of the chat the user picks in the [SwitchInlineRoute] picker. Nothing is sent.
+ */
+internal fun NavHostController.switchInline(
+    route: SwitchInlineRoute,
+    chatId: Long?,
+    shares: ShareInbox?,
+) {
+    popBackStack<MiniAppRoute>(inclusive = true)
+    if (chatId == null) {
+        navigate(route)
+    } else {
+        shares?.deliver(chatId, SharedContent(text = FormattedText(route.text, persistentListOf())))
+    }
 }
 
 /**

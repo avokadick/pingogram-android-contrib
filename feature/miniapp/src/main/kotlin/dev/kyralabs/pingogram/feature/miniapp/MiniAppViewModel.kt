@@ -11,7 +11,6 @@ import dev.kyralabs.pingogram.core.domain.model.LinkTarget
 import dev.kyralabs.pingogram.core.domain.model.MiniAppOptions
 import dev.kyralabs.pingogram.core.domain.model.MiniAppTheme
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
-import dev.kyralabs.pingogram.core.domain.repository.BotInfoRepository
 import dev.kyralabs.pingogram.core.domain.repository.LinkRepository
 import dev.kyralabs.pingogram.core.domain.repository.MiniAppConsentRepository
 import dev.kyralabs.pingogram.core.domain.repository.MiniAppRepository
@@ -43,7 +42,7 @@ class MiniAppViewModel internal constructor(
     private val repository: MiniAppRepository,
     private val links: LinkRepository,
     private val consents: MiniAppConsentRepository,
-    bots: BotInfoRepository,
+    bots: MiniAppBots,
     private val applicationScope: CoroutineScope,
 ) : ViewModel() {
     @Inject
@@ -52,7 +51,7 @@ class MiniAppViewModel internal constructor(
         repository: MiniAppRepository,
         links: LinkRepository,
         consents: MiniAppConsentRepository,
-        bots: BotInfoRepository,
+        bots: MiniAppBots,
         @ApplicationScope applicationScope: CoroutineScope,
     ) : this(savedStateHandle.toRoute<MiniAppRoute>(), repository, links, consents, bots, applicationScope)
 
@@ -78,6 +77,13 @@ class MiniAppViewModel internal constructor(
     private val requests =
         MiniAppRequests(route, repository, viewModelScope, effectChannel::trySend, ::close) { question ->
             mutableUiState.update { it.copy(question = question) }
+        }
+
+    /** The page's inline query switch, which ends the launch as the Mini App leaves; after [effectChannel] too. */
+    private val inlineSwitch =
+        MiniAppInlineSwitch(route, bots, viewModelScope, { effectChannel.trySend(it) }) { switch ->
+            endLaunch()
+            effectChannel.trySend(switch)
         }
 
     private var theme: MiniAppTheme? = null
@@ -118,7 +124,7 @@ class MiniAppViewModel internal constructor(
                 val link = event.event as? MiniAppEvent.OpenTelegramLink
                 when {
                     link != null -> openTelegramLink(link.pathFull)
-                    requests.handle(event.event) -> Unit
+                    requests.handle(event.event) || inlineSwitch.handle(event.event) -> Unit
                     else -> apply(uiState.value.chrome.after(event.event))
                 }
             }

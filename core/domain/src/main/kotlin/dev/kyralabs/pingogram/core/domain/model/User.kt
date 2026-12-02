@@ -54,6 +54,8 @@ data class User(
     val restrictionReason: String = "",
     /** A bot with a main Mini App, which its profile's "Open app" opens (td_api.tl `userTypeBot.has_main_web_app`). */
     val hasMainMiniApp: Boolean = false,
+    /** A bot with inline mode, which "@bot query" calls in any chat (td_api.tl `userTypeBot.is_inline`). */
+    val isInlineBot: Boolean = false,
 ) {
     override fun toString() = "User(id=$id, type=$type, status=$status, …)"
 }

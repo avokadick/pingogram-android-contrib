@@ -24,6 +24,7 @@
     <string name="miniapp_phone_body">%1$s will get your number and name as a message in your chat with it.</string>
     <string name="miniapp_share_phone">Share</string>
     <string name="miniapp_cancel">Cancel</string>
+    <string name="miniapp_no_inline_mode">This bot has no inline mode, so nothing was added to the chat.</string>
     <string name="miniapp_no_payments">Pingogram doesn\'t take payments, so this payment was cancelled.</string>
     <string name="miniapp_link_unavailable">Pingogram can\'t open this link.</string>
     <string name="miniapp_consent_title">Open %1$s?</string>

@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.kyralabs.pingogram.core.domain.model.LinkTarget
+import dev.kyralabs.pingogram.core.navigation.SwitchInlineRoute
 import dev.kyralabs.pingogram.core.ui.text.errorMessage
 import dev.kyralabs.pingogram.core.ui.text.isDebuggable
 import dev.kyralabs.pingogram.feature.miniapp.bridge.PageAnswers
@@ -43,12 +44,15 @@ import kotlinx.coroutines.launch
  * going to [MiniAppViewModel] first, and the view model's effects done here: answers handed to the page (sizes and the
  * app's colors measured here, sent again when they change), haptics, the payments snackbar, the page's links: a web
  * link opens in the browser only within a second of the user's tap in the page, a Telegram link's target through
- * [onOpenLinkTarget] above the Mini App. [onClose] leaves the screen once the Mini App closed.
+ * [onOpenLinkTarget] above the Mini App. [onClose] leaves the screen once the Mini App closed; [onSwitchInline] leaves
+ * it for an inline query switch, "@bot query" going into the composer of chat `chatId`, or of the chat the user picks
+ * where it is null.
  */
 @Composable
 internal fun MiniAppScreenRoute(
     onClose: () -> Unit,
     onOpenLinkTarget: (LinkTarget) -> Unit,
+    onSwitchInline: (route: SwitchInlineRoute, chatId: Long?) -> Unit,
     viewModel: MiniAppViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -57,7 +61,7 @@ internal fun MiniAppScreenRoute(
     val host = remember { MiniAppPageHost() }
     val density = LocalDensity.current.density
     val snackbars = remember { SnackbarHostState() }
-    val actions = routeActions(snackbars, onClose, onOpenLinkTarget)
+    val actions = routeActions(snackbars, onClose, onOpenLinkTarget, onSwitchInline)
 
     LaunchedEffect(viewModel) { viewModel.onEvent(MiniAppScreenEvent.Start(theme)) }
     LaunchedEffect(viewModel) {
@@ -92,12 +96,13 @@ internal fun MiniAppScreenRoute(
     )
 }
 
-/** The route's own actions: closing, a link's target, the browser, haptics and its snackbars. */
+/** The route's own actions: closing, a link's target, the browser, haptics, its snackbars and inline switches. */
 @Composable
 private fun routeActions(
     snackbars: SnackbarHostState,
     onClose: () -> Unit,
     onOpenLinkTarget: (LinkTarget) -> Unit,
+    onSwitchInline: (route: SwitchInlineRoute, chatId: Long?) -> Unit,
 ): MiniAppRouteActions {
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -106,6 +111,7 @@ private fun routeActions(
     val showDetails = isDebuggable()
     val close by rememberUpdatedState(onClose)
     val openTarget by rememberUpdatedState(onOpenLinkTarget)
+    val switchInline by rememberUpdatedState(onSwitchInline)
     return remember(snackbars, haptics, uriHandler, resources) {
         MiniAppRouteActions(
             close = { close() },
@@ -116,11 +122,12 @@ private fun routeActions(
                 val text = snackbarText(effect, resources, showDetails)
                 if (text.isNotEmpty()) scope.launch { snackbars.showSnackbar(text) }
             },
+            switchInline = { switchInline(it.route, it.chatId) },
         )
     }
 }
 
-/** What the snackbar of [effect] says: no payments, a link Pingogram does not open, or what failed. */
+/** What the snackbar of [effect] says: no payments, a link Pingogram does not open, no inline mode, or what failed. */
 private fun snackbarText(
     effect: MiniAppEffect,
     resources: Resources,
@@ -129,6 +136,7 @@ private fun snackbarText(
     when (effect) {
         MiniAppEffect.NoPayments -> resources.getString(R.string.miniapp_no_payments)
         MiniAppEffect.LinkUnavailable -> resources.getString(R.string.miniapp_link_unavailable)
+        MiniAppEffect.NoInlineMode -> resources.getString(R.string.miniapp_no_inline_mode)
         is MiniAppEffect.Failed -> errorMessage(resources, effect.error, showDetails)
         else -> ""
     }

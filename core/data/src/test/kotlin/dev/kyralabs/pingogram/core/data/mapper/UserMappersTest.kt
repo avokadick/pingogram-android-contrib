@@ -96,6 +96,14 @@ class UserMappersTest {
     }
 
     @Test
+    fun `a bot with inline mode says so, a person never`() {
+        val bot = TdApiFixtures.user(type = TdApi.UserTypeBot().apply { isInline = true }).toUser()
+
+        assertEquals(true, bot.isInlineBot)
+        assertEquals(false, TdApiFixtures.user().toUser().isInlineBot)
+    }
+
+    @Test
     fun `maps the profile photo's files and minithumbnail`() {
         val photo =
             TdApiFixtures.profilePhoto(
