@@ -76,6 +76,8 @@ import dev.kyralabs.pingogram.core.ui.component.HideNavigationBar
 import dev.kyralabs.pingogram.core.ui.component.LocalNavigationBarInsets
 import dev.kyralabs.pingogram.core.ui.component.ScrollToTopOnReselect
 import dev.kyralabs.pingogram.core.ui.component.floatingToolbarInsets
+import dev.kyralabs.pingogram.core.ui.component.listRowInset
+import dev.kyralabs.pingogram.core.ui.component.plusSides
 import dev.kyralabs.pingogram.core.ui.component.rememberScrollingListState
 import dev.kyralabs.pingogram.core.ui.component.rememberSelectionBack
 import dev.kyralabs.pingogram.core.ui.component.screenContentWindowInsets
@@ -415,13 +417,13 @@ private fun ChatList(
     modifier: Modifier = Modifier,
 ) {
     val selection = state.selection
-    val selectedIds = selection?.chatIds
-    val maxWidth = MaterialTheme.sizes.contentMaxWidth
+    val inset = listRowInset()
+    val maxWidth = MaterialTheme.sizes.contentMaxWidth - inset * 2
     val rowMotion = MaterialTheme.motionScheme
     LazyColumn(
         modifier = modifier.testTag(CHAT_LIST_TEST_TAG),
         state = listState,
-        contentPadding = contentPadding,
+        contentPadding = remember(contentPadding, inset) { contentPadding.plusSides(inset) },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         leadingRows(stories, state, hasPinned = pinnedCount > 0, onEvent) {
@@ -434,7 +436,7 @@ private fun ChatList(
         ) -> Unit = { item, segment, extra ->
             ChatRow(
                 item = item,
-                selected = selectedIds?.contains(item.id) == true,
+                selected = selection?.chatIds?.contains(item.id) == true,
                 selectionMode = selection != null,
                 open = selection == null && item.id == openChatId,
                 onEvent = onEvent,

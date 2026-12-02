@@ -26,5 +26,14 @@ fun windowMargin(): Dp {
     return if (compact) spacing.windowMarginCompact else spacing.windowMarginMedium
 }
 
+/**
+ * How far a list's rows sit in from their column on this window, beyond where they sit on a compact one: a row puts
+ * its content on the compact margin from its column, so on medium and wider windows it moves in by the difference,
+ * putting its content on [windowMargin] as a tab header's title is (`docs/DESIGN_SYSTEM.md` §7). Zero on compact
+ * windows. A list caps its rows that much narrower and pads its sides with it, so capped or not they move in.
+ */
+@Composable
+fun listRowInset(): Dp = windowMargin() - MaterialTheme.spacing.windowMarginCompact
+
 /** Where medium windows start, `WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND` of `androidx.window`. */
 private val MEDIUM_WIDTH_LOWER_BOUND = 600.dp

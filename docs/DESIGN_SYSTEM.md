@@ -779,7 +779,10 @@ Material parts (`app/.../ui/PingogramNavigationBar.kt`):
   `dp` literals; `windowMargin()` (`core:ui`) picks the margin for the window, read once per screen. Visible content
   starts and ends on the margin line (owner decision 2026-11-19): the chat list's title, connection pill, folder tabs'
   first chip and stories' first avatar keep it, so on medium+ windows they line up with the rows' content (rows sit
-  `spacing.small` in from the sheet, their content the list item's padding further in, as cards' content does).
+  `spacing.small` in from the sheet, their content the list item's padding further in, as cards' content does; on
+  medium+ windows the Chats and Contacts lists move every row, header and card in by the margins' difference,
+  `listRowInset()`, so their content is on the margin as the tab header's title is, Settings' cards already being on
+  it; owner decision 2026-12-02).
   Top bars mirror their edges: the last trailing action's visible container ends on the margin as the title or back
   starts on it (`TabHeader`'s 48 dp circles, the conversation's, the archive's and the feed's bars, a plain back's
   arrow already being on it). Blocks of a tab's header (title, subtitle, buttons, the sheet below) sit one

@@ -31,6 +31,9 @@ fun PaddingValues.sidesOnly(): PaddingValues = BelowTopOf(this, top = 0.dp, bott
  */
 fun PaddingValues.plusBottom(extra: Dp): PaddingValues = PlusBottom(this, extra)
 
+/** This padding with [extra] more at both sides, read when asked, e.g. to move a list's rows in ([listRowInset]). */
+fun PaddingValues.plusSides(extra: Dp): PaddingValues = PlusSides(this, extra)
+
 private class TopOf(
     private val padding: PaddingValues,
 ) : PaddingValues {
@@ -57,6 +60,21 @@ private class BelowTopOf(
 
     override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp =
         padding.calculateRightPadding(layoutDirection)
+}
+
+private class PlusSides(
+    private val padding: PaddingValues,
+    private val extra: Dp,
+) : PaddingValues {
+    override fun calculateTopPadding(): Dp = padding.calculateTopPadding()
+
+    override fun calculateBottomPadding(): Dp = padding.calculateBottomPadding()
+
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp =
+        padding.calculateLeftPadding(layoutDirection) + extra
+
+    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp =
+        padding.calculateRightPadding(layoutDirection) + extra
 }
 
 private class PlusBottom(

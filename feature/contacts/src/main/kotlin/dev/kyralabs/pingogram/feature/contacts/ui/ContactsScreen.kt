@@ -71,6 +71,8 @@ import dev.kyralabs.pingogram.core.ui.component.ScrollToTopOnReselect
 import dev.kyralabs.pingogram.core.ui.component.TabHeader
 import dev.kyralabs.pingogram.core.ui.component.TabHeaderTitle
 import dev.kyralabs.pingogram.core.ui.component.animateItem
+import dev.kyralabs.pingogram.core.ui.component.listRowInset
+import dev.kyralabs.pingogram.core.ui.component.plusSides
 import dev.kyralabs.pingogram.core.ui.component.rememberItemMotion
 import dev.kyralabs.pingogram.core.ui.component.screenContentWindowInsets
 import dev.kyralabs.pingogram.core.ui.component.sidesOnly
@@ -303,10 +305,11 @@ private fun ContactsList(
     val onEvent = callbacks.onEvent
     val onEditContact = callbacks.onEditContact
     val showsSync = state.sync != ContactSyncUi.Hidden
-    val maxWidth = MaterialTheme.sizes.contentMaxWidth
+    val inset = listRowInset()
+    val maxWidth = MaterialTheme.sizes.contentMaxWidth - inset * 2
     val motionScheme = MaterialTheme.motionScheme
     val itemMotion = rememberItemMotion(motionScheme)
-    val listPadding = remember(contentPadding) { contentPadding.withTop(0.dp) }
+    val listPadding = remember(contentPadding, inset) { contentPadding.withTop(0.dp).plusSides(inset) }
     val showsIndex = content is ContactsContent.Contacts && content.showsIndex
     // The rows end before the index, so their trailing icons and buttons never sit under its letters.
     val indexWidth = LocalMinimumInteractiveComponentSize.current.takeOrElse { 0.dp }
