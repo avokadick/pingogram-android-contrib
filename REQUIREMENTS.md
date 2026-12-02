@@ -237,6 +237,12 @@ for that milestone; "Should" = do if cheap; "Later" = tracked, not scheduled.
   (bots, deleted accounts, groups). On the user's own profile, "New album" asks for a name, then for its stories; in
   the user's own album, its menu renames it, adds or removes stories (picked from the profile's or the album's) and
   deletes it after asking.
+- Later, after v2.7.0 (owner decision 2026-12-02, issue #1010): **Downloads.** A page listing the files being
+  downloaded and those downloaded, across chats, from TDLib's own downloads list (its calls checked in `TdApi.java`
+  when built), with pause, resume, remove and a jump to the message; a folder of the user's choice for "Save to
+  Downloads" through the system folder picker (Storage Access Framework); and, for that folder only, a switch that
+  keeps its pictures and videos out of the gallery (a `.nomedia` file). TDLib's own files stay private to the app, so
+  they need no such switch.
 
 ### 5.10 Beyond the official app [after v2.3.0]
 
