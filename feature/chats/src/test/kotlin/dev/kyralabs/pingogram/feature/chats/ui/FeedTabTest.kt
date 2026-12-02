@@ -3,14 +3,17 @@ package dev.kyralabs.pingogram.feature.chats.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import dev.kyralabs.pingogram.core.testing.assertAccessible
 import dev.kyralabs.pingogram.core.ui.theme.PingogramTheme
 import dev.kyralabs.pingogram.feature.chats.ui.preview.ChatListPreviewData
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,6 +70,21 @@ class FeedTabTest {
         assertEquals(
             0,
             composeRule.onAllNodesWithContentDescription("Feed", substring = true).fetchSemanticsNodes().size,
+        )
+    }
+
+    @Test
+    fun `the Feed tab leaves an extraSmall gap before the first folder tab`() {
+        setTabs()
+
+        val feedBounds =
+            composeRule.onNodeWithContentDescription("Feed, 8 unread posts from channels").getUnclippedBoundsInRoot()
+        val firstFolderBounds =
+            composeRule.onNodeWithContentDescription("All chats", substring = true).getUnclippedBoundsInRoot()
+
+        assertTrue(
+            "Expected at least 4.dp gap between Feed (${feedBounds.right}) and All chats (${firstFolderBounds.left})",
+            firstFolderBounds.left - feedBounds.right >= 4.dp,
         )
     }
 }

@@ -95,6 +95,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- The Feed tab in the chat list's folder bar now keeps the design system's gap before the first folder tab instead of
+  touching it.
 - A Mini App's consent dialog offers a bot's privacy policy only when it is a web address, and says so when no
   browser can open it instead of crashing.
 - Replying from a Conversation widget to a locked chat asks for the passcode first, and shows nothing of the
