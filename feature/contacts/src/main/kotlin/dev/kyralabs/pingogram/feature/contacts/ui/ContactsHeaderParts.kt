@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -110,8 +112,9 @@ internal fun ContactsStatusLine(
 /**
  * Invite, My QR and Scan under the header, in place of the header's QR buttons and the list's "Invite friends": a
  * connected group of `FilledTonalButton`s sharing the width (`ButtonGroupDefaults` connected shapes with their press
- * morph, `ConnectedSpaceBetween` apart), each its icon and label, inside the window margin. It folds away with the
- * header as the list scrolls ([headerState]'s collapsed fraction, read in the layout and draw phases).
+ * morph, `ConnectedSpaceBetween` apart), each its icon and label, inside the window margin and at most
+ * `contentMaxWidth` wide, centred, as the header and the list are on medium and expanded windows. It folds away with
+ * the header as the list scrolls ([headerState]'s collapsed fraction, read in the layout and draw phases).
  */
 @Composable
 internal fun ContactActionGroup(
@@ -127,7 +130,10 @@ internal fun ContactActionGroup(
             modifier
                 .collapsingWith(headerState)
                 .fillMaxWidth()
+                .wrapContentWidth()
                 .padding(horizontal = windowMargin())
+                .widthIn(max = MaterialTheme.sizes.contentMaxWidth)
+                .fillMaxWidth()
                 // spacing.medium between the header's blocks (docs/DESIGN_SYSTEM.md §7): the buttons' 40 dp
                 // containers sit spacing.extraSmall inside their 48 dp targets.
                 .padding(top = MaterialTheme.spacing.small, bottom = MaterialTheme.spacing.small)
