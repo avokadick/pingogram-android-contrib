@@ -635,6 +635,17 @@ data class SwitchInlineRoute(
 }
 
 /**
+ * The sheet of the message bot [botUserId] prepared as [preparedMessageId] for its Mini App to share
+ * (`web_app_send_prepared_message`, `docs/adr/0044-mini-apps.md` point 6), `:feature:chat`: a dialog destination above
+ * the Mini App, previewing the message and listing the chats it may go to, of which the user picks one and sends it.
+ */
+@Serializable
+data class PreparedMessageRoute(
+    val botUserId: Long,
+    val preparedMessageId: String,
+)
+
+/**
  * The chat picker of the Conversation widget [appWidgetId] (board 33), which the widget's "Choose a chat" opens: a
  * dialog destination of `:app` above whatever shows.
  */
