@@ -87,6 +87,15 @@ interface MessageRepository {
     suspend fun prefetchOpening(chatId: Long): Outcome<Unit>
 
     /**
+     * Whether the history in memory holds messages of chat [chatId] (or [topic]), or knows it has none, now: a
+     * conversation opening then shows them without waiting for TDLib, as after a prefetch ([prefetchOpening]).
+     */
+    fun holdsHistory(
+        chatId: Long,
+        topic: MessageTopic? = null,
+    ): Boolean
+
+    /**
      * The message that message [messageId] of chat [chatId] replies to, for its reply quote when the replied message
      * is not in the loaded [history]: from memory when it was fetched before, else from TDLib, which may ask the
      * server. Replied messages of the same chat stay as up to date as the history while the chat is kept in memory.

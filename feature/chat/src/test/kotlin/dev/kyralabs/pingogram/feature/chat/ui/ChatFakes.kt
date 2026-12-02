@@ -356,6 +356,11 @@ class FakeMessageRepository : MessageRepository {
 
     override suspend fun prefetchOpening(chatId: Long): Outcome<Unit> = Outcome.Success(Unit)
 
+    override fun holdsHistory(
+        chatId: Long,
+        topic: MessageTopic?,
+    ): Boolean = histories.value[chatId]?.let { it.messages.isNotEmpty() || it.reachedStart } == true
+
     override suspend fun repliedMessage(
         chatId: Long,
         messageId: Long,

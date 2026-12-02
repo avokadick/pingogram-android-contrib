@@ -12,6 +12,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -50,6 +51,33 @@ class ChatViewModelTest : ChatViewModelHarness() {
 
             assertEquals(listOf("newest"), messages.loads)
             assertTrue(messages.loadRequests.isEmpty())
+        }
+
+    @Test
+    fun `with its messages in memory, as after a prefetch, it opens with them and its list need not wait`() =
+        runTest {
+            chats.setChats(chat())
+            messages.setHistory(PRIVATE_CHAT, history(message(2), message(1), reachedStart = false))
+
+            val viewModel = viewModel()
+
+            assertTrue(viewModel.opensWithMessages)
+            viewModel.uiState.test {
+                val content = expectMostRecentItem().content as ChatContent.Content
+                assertEquals(listOf(2L, 1L), content.items.filterIsInstance<ChatItem.Bubble>().map { it.id })
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `with nothing in memory, as from a notification, it loads as before and its list waits for the enter`() =
+        runTest {
+            chats.setChats(chat())
+
+            val viewModel = viewModel()
+
+            assertFalse(viewModel.opensWithMessages)
+            assertEquals(listOf("newest"), messages.loads)
         }
 
     @Test

@@ -56,6 +56,11 @@ class FakeMessageRepository : MessageRepository {
 
     override suspend fun prefetchOpening(chatId: Long): Outcome<Unit> = Outcome.Success(Unit)
 
+    override fun holdsHistory(
+        chatId: Long,
+        topic: MessageTopic?,
+    ): Boolean = false
+
     override suspend fun loadOlder(
         chatId: Long,
         topic: MessageTopic?,

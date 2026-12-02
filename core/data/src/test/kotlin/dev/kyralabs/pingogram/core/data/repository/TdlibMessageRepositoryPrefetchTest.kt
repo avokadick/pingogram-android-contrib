@@ -89,6 +89,19 @@ class TdlibMessageRepositoryPrefetchTest {
         }
 
     @Test
+    fun `the history counts as held once prefetched, so the conversation opens with it`() =
+        runTest {
+            serveChat()
+            val repository = repository()
+            val before = repository.holdsHistory(CHAT)
+
+            repository.prefetchOpening(CHAT)
+
+            assertEquals(false, before)
+            assertEquals(true, repository.holdsHistory(CHAT))
+        }
+
+    @Test
     fun `a first local read of one message reads on locally until a screenful`() =
         runTest {
             serveChat(firstRead = 1)

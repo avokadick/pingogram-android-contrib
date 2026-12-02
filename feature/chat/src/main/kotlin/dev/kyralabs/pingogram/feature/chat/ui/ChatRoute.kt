@@ -238,9 +238,14 @@ internal fun ConversationRoute(
     val mutedMessages = remember { MutedMessages() }
     // "Listen" in the message menu while Listen to messages is on (REQUIREMENTS.md FR-X26).
     val listens by listenViewModel.enabled.collectAsStateWithLifecycle()
+    // The open-chat trace below ends when the messages show, so OpenChatBenchmark still measures until they are drawn.
+    val showsMessages = rememberShowsMessages(viewModel.opensWithMessages)
     val state =
-        remember(conversation, localName, topic, mutedFilter, listens) {
-            mutedMessages.apply(conversation.withLocalName(localName, topic != null), mutedFilter).withListen(listens)
+        remember(conversation, localName, topic, mutedFilter, listens, showsMessages) {
+            mutedMessages
+                .apply(conversation.withLocalName(localName, topic != null), mutedFilter)
+                .withListen(listens)
+                .untilMessagesShow(showsMessages)
         }
     // The sheets and dialogs most conversations never open make their view models when first asked for, not in the
     // conversation's first frame (docs/audit/smoothness-audit-2026-12.md, F4).

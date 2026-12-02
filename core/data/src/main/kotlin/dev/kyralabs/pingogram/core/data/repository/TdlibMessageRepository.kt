@@ -149,6 +149,14 @@ class TdlibMessageRepository
             return if (lastRead != null) around(key, lastRead, prefetch = true) else newest(key, prefetch = true)
         }
 
+        override fun holdsHistory(
+            chatId: Long,
+            topic: MessageTopic?,
+        ): Boolean =
+            store.state.value.windows[HistoryKey(chatId, topic)]
+                ?.let { it.messages.isNotEmpty() || it.reachedStart } ==
+                true
+
         /** The page around [messageId]; a [prefetch] one reads on locally to a screenful, and stops when left alone. */
         private suspend fun around(
             key: HistoryKey,

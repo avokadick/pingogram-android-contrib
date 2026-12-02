@@ -510,6 +510,13 @@ class ChatViewModel internal constructor(
     /** The history and the texts sent: the topic's, in a topic's conversation. */
     private val messageRepository: MessageRepository = thread.messages(messages)
 
+    /**
+     * Whether the messages the conversation opens at were in memory as it opened (prefetched at the tap, or opened
+     * recently): its list then composes as soon as they show, at the start of the enter; otherwise it waits for the
+     * enter to settle (`ChatRoute`, `docs/audit/smoothness-audit-2026-12.md`, F1).
+     */
+    val opensWithMessages: Boolean = messages.holdsHistory(chatId, topic)
+
     /** The replied messages fetched for messages whose replied message is not loaded ([RepliedMessages]). */
     private val replies = RepliedMessages(chatId, messageRepository, viewModelScope)
 
