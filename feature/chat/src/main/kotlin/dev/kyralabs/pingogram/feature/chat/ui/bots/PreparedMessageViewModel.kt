@@ -22,6 +22,7 @@ import dev.kyralabs.pingogram.core.domain.repository.GroupRepository
 import dev.kyralabs.pingogram.core.domain.repository.InlineBotRepository
 import dev.kyralabs.pingogram.core.domain.repository.SearchRepository
 import dev.kyralabs.pingogram.core.domain.repository.UserRepository
+import dev.kyralabs.pingogram.core.navigation.PreparedMessageResult
 import dev.kyralabs.pingogram.core.navigation.PreparedMessageRoute
 import dev.kyralabs.pingogram.core.ui.text.UiText
 import dev.kyralabs.pingogram.core.ui.text.fullName
@@ -227,3 +228,29 @@ internal fun PreparedMessageSheetRoute(
     val currentOnClose by rememberUpdatedState(onClose)
     LaunchedEffect(closed) { closed?.let { currentOnClose(it) } }
 }
+
+/**
+ * How the sheet ended, for the Mini App beneath it ([PreparedMessageResult]); [notice] puts a failure's reason into
+ * words. Telegram's own text of the failure goes with it where it gave one ([DomainError.Unknown]).
+ */
+internal fun PreparedMessageClose.toResult(notice: (DomainError) -> String): PreparedMessageResult =
+    when (this) {
+        PreparedMessageClose.Sent -> {
+            PreparedMessageResult.Sent
+        }
+
+        PreparedMessageClose.Cancelled -> {
+            PreparedMessageResult.Cancelled
+        }
+
+        PreparedMessageClose.Unsupported -> {
+            PreparedMessageResult.Unsupported
+        }
+
+        is PreparedMessageClose.Failed -> {
+            PreparedMessageResult.Failed(
+                notice(error),
+                (error as? DomainError.Unknown)?.message,
+            )
+        }
+    }

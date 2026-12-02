@@ -646,6 +646,59 @@ data class PreparedMessageRoute(
 )
 
 /**
+ * How a [PreparedMessageRoute] sheet ended, which the app hands to the Mini App beneath it for its answer to the page:
+ * in that destination's saved state under [KEY], as [toSaved] writes it and [fromSaved] reads it.
+ */
+sealed interface PreparedMessageResult {
+    /** The message went to the chat the user picked. */
+    data object Sent : PreparedMessageResult
+
+    /** The user dismissed the sheet: nothing was sent. */
+    data object Cancelled : PreparedMessageResult
+
+    /** The message is of a kind Pingogram cannot show yet, so the sheet did not offer it: nothing was sent. */
+    data object Unsupported : PreparedMessageResult
+
+    /**
+     * Reading or sending the message failed: nothing was sent. [notice] says why, for a snackbar; [telegramError] is
+     * Telegram's own error text, where it gave one.
+     */
+    data class Failed(
+        val notice: String,
+        val telegramError: String?,
+    ) : PreparedMessageResult
+
+    /** This result as saved state: its kind, then a failure's notice and Telegram's text. */
+    fun toSaved(): Array<String> =
+        when (this) {
+            Sent -> arrayOf(SENT)
+            Cancelled -> arrayOf(CANCELLED)
+            Unsupported -> arrayOf(UNSUPPORTED)
+            is Failed -> listOfNotNull(FAILED, notice, telegramError).toTypedArray()
+        }
+
+    companion object {
+        /** The key of the result in the Mini App destination's saved state. */
+        const val KEY = "prepared_message_result"
+
+        private const val SENT = "sent"
+        private const val CANCELLED = "cancelled"
+        private const val UNSUPPORTED = "unsupported"
+        private const val FAILED = "failed"
+
+        /** The result [saved] by [toSaved]; null for none, or for anything else. */
+        fun fromSaved(saved: Array<String>?): PreparedMessageResult? =
+            when (saved?.firstOrNull()) {
+                SENT -> Sent
+                CANCELLED -> Cancelled
+                UNSUPPORTED -> Unsupported
+                FAILED -> saved.getOrNull(1)?.let { Failed(it, saved.getOrNull(2)) }
+                else -> null
+            }
+    }
+}
+
+/**
  * The chat picker of the Conversation widget [appWidgetId] (board 33), which the widget's "Choose a chat" opens: a
  * dialog destination of `:app` above whatever shows.
  */

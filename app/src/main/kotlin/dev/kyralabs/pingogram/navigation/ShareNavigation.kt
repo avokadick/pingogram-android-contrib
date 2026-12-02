@@ -14,8 +14,11 @@ import dev.kyralabs.pingogram.core.domain.model.FormattedText
 import dev.kyralabs.pingogram.core.domain.model.SharedContent
 import dev.kyralabs.pingogram.core.navigation.ChatRoute
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
+import dev.kyralabs.pingogram.core.navigation.PreparedMessageResult
+import dev.kyralabs.pingogram.core.navigation.PreparedMessageRoute
 import dev.kyralabs.pingogram.core.navigation.ShareRoute
 import dev.kyralabs.pingogram.core.navigation.SwitchInlineRoute
+import dev.kyralabs.pingogram.feature.chat.navigation.preparedMessageSheet
 import dev.kyralabs.pingogram.feature.chat.navigation.shareSheet
 import dev.kyralabs.pingogram.feature.chat.navigation.switchInlineSheet
 import dev.kyralabs.pingogram.feature.chat.ui.share.ShareInbox
@@ -26,7 +29,8 @@ import kotlinx.collections.immutable.persistentListOf
  * The share sheet (`REQUIREMENTS.md` FR-N2, direct share), a dialog destination of `feature:chat` above whatever
  * screen shows: it leaves once closed, and the one chat picked in it opens above that screen, the share waiting in its
  * composer. The chat picker of a Mini App's inline query switch ([SwitchInlineRoute], `docs/adr/0044-mini-apps.md`)
- * leaves and opens the chat picked the same way, the query waiting in its composer.
+ * leaves and opens the chat picked the same way, the query waiting in its composer. The sheet of a Mini App's prepared
+ * message ([PreparedMessageRoute]) leaves, and how it ended goes to that Mini App, for its answer to the page.
  */
 internal fun NavGraphBuilder.share(navController: NavHostController) {
     shareSheet(
@@ -43,6 +47,19 @@ internal fun NavGraphBuilder.share(navController: NavHostController) {
             navController.openSharedChat(chatId, fromOutside = false)
         },
     )
+    preparedMessageSheet { result ->
+        navController.popBackStack<PreparedMessageRoute>(inclusive = true)
+        navController.handToMiniApp(result)
+    }
+}
+
+/**
+ * Hands [result] to the Mini App beneath the prepared message's sheet, on top again, in its destination's saved state
+ * ([PreparedMessageResult.KEY]); nothing where it is gone.
+ */
+private fun NavHostController.handToMiniApp(result: PreparedMessageResult) {
+    val miniApp = currentBackStackEntry?.takeIf { it.destination.hasRoute<MiniAppRoute>() } ?: return
+    miniApp.savedStateHandle[PreparedMessageResult.KEY] = result.toSaved()
 }
 
 /**
