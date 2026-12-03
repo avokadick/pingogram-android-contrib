@@ -81,6 +81,7 @@ private val PARSERS: Map<String, Parser> =
         "web_app_open_invoice" to { MiniAppEvent.OpenInvoice(it.getString("slug")) },
         "web_app_check_location" to { _ -> MiniAppEvent.Location(request = false) },
         "web_app_request_location" to { _ -> MiniAppEvent.Location(request = true) },
+        "web_app_open_location_settings" to { _ -> MiniAppEvent.OpenLocationSettings },
     )
 
 /** The popup, or null where a button is invalid, there are not one to three of them, or there is no message. */

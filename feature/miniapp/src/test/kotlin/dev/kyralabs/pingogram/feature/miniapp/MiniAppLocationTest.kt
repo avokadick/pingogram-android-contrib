@@ -16,15 +16,19 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 
 /**
- * A page asking for the location (`docs/adr/0044-mini-apps.md` point 6): decided by the user's answer for the bot,
- * Android's permission only after "Allow", one lookup at a time, only in front, and no location wherever it cannot be
- * given (Robolectric for `org.json`).
+ * A page asking for the location (`docs/adr/0044-mini-apps.md` point 6): one answer kept per bot, a dismissal asked
+ * again only right after a tap, Android's permission only after "Allow", one lookup at a time, only in front, and no
+ * location wherever it cannot be given (Robolectric for `org.json`).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -33,9 +37,11 @@ class MiniAppLocationTest {
     private val device = FakeDeviceLocationRepository()
     private val effects = mutableListOf<MiniAppEffect>()
     private val screen = FakeScreen()
+    private val clock = TestTimeSource()
+    private val taps = MiniAppTaps(clock)
 
     private fun TestScope.location(scope: CoroutineScope = backgroundScope) =
-        MiniAppLocation(BOT, MiniAppAccess(consents, device), scope, screen) { effects += it }
+        MiniAppLocation(BOT, MiniAppAccess(consents, device), scope, screen, taps) { effects += it }
 
     private fun MiniAppLocation.request() = handle(MiniAppEvent.Location(request = true))
 
@@ -66,7 +72,24 @@ class MiniAppLocationTest {
         }
 
     @Test
-    fun `the answer kept for the bot decides - Allow looks up one fix, Don't allow is no location`() =
+    fun `never asked, Allow is kept for the bot, and the page gets one fix`() =
+        runTest {
+            val location = location()
+            location.request()
+            runCurrent()
+            assertTrue(screen.question)
+
+            location.answered(true)
+            val fix = found()
+
+            assertEquals(true, consents.locationAnswers[BOT])
+            assertFalse(screen.question)
+            assertEquals(listOf(answer(fix)), effects)
+            assertEquals(0, device.searching)
+        }
+
+    @Test
+    fun `a kept answer is not asked again - Allow looks up, Don't allow is no location`() =
         runTest {
             consents.locationAnswers[BOT] = true
             location().request()
@@ -76,19 +99,108 @@ class MiniAppLocationTest {
             runCurrent()
 
             assertEquals(listOf(answer(fix), answer(null)), effects)
+            assertEquals(0, screen.shown)
             assertEquals(1, device.searches)
-            assertEquals(0, device.searching)
         }
 
     @Test
-    fun `with no answer for the bot yet, the page hears no location and nothing is looked up`() =
+    fun `Don't allow is kept and is no location`() =
         runTest {
+            val location = location()
+            location.request()
+            runCurrent()
+            location.answered(false)
+            runCurrent()
+
+            assertEquals(false, consents.locationAnswers[BOT])
+            assertEquals(listOf(answer(null)), effects)
+            assertEquals(0, device.searches)
+        }
+
+    @Test
+    fun `a dismissal is no location and keeps nothing - asked again only within 10 s of a tap`() =
+        runTest {
+            val location = location()
+            location.request()
+            runCurrent()
+            location.answered(null)
+            runCurrent()
+            assertNull(consents.locationAnswers[BOT])
+
+            location.request()
+            runCurrent()
+            taps.tapped()
+            clock += 11.seconds
+            location.request()
+            runCurrent()
+            assertEquals(1, screen.shown)
+
+            taps.tapped()
+            clock += 10.seconds
+            location.request()
+            runCurrent()
+
+            assertEquals(2, screen.shown)
+            assertEquals(List(3) { answer(null) }, effects)
+        }
+
+    @Test
+    fun `while another question shows, the page hears no location and nothing is asked`() =
+        runTest {
+            screen.other = true
+
             location().request()
             runCurrent()
 
+            assertEquals(0, screen.shown)
             assertEquals(listOf(answer(null)), effects)
-            assertEquals(0, device.searches)
-            assertTrue(screen.permissions.isEmpty())
+            assertNull(consents.locationAnswers[BOT])
+        }
+
+    @Test
+    fun `the page opens the settings only within 10 s of a tap, the menu always - a dismissal keeps the answer`() =
+        runTest {
+            consents.locationAnswers[BOT] = false
+            val location = location()
+            location.handle(MiniAppEvent.OpenLocationSettings)
+            taps.tapped()
+            clock += 11.seconds
+            location.handle(MiniAppEvent.OpenLocationSettings)
+            runCurrent()
+            assertEquals(0, screen.shown)
+
+            taps.tapped()
+            location.handle(MiniAppEvent.OpenLocationSettings)
+            runCurrent()
+            location.answered(true)
+            runCurrent()
+            assertEquals(true, consents.locationAnswers[BOT])
+
+            location.change()
+            runCurrent()
+            location.answered(null)
+            runCurrent()
+
+            assertEquals(2, screen.shown)
+            assertEquals(true, consents.locationAnswers[BOT])
+            assertTrue(effects.isEmpty())
+        }
+
+    @Test
+    fun `the menu item shows once the bot asked, now or in an earlier Mini App`() =
+        runTest {
+            location().handle(MiniAppEvent.Location(request = false))
+            runCurrent()
+            assertEquals(0, screen.asked)
+
+            location().request()
+            runCurrent()
+            assertEquals(1, screen.asked)
+
+            consents.locationAnswers[BOT] = false
+            location()
+            runCurrent()
+            assertEquals(2, screen.asked)
         }
 
     @Test
@@ -176,17 +288,14 @@ class MiniAppLocationTest {
         }
 
     @Test
-    fun `until stopped, a lookup and a permission request run on, as through a rotation`() =
+    fun `until stopped, an open question and a lookup run on, as through a rotation`() =
         runTest {
-            consents.locationAnswers[BOT] = true
-            device.access = LocationAccess.None
             val location = location()
             location.request()
             advanceTimeBy(GIVE_UP_MILLIS)
-            assertEquals(listOf(true), screen.permissions)
+            assertTrue(screen.question)
 
-            device.access = LocationAccess.Precise
-            location.permissionAnswered()
+            location.answered(true)
             runCurrent()
             advanceTimeBy(SETTLE_MILLIS / 2)
             val fix = found()
@@ -212,19 +321,25 @@ class MiniAppLocationTest {
         }
 
     @Test
-    fun `stopped, Android's permission request closes, and the page hears there is no location`() =
+    fun `stopped, an open question or permission request closes, keeps nothing, and the page hears no location`() =
         runTest {
-            consents.locationAnswers[BOT] = true
-            device.access = LocationAccess.None
             val location = location()
             location.request()
             runCurrent()
+            location.stop()
+            runCurrent()
+            assertFalse(screen.question)
+            assertNull(consents.locationAnswers[BOT])
 
+            consents.locationAnswers[BOT] = true
+            device.access = LocationAccess.None
+            location.request()
+            runCurrent()
             location.stop()
             runCurrent()
 
             assertEquals(listOf(true, false), screen.permissions)
-            assertEquals(listOf(answer(null)), effects)
+            assertEquals(listOf(answer(null), answer(null)), effects)
             assertEquals(0, device.searches)
         }
 
@@ -242,9 +357,25 @@ class MiniAppLocationTest {
             assertEquals(0, device.searching)
         }
 
+    /** The screen, with one question at a time; [other] another question showing. */
     private class FakeScreen : MiniAppLocation.Screen {
+        var question = false
+        var other = false
+        var shown = 0
+        var asked = 0
         val permissions = mutableListOf<Boolean>()
         val notices = mutableListOf<NoLocationReason>()
+
+        override fun showQuestion(): Boolean {
+            if (question || other) return false
+            question = true
+            shown++
+            return true
+        }
+
+        override fun hideQuestion() {
+            question = false
+        }
 
         override fun askPermission(asks: Boolean) {
             permissions += asks
@@ -252,6 +383,10 @@ class MiniAppLocationTest {
 
         override fun noLocation(reason: NoLocationReason) {
             notices += reason
+        }
+
+        override fun asked() {
+            asked++
         }
     }
 

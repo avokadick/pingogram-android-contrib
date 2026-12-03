@@ -140,6 +140,7 @@ class MiniAppEventParserTest {
         assertEquals(MiniAppEvent.Unsupported(null), parse("web_app_share_to_story", """{"media_url":"https://a"}"""))
         assertEquals(MiniAppEvent.OpenInvoice("abc"), parse("web_app_open_invoice", "{\"slug\":\"abc\"}"))
         assertEquals(MiniAppEvent.Location(request = true), parse("web_app_request_location"))
+        assertEquals(MiniAppEvent.OpenLocationSettings, parse("web_app_open_location_settings"))
     }
 
     @Test

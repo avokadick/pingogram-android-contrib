@@ -128,6 +128,9 @@ sealed interface MiniAppEvent {
         val request: Boolean,
     ) : MiniAppEvent
 
+    /** `web_app_open_location_settings`: the page asks to change the user's location answer for its bot. */
+    data object OpenLocationSettings : MiniAppEvent
+
     /** A request in [MiniAppRefusals], answered at once with [answer] where the page waits for one. */
     data class Unsupported(
         val answer: MiniAppAnswer?,

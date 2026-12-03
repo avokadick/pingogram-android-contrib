@@ -10,8 +10,9 @@ import dev.kyralabs.pingogram.feature.miniapp.bridge.PageAnswers
 /**
  * The screen after page event [event] (https://core.telegram.org/api/web-events). Whatever the page waits for is
  * answered: refusals with their documented answer, an invoice unpaid with a snackbar, no location (ADR 0044 point 6).
- * Inline queries and prepared messages do nothing yet. A web link opens only if it is `https` or `http`; a Telegram
- * link, data, custom methods, write access and the phone number are the view model's ([MiniAppRequests]).
+ * Inline queries, prepared messages and the location settings do nothing yet. A web link opens only if it is `https`
+ * or `http`; a Telegram link, data, custom methods, write access and the phone number are the view model's
+ * ([MiniAppRequests]).
  */
 internal fun MiniAppChrome.after(event: MiniAppEvent): PageUpdate =
     when (event) {
@@ -55,6 +56,7 @@ internal fun MiniAppChrome.after(event: MiniAppEvent): PageUpdate =
         MiniAppEvent.RequestPhone,
         is MiniAppEvent.SwitchInlineQuery,
         is MiniAppEvent.SendPreparedMessage,
+        MiniAppEvent.OpenLocationSettings,
         -> PageUpdate(this)
     }
 

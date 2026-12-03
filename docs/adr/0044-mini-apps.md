@@ -132,16 +132,19 @@ Their behavior informs this record; no code is taken from them.
      downloads (`checkWebAppFileDownload`) come later.
    - **Location** (owner, 2026-12-02): the WebView's geolocation off; `web_app_request_location` asks the user in
      Pingogram's dialog, "Allow" or "Don't allow", and both answers are kept per bot and account beside the first-open
-     consent (gone at logout), so `location_checked` reports `access_requested` and `access_granted` as they are.
-     Once the bot has asked, the Mini App's ⋮ menu has "Location" to change the answer; `web_app_open_location_settings`
-     opens the same choice only within 10 s of a tap in the page, and is ignored otherwise. Only after "Allow", Android's
-     two location permissions are asked together as sharing a location asks (ADR 0006, no new permission); refused,
-     the page hears `available: false`, and with approximate access only, the approximate fix is sent. One fix through
+     consent (gone at logout), so `location_checked` reports `access_requested` and `access_granted` as they are. A
+     dismissal answers no location and keeps nothing; after one, the dialog shows again in that Mini App only for a
+     request within 10 s of a tap in the page, otherwise the page hears `available: false` at once. Once the bot has
+     asked, the Mini App's ⋮ menu has "Location" to change the answer; `web_app_open_location_settings` opens the same
+     choice only within 10 s of a tap in the page, and is ignored otherwise. Only after "Allow", Android's two location
+     permissions are asked together as sharing a location asks (ADR 0006, no new permission); refused, the page hears
+     `available: false`, and with approximate access only, the approximate fix is sent. One fix through
      `DeviceLocationRepository.locate()`: the first within 50 m, else the best within 10 s; none within 30 s, or the
      location turned off, answers `available: false` with a snackbar saying why. The fix's own horizontal accuracy goes
      with it. One lookup at a time per Mini App (a request during one gets its result), only while the Mini App is in
-     front: closing it or leaving the app cancels the lookup. Never continuous, never in the background. Camera and
-     microphone requests from the page are refused; the QR scanner popup answers closed.
+     front: closing it or leaving the app cancels the lookup or the open question, and the page still hears
+     `available: false`; a configuration change (rotation, dark mode, resize) cancels nothing. Never continuous, never
+     in the background. Camera and microphone requests from the page are refused; the QR scanner popup answers closed.
    - **Clipboard**: reading always answers empty (Pingogram's bots are not on Telegram's list).
    - **Links**: Telegram links go through `getInternalLinkType` with the Mini App kept open; other links open in the
      browser only after the user tapped in the page, `https` and `http` only.
