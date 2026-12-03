@@ -109,6 +109,11 @@ internal class MiniAppRequests(
             MiniAppQuestion.Phone -> {
                 act(yes, MiniAppUserAction.SharePhone, RequestAnswers::phoneRequested)
             }
+
+            // MiniAppLocation asks this one, never these requests.
+            MiniAppQuestion.Location -> {
+                return
+            }
         }
     }
 

@@ -27,6 +27,11 @@
     <string name="miniapp_no_inline_mode">This bot has no inline mode, so nothing was added to the chat.</string>
     <!-- Snackbar: a Mini App asked to share a message its bot prepared, of a kind Pingogram cannot show yet. -->
     <string name="miniapp_prepared_message_unsupported">Pingogram can\'t show this message yet, so it wasn\'t sent.</string>
+    <string name="miniapp_location_title">Let %1$s know your location?</string>
+    <string name="miniapp_location_body">%1$s\'s Mini App will get your location each time it asks while it\'s open, never in the background.</string>
+    <string name="miniapp_dont_allow">Don\'t allow</string>
+    <string name="miniapp_location_off">Your device\'s location is off, so the Mini App didn\'t get it.</string>
+    <string name="miniapp_no_location_fix">Pingogram couldn\'t find your location, so the Mini App didn\'t get it.</string>
     <string name="miniapp_no_payments">Pingogram doesn\'t take payments, so this payment was cancelled.</string>
     <string name="miniapp_link_unavailable">Pingogram can\'t open this link.</string>
     <string name="miniapp_consent_title">Open %1$s?</string>

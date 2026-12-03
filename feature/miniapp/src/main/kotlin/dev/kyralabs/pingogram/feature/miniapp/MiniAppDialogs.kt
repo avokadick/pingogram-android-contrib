@@ -1,5 +1,6 @@
 package dev.kyralabs.pingogram.feature.miniapp
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AlertDialog
@@ -75,29 +76,50 @@ internal fun MiniAppCloseDialog(
 
 /**
  * What the page of bot [botName]'s Mini App asks to do for the user ([question]), which happens only on "Allow" or
- * "Share" ([onAnswer] true); "Cancel" or a dismissal answers false.
+ * "Share" ([onAnswer] true); "Cancel" or "Don't allow" answers false, a dismissal null.
  */
 @Composable
 internal fun MiniAppQuestionDialog(
     question: MiniAppQuestion,
     botName: String,
-    onAnswer: (Boolean) -> Unit,
+    onAnswer: (Boolean?) -> Unit,
 ) {
-    val (title, body, confirm) =
+    val texts =
         when (question) {
             MiniAppQuestion.WriteAccess -> {
-                Triple(R.string.miniapp_write_access_title, R.string.miniapp_write_access_body, R.string.miniapp_allow)
+                QuestionTexts(
+                    R.string.miniapp_write_access_title,
+                    R.string.miniapp_write_access_body,
+                    R.string.miniapp_allow,
+                )
             }
 
             MiniAppQuestion.Phone -> {
-                Triple(R.string.miniapp_phone_title, R.string.miniapp_phone_body, R.string.miniapp_share_phone)
+                QuestionTexts(R.string.miniapp_phone_title, R.string.miniapp_phone_body, R.string.miniapp_share_phone)
+            }
+
+            MiniAppQuestion.Location -> {
+                QuestionTexts(
+                    R.string.miniapp_location_title,
+                    R.string.miniapp_location_body,
+                    R.string.miniapp_allow,
+                    R.string.miniapp_dont_allow,
+                )
             }
         }
     AlertDialog(
-        onDismissRequest = { onAnswer(false) },
-        title = { Text(stringResource(title, botName)) },
-        text = { Text(stringResource(body, botName)) },
-        confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(stringResource(confirm)) } },
-        dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text(stringResource(R.string.miniapp_cancel)) } },
+        onDismissRequest = { onAnswer(null) },
+        title = { Text(stringResource(texts.title, botName)) },
+        text = { Text(stringResource(texts.body, botName)) },
+        confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(stringResource(texts.confirm)) } },
+        dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text(stringResource(texts.refuse)) } },
     )
 }
+
+/** The question's strings: its [title] and [body] name the bot; then its buttons. */
+private data class QuestionTexts(
+    @param:StringRes val title: Int,
+    @param:StringRes val body: Int,
+    @param:StringRes val confirm: Int,
+    @param:StringRes val refuse: Int = R.string.miniapp_cancel,
+)

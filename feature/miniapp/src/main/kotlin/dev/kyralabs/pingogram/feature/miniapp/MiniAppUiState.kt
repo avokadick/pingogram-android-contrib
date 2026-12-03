@@ -10,6 +10,10 @@ data class MiniAppUiState(
     val page: MiniAppPage = MiniAppPage.Loading,
     val chrome: MiniAppChrome = MiniAppChrome(),
     val question: MiniAppQuestion? = null,
+    /** Whether Android's location permission is to be asked for, after the user allowed a bot the location. */
+    val asksLocationPermission: Boolean = false,
+    /** Whether the bot asked for the location, now or before: the ⋮ menu then has "Location". */
+    val showsLocationItem: Boolean = false,
 )
 
 /** What the page asked to do for the user, which waits for the user's answer in Pingogram's own dialog. */
@@ -20,6 +24,9 @@ sealed interface MiniAppQuestion {
 
     /** Whether to send the bot the user's phone number, as their contact in its chat (`web_app_request_phone`). */
     data object Phone : MiniAppQuestion
+
+    /** Whether the bot's Mini App may know the user's location, each time it asks (`web_app_request_location`). */
+    data object Location : MiniAppQuestion
 }
 
 /** The page itself: its address being asked for, the page, or why it does not open. */

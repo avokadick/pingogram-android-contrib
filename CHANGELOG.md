@@ -19,7 +19,9 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   switch to its bot's inline mode: it closes, and "@bot query" waits in the message field of its chat, or of a chat
   you pick, never sent by itself. When a Mini App asks for a file, you pick it in Android's photo or file picker, and
   only the files you pick reach it. A Mini App can offer a message its bot prepared: Pingogram shows it with the
-  chats it may go to, and sends it only to the one you pick, after you tap "Send".
+  chats it may go to, and sends it only to the one you pick, after you tap "Send". When a Mini App asks for your
+  location, Pingogram asks you once for that bot, and only "Allow" lets it get your location, once per request, while
+  it's open.
 - Without Google's services: Settings → Notifications → Push through UnifiedPush wakes Pingogram for new messages
   through a push app such as ntfy, instead of keeping a connection open.
 - Settings → Notifications → Send test notification checks that push notifications reach you on your current network.

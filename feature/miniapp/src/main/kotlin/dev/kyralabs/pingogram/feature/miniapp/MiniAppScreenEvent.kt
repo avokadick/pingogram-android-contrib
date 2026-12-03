@@ -38,10 +38,25 @@ sealed interface MiniAppScreenEvent {
         val button: PageButton,
     ) : MiniAppScreenEvent
 
-    /** The user's answer to [MiniAppUiState.question]: [yes] for "Allow", false for "Cancel" or a dismissal. */
+    /**
+     * The user's answer to [MiniAppUiState.question]: [yes] true for "Allow", false for "Cancel" or "Don't allow", null
+     * for a dismissal.
+     */
     data class Answer(
-        val yes: Boolean,
+        val yes: Boolean?,
     ) : MiniAppScreenEvent
+
+    /** What the screen tells the page's location handler ([MiniAppLocation]). */
+    sealed interface ForLocation : MiniAppScreenEvent
+
+    /** Android answered the location permission request ([MiniAppUiState.asksLocationPermission]). */
+    data object LocationPermissionAnswered : ForLocation
+
+    /**
+     * The Mini App left the front: closed, or the app in the background, but not its activity recreated for a
+     * configuration change. The location is no longer looked for.
+     */
+    data object Background : ForLocation
 
     /** The page's popup closed by its button [buttonId], or dismissed (null). */
     data class PopupClosed(

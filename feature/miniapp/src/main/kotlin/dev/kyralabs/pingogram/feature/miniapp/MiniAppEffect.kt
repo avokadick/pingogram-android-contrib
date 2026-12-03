@@ -74,6 +74,12 @@ sealed interface MiniAppEffect {
         val notice: String,
     ) : MiniAppEffect
 
+    /** The page asked for the location with the device's location turned off: a snackbar saying so. */
+    data object LocationOff : MiniAppEffect
+
+    /** No location was found in time for the page: a snackbar saying so. */
+    data object NoLocationFix : MiniAppEffect
+
     /** What the page asked of Telegram failed ([error]): a snackbar, and the Mini App stays open. */
     data class Failed(
         val error: DomainError,

@@ -22,10 +22,6 @@ object MiniAppRefusals {
 
     /** An invoice is always closed unpaid: Pingogram takes no payments. */
     fun invoiceCancelled(slug: String) = MiniAppAnswer("invoice_closed", mapOf("slug" to slug, "status" to "cancelled"))
-
-    /** No location: the answer to both requests until the user allows it (ADR 0006, platform location). */
-    fun locationUnavailable(request: Boolean) =
-        MiniAppAnswer(if (request) "location_requested" else "location_checked", mapOf("available" to false))
 }
 
 private val ANSWERS: Map<String, (JSONObject) -> MiniAppAnswer?> =

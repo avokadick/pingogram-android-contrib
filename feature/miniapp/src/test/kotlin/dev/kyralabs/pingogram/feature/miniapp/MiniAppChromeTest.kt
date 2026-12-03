@@ -99,10 +99,9 @@ class MiniAppChromeTest {
             listOf(MiniAppEffect.Answer(MiniAppRefusals.invoiceCancelled("abc")), MiniAppEffect.NoPayments),
             invoice,
         )
-        val location = chrome.after(MiniAppEvent.Location(request = true)).answers()
-        assertEquals(listOf(MiniAppRefusals.locationUnavailable(request = true)), location)
-        // The phone number is the view model's: it asks the user (MiniAppRequestsTest).
+        // The phone number and the location are the view model's (MiniAppRequestsTest, MiniAppLocationTest).
         assertTrue(chrome.after(MiniAppEvent.RequestPhone).effects.isEmpty())
+        assertTrue(chrome.after(MiniAppEvent.Location(request = true)).effects.isEmpty())
         assertTrue(chrome.after(MiniAppEvent.Unsupported(answer = null)).effects.isEmpty())
     }
 

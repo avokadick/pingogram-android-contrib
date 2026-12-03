@@ -39,7 +39,8 @@ internal class MiniAppRouteActions(
     val haptic: (HapticFeedbackType) -> Unit,
     /**
      * The snackbar of [MiniAppEffect.NoPayments], [MiniAppEffect.LinkUnavailable], [MiniAppEffect.NoInlineMode],
-     * [MiniAppEffect.Failed], [MiniAppEffect.PreparedMessageUnsupported] or [MiniAppEffect.PreparedMessageFailed].
+     * [MiniAppEffect.LocationOff], [MiniAppEffect.NoLocationFix], [MiniAppEffect.Failed],
+     * [MiniAppEffect.PreparedMessageUnsupported] or [MiniAppEffect.PreparedMessageFailed].
      */
     val snackbar: (MiniAppEffect) -> Unit,
     /**
@@ -69,6 +70,8 @@ internal fun MiniAppPageHost.handle(
     MiniAppEffect.NoPayments,
     MiniAppEffect.LinkUnavailable,
     MiniAppEffect.NoInlineMode,
+    MiniAppEffect.LocationOff,
+    MiniAppEffect.NoLocationFix,
     is MiniAppEffect.Failed,
     MiniAppEffect.PreparedMessageUnsupported,
     is MiniAppEffect.PreparedMessageFailed,

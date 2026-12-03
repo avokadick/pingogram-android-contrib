@@ -21,6 +21,7 @@ import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.core.navigation.PreparedMessageResult
 import dev.kyralabs.pingogram.core.navigation.PreparedMessageRoute
 import dev.kyralabs.pingogram.core.navigation.SwitchInlineRoute
+import dev.kyralabs.pingogram.core.testing.FakeDeviceLocationRepository
 import dev.kyralabs.pingogram.core.testing.FakeMiniAppConsentRepository
 import dev.kyralabs.pingogram.core.testing.FakeMiniAppRepository
 import dev.kyralabs.pingogram.feature.miniapp.bridge.HapticFeedback
@@ -56,6 +57,7 @@ class MiniAppViewModelTest {
     /** Agreed to already, so the other tests open at once; the asking tests forget it. */
     private val consents = FakeMiniAppConsentRepository().apply { confirmed += BOT }
     private val bots = FakeBotInfoRepository()
+    private val device = FakeDeviceLocationRepository()
 
     /** The bot as [MiniAppBots] reads it: one with inline mode. */
     private var bot: Outcome<User> = Outcome.Success(inlineBot())
@@ -76,7 +78,7 @@ class MiniAppViewModelTest {
         source: MiniAppSource = MiniAppSource.Button,
         appScope: CoroutineScope = backgroundScope,
         route: MiniAppRoute = MiniAppRoute(BOT, CHAT, source.name, url = BUTTON_URL),
-    ) = MiniAppViewModel(route, repository, links, consents, MiniAppBots(bots) { bot }, appScope)
+    ) = MiniAppViewModel(route, repository, links, MiniAppAccess(consents, device), MiniAppBots(bots) { bot }, appScope)
         .also { created += it }
 
     private fun TestScope.started(source: MiniAppSource = MiniAppSource.Button) =
@@ -219,7 +221,7 @@ class MiniAppViewModelTest {
                     MiniAppRoute(BOT, CHAT, MiniAppSource.Button.name, url = BUTTON_URL),
                     repository,
                     links,
-                    consents,
+                    MiniAppAccess(consents, device),
                     MiniAppBots(bots) { bot },
                     backgroundScope,
                     savedState,

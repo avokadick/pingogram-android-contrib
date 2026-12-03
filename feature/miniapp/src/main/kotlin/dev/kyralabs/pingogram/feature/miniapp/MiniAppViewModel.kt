@@ -12,7 +12,6 @@ import dev.kyralabs.pingogram.core.domain.model.MiniAppOptions
 import dev.kyralabs.pingogram.core.domain.model.MiniAppTheme
 import dev.kyralabs.pingogram.core.domain.model.MiniAppUrl
 import dev.kyralabs.pingogram.core.domain.repository.LinkRepository
-import dev.kyralabs.pingogram.core.domain.repository.MiniAppConsentRepository
 import dev.kyralabs.pingogram.core.domain.repository.MiniAppRepository
 import dev.kyralabs.pingogram.core.navigation.MiniAppRoute
 import dev.kyralabs.pingogram.feature.miniapp.bridge.MiniAppEvent
@@ -43,7 +42,7 @@ class MiniAppViewModel internal constructor(
     private val route: MiniAppRoute,
     private val repository: MiniAppRepository,
     private val links: LinkRepository,
-    private val consents: MiniAppConsentRepository,
+    private val access: MiniAppAccess,
     bots: MiniAppBots,
     private val applicationScope: CoroutineScope,
     savedState: SavedStateHandle? = null,
@@ -53,14 +52,14 @@ class MiniAppViewModel internal constructor(
         savedStateHandle: SavedStateHandle,
         repository: MiniAppRepository,
         links: LinkRepository,
-        consents: MiniAppConsentRepository,
+        access: MiniAppAccess,
         bots: MiniAppBots,
         @ApplicationScope applicationScope: CoroutineScope,
     ) : this(
         savedStateHandle.toRoute<MiniAppRoute>(),
         repository,
         links,
-        consents,
+        access,
         bots,
         applicationScope,
         savedStateHandle,
@@ -69,7 +68,7 @@ class MiniAppViewModel internal constructor(
     private val source =
         checkNotNull(MiniAppSource.entries.firstOrNull { it.name == route.source }) { "No source ${route.source}" }
 
-    private val asking = MiniAppAsking(route, source, repository, consents, bots)
+    private val asking = MiniAppAsking(route, source, repository, access.consents, bots)
 
     /** Whether the user agreed in this screen, and let the bot write to them ([allowsWriteAccess]). */
     private var agreed = false
@@ -84,12 +83,21 @@ class MiniAppViewModel internal constructor(
     private val effectChannel = Channel<MiniAppEffect>(Channel.BUFFERED)
     val effects: Flow<MiniAppEffect> = effectChannel.receiveAsFlow()
 
-    /** The one question the screen shows, for [requests]. */
+    /** The one question the screen shows, for [requests] and [location]. */
     private val questions = MiniAppQuestions { question -> mutableUiState.update { it.copy(question = question) } }
 
     /** Data and custom methods; after [effectChannel], whose reference it keeps. */
     private val requests =
         MiniAppRequests(route, repository, viewModelScope, effectChannel::trySend, ::close, questions)
+
+    /** The user's taps in the page, for what the page may do only right after one. */
+    private val taps = MiniAppTaps()
+
+    /** The page's location; after [effectChannel] too. */
+    private val location =
+        MiniAppLocationScreen(questions, mutableUiState) { effectChannel.trySend(it) }.let { screen ->
+            MiniAppLocation(route.botUserId, access, viewModelScope, screen, taps) { effectChannel.trySend(it) }
+        }
 
     /** The page's inline query switch, which ends the launch as the Mini App leaves; after [effectChannel] too. */
     private val inlineSwitch =
@@ -143,7 +151,8 @@ class MiniAppViewModel internal constructor(
 
                     requests.handle(event.event) ||
                         inlineSwitch.handle(event.event) ||
-                        preparedMessages.handle(event.event) -> Unit
+                        preparedMessages.handle(event.event) ||
+                        location.handle(event.event) -> Unit
 
                     else -> apply(uiState.value.chrome.after(event.event))
                 }
@@ -154,7 +163,12 @@ class MiniAppViewModel internal constructor(
             }
 
             is MiniAppScreenEvent.Answer -> {
-                requests.answer(event.yes)
+                requests.answer(event.yes == true)
+                location.answered(event.yes)
+            }
+
+            is MiniAppScreenEvent.ForLocation -> {
+                location.on(event)
             }
 
             is MiniAppScreenEvent.PopupClosed -> {
@@ -256,7 +270,7 @@ class MiniAppViewModel internal constructor(
         if (uiState.value.page !is MiniAppPage.Asking) return
         agreed = true
         allowsWriteAccess = allowWriteAccess
-        viewModelScope.launch { consents.confirm(route.botUserId) }
+        viewModelScope.launch { access.consents.confirm(route.botUserId) }
         theme?.let(::load)
     }
 

@@ -4,6 +4,7 @@ import android.content.res.Resources
 import android.os.SystemClock
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +48,9 @@ import kotlinx.coroutines.launch
  * link opens in the browser only within a second of the user's tap in the page, a Telegram link's target through
  * [onOpenLinkTarget] above the Mini App. [onClose] leaves the screen once the Mini App closed; [onSwitchInline] leaves
  * it for an inline query switch, "@bot query" going into the composer of chat `chatId`, or of the chat the user picks
- * where it is null; [onOpenPreparedMessage] opens the sheet of a prepared message above it.
+ * where it is null; [onOpenPreparedMessage] opens the sheet of a prepared message above it. Android's location
+ * permission is asked here once the user allowed the bot the location, and the location is not looked for once the
+ * Mini App leaves the front, a configuration change aside.
  */
 @Composable
 internal fun MiniAppScreenRoute(
@@ -75,6 +78,13 @@ internal fun MiniAppScreenRoute(
     LaunchedEffect(theme, host.webView) { host.send(PageAnswers.themeChanged(theme)) }
     LaunchedEffect(host.height, host.webView) { host.send(measured(Requested.Viewport, host.height, density, theme)) }
     BackHandler { viewModel.onEvent(MiniAppScreenEvent.Back) }
+    val activity = LocalActivity.current
+    MiniAppLeaveEffect({ activity?.isChangingConfigurations == true }) {
+        viewModel.onEvent(MiniAppScreenEvent.Background)
+    }
+    MiniAppLocationPermission(state.asksLocationPermission) {
+        viewModel.onEvent(MiniAppScreenEvent.LocationPermissionAnswered)
+    }
 
     MiniAppScreen(
         state = state,
@@ -142,7 +152,7 @@ private fun routeActions(
 
 /**
  * What the snackbar of [effect] says: no payments, a link Pingogram does not open, no inline mode, a prepared message
- * Pingogram cannot show, or what failed.
+ * Pingogram cannot show, no location for the page, or what failed.
  */
 private fun snackbarText(
     effect: MiniAppEffect,
@@ -153,6 +163,8 @@ private fun snackbarText(
         MiniAppEffect.NoPayments -> resources.getString(R.string.miniapp_no_payments)
         MiniAppEffect.LinkUnavailable -> resources.getString(R.string.miniapp_link_unavailable)
         MiniAppEffect.NoInlineMode -> resources.getString(R.string.miniapp_no_inline_mode)
+        MiniAppEffect.LocationOff -> resources.getString(R.string.miniapp_location_off)
+        MiniAppEffect.NoLocationFix -> resources.getString(R.string.miniapp_no_location_fix)
         is MiniAppEffect.Failed -> errorMessage(resources, effect.error, showDetails)
         MiniAppEffect.PreparedMessageUnsupported -> resources.getString(R.string.miniapp_prepared_message_unsupported)
         is MiniAppEffect.PreparedMessageFailed -> effect.notice

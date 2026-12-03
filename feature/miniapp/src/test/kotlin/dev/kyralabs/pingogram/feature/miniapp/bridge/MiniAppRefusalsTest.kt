@@ -82,11 +82,8 @@ class MiniAppRefusalsTest {
     }
 
     @Test
-    fun `an invoice is always closed unpaid, and there is no location`() {
+    fun `an invoice is always closed unpaid`() {
         assertEquals("{\"slug\":\"abc\",\"status\":\"cancelled\"}", MiniAppRefusals.invoiceCancelled("abc").json)
         assertEquals("invoice_closed", MiniAppRefusals.invoiceCancelled("abc").eventType)
-        assertEquals("{\"available\":false}", MiniAppRefusals.locationUnavailable(request = true).json)
-        assertEquals("location_requested", MiniAppRefusals.locationUnavailable(request = true).eventType)
-        assertEquals("location_checked", MiniAppRefusals.locationUnavailable(request = false).eventType)
     }
 }
