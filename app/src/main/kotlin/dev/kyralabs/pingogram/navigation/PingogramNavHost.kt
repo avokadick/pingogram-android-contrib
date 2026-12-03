@@ -121,6 +121,7 @@ internal fun PingogramNavHost(
     val startSignedIn = rememberSaveable { uiState == MainActivityUiState.SignedIn }
     // Read by the callbacks when they run, so the graph is not built again as the window changes.
     val besideList = rememberChatBesideList()
+    CloseChatTraceStart(navController)
     NavHost(
         navController = navController,
         startDestination = if (startSignedIn) MainGraph else AuthRoute,

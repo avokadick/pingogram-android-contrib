@@ -79,6 +79,7 @@ internal fun ChatListRoute(
     // Read by the header alone: a count changing recomposes nothing else.
     val summary = viewModel.summary.collectAsStateWithLifecycle()
     ReportDrawnWhen { state.content is ChatListContent.Content || state.content is ChatListContent.Empty }
+    CloseChatTraceEffect()
     val rings = storyRings.uiState.collectAsStateWithLifecycle()
     val hasStories by remember(rings) { derivedStateOf { rings.value.rings.isNotEmpty() } }
     val currentOnOpenStory by rememberUpdatedState(onOpenStory)

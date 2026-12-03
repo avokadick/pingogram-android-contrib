@@ -514,8 +514,9 @@ from the first measurement on the owner's phone (`dumpsys meminfo` with one, two
 ## 9. Measurement & tooling
 
 - `benchmark/` module: `StartupBenchmark`, `ChatListScrollBenchmark`,
-  `ConversationScrollBenchmark`, `OpenChatBenchmark`, `SendMessageBenchmark`, `OpenMediaBenchmark`,
-  `CatchUpBenchmark`, `BookmarksScrollBenchmark`, `CallsAndStoriesBenchmark`, `ChatListIdleMemoryBenchmark`;
+  `ConversationScrollBenchmark`, `OpenChatBenchmark`, `CloseChatBenchmark`, `SendMessageBenchmark`,
+  `OpenMediaBenchmark`, `CatchUpBenchmark`, `BookmarksScrollBenchmark`, `CallsAndStoriesBenchmark`,
+  `ChatListIdleMemoryBenchmark`;
   generates Baseline Profiles.
   It drives `:app`'s `foss` flavor in two build types the Baseline Profile plugin adds:
   `benchmarkRelease` (R8 like `release`) for benchmarks and `nonMinifiedRelease` for profile
@@ -948,7 +949,7 @@ from the first measurement on the owner's phone (`dumpsys meminfo` with one, two
     (code not compiled yet, first text layouts, shaders), so the window stays as it is until a trace says which rows
     it composed. `chat-list-scroll.sql` now lists every `keepAroundItems` over 2 ms with when it ran and what ran
     inside it.
-- `androidx.tracing` sections: `openChat`, `applyUpdates`, `buildBubble`, `decodeSticker`.
+- `androidx.tracing` sections: `openChat`, `closeChat`, `applyUpdates`, `buildBubble`, `decodeSticker`.
 - Perfetto config committed under `tools/perfetto/`; `docs/adr/` records every budget change.
 - Video calls (`docs/adr/0019-video-and-group-calls-scope.md`): every remote frame crosses JNI as a new `byte[]`, about
   1.4 MB at 720p, 30 a second, and is copied once more into a direct buffer for WebRTC's renderer. The frame path has
