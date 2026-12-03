@@ -102,7 +102,12 @@ internal fun MiniAppScreenRoute(
                 modifier =
                     modifier
                         .onSizeChanged { host.height = it.height }
-                        .pointerInput(Unit) { awaitEachGesture { host.lastTap = awaitTap() } },
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                host.lastTap = awaitTap()
+                                viewModel.onEvent(MiniAppScreenEvent.Tapped)
+                            }
+                        },
             )
         },
     )

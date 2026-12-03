@@ -29,9 +29,13 @@ internal class MiniAppLocationScreen(
     override fun asked() = state.update { it.copy(showsLocationItem = true) }
 }
 
-/** Hands [event], the screen's about the location, to this handler. */
-internal fun MiniAppLocation.on(event: MiniAppScreenEvent.ForLocation) =
-    when (event) {
-        MiniAppScreenEvent.LocationPermissionAnswered -> permissionAnswered()
-        MiniAppScreenEvent.Background -> stop()
-    }
+/** Hands [event], the screen's about the location, to this handler; a tap goes to [taps]. */
+internal fun MiniAppLocation.on(
+    event: MiniAppScreenEvent.ForLocation,
+    taps: MiniAppTaps,
+) = when (event) {
+    MiniAppScreenEvent.Tapped -> taps.tapped()
+    MiniAppScreenEvent.LocationSettings -> change()
+    MiniAppScreenEvent.LocationPermissionAnswered -> permissionAnswered()
+    MiniAppScreenEvent.Background -> stop()
+}

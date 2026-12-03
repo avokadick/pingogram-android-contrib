@@ -147,6 +147,49 @@ class MiniAppViewModelLocationTest {
             }
         }
 
+    @Test
+    fun `within 10 seconds of a tap, the page may open the location question`() =
+        runTest {
+            consents.locationAnswers[BOT] = false
+            val viewModel = started()
+
+            viewModel.onEvent(MiniAppScreenEvent.Tapped)
+            viewModel.onEvent(MiniAppScreenEvent.Page(MiniAppEvent.OpenLocationSettings))
+            runCurrent()
+
+            assertEquals(MiniAppQuestion.Location, viewModel.uiState.value.question)
+        }
+
+    @Test
+    fun `without a tap, the page opening the location question is ignored`() =
+        runTest {
+            consents.locationAnswers[BOT] = false
+            val viewModel = started()
+
+            viewModel.onEvent(MiniAppScreenEvent.Page(MiniAppEvent.OpenLocationSettings))
+            runCurrent()
+
+            assertEquals(null, viewModel.uiState.value.question)
+        }
+
+    @Test
+    fun `the menu's Location asks again, and the new answer replaces the old one`() =
+        runTest {
+            consents.locationAnswers[BOT] = false
+            val viewModel = started()
+            assertTrue(viewModel.uiState.value.showsLocationItem)
+
+            viewModel.onEvent(MiniAppScreenEvent.LocationSettings)
+            runCurrent()
+            assertEquals(MiniAppQuestion.Location, viewModel.uiState.value.question)
+
+            viewModel.onEvent(MiniAppScreenEvent.Answer(yes = true))
+            runCurrent()
+
+            assertEquals(null, viewModel.uiState.value.question)
+            assertEquals(true, consents.locationAnswers[BOT])
+        }
+
     private object NoLinks : LinkRepository {
         override suspend fun resolve(link: String): Outcome<LinkTarget> = Outcome.Failure(DomainError.Network)
 

@@ -18,9 +18,9 @@ import org.robolectric.annotation.Config
 
 /**
  * Goldens of the Mini App screen (`docs/TESTING.md`) around an empty page: its buttons and the page's colors in light
- * and dark, full screen, the page's popup, the question whether to close, write access (and at 200%), the phone number
- * (and at 200%), asking before the first open (with and without a privacy policy, and at 200%), a failure, an insecure
- * address, and the page with buttons at 200% font scale. Brand colors.
+ * and dark, full screen, the page's popup, the question whether to close, write access, the phone number and the
+ * location (each also at 200%), asking before the first open (with and without a privacy policy, and at 200%), a
+ * failure, an insecure address, and the page with buttons at 200% font scale. Brand colors.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = COMPACT)
@@ -89,6 +89,14 @@ class MiniAppScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun phoneFontScale200() = capture(ThemeMode.Light, previewContent.copy(question = MiniAppQuestion.Phone))
+
+    /** The page asks for the location: Pingogram's own dialog, "Don't allow" as its refusal. */
+    @Test
+    fun locationLight() = capture(ThemeMode.Light, previewContent.copy(question = MiniAppQuestion.Location))
+
+    @Test
+    @Config(fontScale = 2f)
+    fun locationFontScale200() = capture(ThemeMode.Dark, previewContent.copy(question = MiniAppQuestion.Location))
 
     /** At 200% font scale (`REQUIREMENTS.md` §6.3): the title ellipsizes, the buttons grow and never clip. */
     @Test

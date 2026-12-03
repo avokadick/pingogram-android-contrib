@@ -49,6 +49,12 @@ sealed interface MiniAppScreenEvent {
     /** What the screen tells the page's location handler ([MiniAppLocation]). */
     sealed interface ForLocation : MiniAppScreenEvent
 
+    /** The user tapped the page: for 10 seconds, the page may open the location settings, or ask again. */
+    data object Tapped : ForLocation
+
+    /** The ⋮ menu's "Location" ([MiniAppUiState.showsLocationItem]): the user changes the bot's answer. */
+    data object LocationSettings : ForLocation
+
     /** Android answered the location permission request ([MiniAppUiState.asksLocationPermission]). */
     data object LocationPermissionAnswered : ForLocation
 

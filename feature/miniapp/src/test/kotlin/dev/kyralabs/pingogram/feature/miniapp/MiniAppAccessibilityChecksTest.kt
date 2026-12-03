@@ -46,6 +46,9 @@ class MiniAppAccessibilityChecksTest {
     fun closeQuestion() = check(previewContent.copy(chrome = previewContent.chrome.copy(asksToClose = true)))
 
     @Test
+    fun location() = check(previewContent.copy(question = MiniAppQuestion.Location, showsLocationItem = true))
+
+    @Test
     fun failed() = check(MiniAppUiState(MiniAppPage.Failed(DomainError.Network)))
 
     private fun check(state: MiniAppUiState) {

@@ -71,8 +71,10 @@ internal fun MiniAppScreen(
                     actions = {
                         MiniAppMenu(
                             showsSettings = chrome.showsSettingsButton,
+                            showsLocation = state.showsLocationItem,
                             onReload = onReload,
                             onSettings = { onEvent(MiniAppScreenEvent.Press(PageButton.Settings)) },
+                            onLocation = { onEvent(MiniAppScreenEvent.LocationSettings) },
                         )
                     },
                     colors =

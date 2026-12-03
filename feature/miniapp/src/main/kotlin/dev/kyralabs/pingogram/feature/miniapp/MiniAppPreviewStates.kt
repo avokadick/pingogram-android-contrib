@@ -13,7 +13,7 @@ import dev.kyralabs.pingogram.feature.miniapp.bridge.PageColor
 
 /**
  * The Mini App screen's states: loading, the page with its buttons, a failure, an insecure address, asking first, and
- * the page asking for write access.
+ * the page asking for write access and for the location.
  */
 internal class MiniAppPreviewStates : PreviewParameterProvider<MiniAppUiState> {
     override val values =
@@ -24,6 +24,7 @@ internal class MiniAppPreviewStates : PreviewParameterProvider<MiniAppUiState> {
             MiniAppUiState(MiniAppPage.Insecure),
             previewAsking,
             previewContent.copy(question = MiniAppQuestion.WriteAccess),
+            previewContent.copy(question = MiniAppQuestion.Location),
         )
 }
 

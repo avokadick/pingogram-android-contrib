@@ -168,7 +168,7 @@ class MiniAppViewModel internal constructor(
             }
 
             is MiniAppScreenEvent.ForLocation -> {
-                location.on(event)
+                location.on(event, taps)
             }
 
             is MiniAppScreenEvent.PopupClosed -> {

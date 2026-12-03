@@ -40,19 +40,25 @@ import dev.kyralabs.pingogram.feature.miniapp.bridge.PageButton
 import dev.kyralabs.pingogram.feature.miniapp.bridge.SecondaryButtonPosition
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
-/** "More options" (⋮) and its menu: "Reload", and the bot's "Settings" while the page has them. */
+/**
+ * "More options" (⋮) and its menu: "Reload", the bot's "Settings" while the page has them, and "Location" once the bot
+ * asked for it ([showsLocation]), to change the user's answer.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MiniAppMenu(
     showsSettings: Boolean,
+    showsLocation: Boolean,
     onReload: () -> Unit,
     onSettings: () -> Unit,
+    onLocation: () -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val items =
         listOfNotNull(
             Triple(R.string.miniapp_reload, UiR.drawable.ic_refresh, onReload),
             Triple(R.string.miniapp_settings, UiR.drawable.ic_settings, onSettings).takeIf { showsSettings },
+            Triple(R.string.miniapp_location, UiR.drawable.ic_location_on, onLocation).takeIf { showsLocation },
         )
     Box {
         IconButton(onClick = { open = true }, shapes = IconButtonDefaults.shapes()) {
