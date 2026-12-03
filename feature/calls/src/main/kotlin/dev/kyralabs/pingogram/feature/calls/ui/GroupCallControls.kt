@@ -37,22 +37,28 @@ import dev.kyralabs.pingogram.core.ui.theme.stateCrossfade
 import dev.kyralabs.pingogram.feature.calls.R
 import dev.kyralabs.pingogram.core.ui.R as UiR
 
-/** The call screen's panel, docked at the bottom: Mute or Raise hand, the audio route, and Leave. */
+/**
+ * The call screen's panel: Mute or Raise hand, the audio route, and Leave. [docked] at the bottom, the window's width
+ * with its top corners round; otherwise a card with all four, beside the participants in a window of compact height.
+ */
 @Composable
 internal fun Controls(
     state: GroupCallUiState.InCall,
     onEvent: (GroupCallEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    docked: Boolean = true,
 ) {
     val spacing = MaterialTheme.spacing
+    val corners = MaterialTheme.shapes.extraLarge
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize),
-        modifier = Modifier.fillMaxWidth(),
+        shape = if (docked) corners.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize) else corners,
+        modifier = if (docked) modifier.fillMaxWidth() else modifier,
     ) {
         Column(
             modifier =
                 Modifier
-                    .windowInsetsPadding(bottomInsets(docked = true))
+                    .windowInsetsPadding(bottomInsets(docked))
                     .padding(horizontal = spacing.large, vertical = spacing.extraLarge),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

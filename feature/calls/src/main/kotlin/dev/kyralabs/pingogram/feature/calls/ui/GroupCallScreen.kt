@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -243,28 +245,64 @@ private fun InGroupCall(
                 if (withComments) {
                     CommentingBody(state, onEvent, videos, extras)
                 } else {
-                    Box(Modifier.weight(1f).fillMaxWidth()) {
-                        if (state.isStream) {
-                            videos.stream(
-                                Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = spacing.medium, vertical = spacing.small)
-                                    .clip(MaterialTheme.shapes.large),
-                            )
-                        } else {
-                            Participants(state, videos, onEvent, extras.onAddPeople)
-                        }
-                        extras.snackbarHostState?.let { SnackbarHost(it, Modifier.align(Alignment.BottomCenter)) }
-                    }
-                    // The docked panel goes when the call ends, shrinking away as it came.
-                    CallGrowingVisibility(visible = state.hasControls, expandFrom = Alignment.Bottom) {
-                        Controls(state, onEvent)
-                    }
+                    CallBody(state, onEvent, videos, extras)
                 }
             }
         }
     }
 }
+
+/**
+ * The participants (or the stream) with the call's controls: docked below them, or, in a window of compact height (a
+ * phone in landscape, below `sizes.messageMenuMinWindowHeight`, as the call screen), in a card beside them, so the
+ * videos keep the window's height. The controls go when the call ends, shrinking away as they came.
+ */
+@Composable
+private fun ColumnScope.CallBody(
+    state: GroupCallUiState.InCall,
+    onEvent: (GroupCallEvent) -> Unit,
+    videos: GroupCallVideos,
+    extras: GroupCallExtras,
+) {
+    val spacing = MaterialTheme.spacing
+    val participants: @Composable (Modifier) -> Unit = { modifier ->
+        Box(modifier) {
+            if (state.isStream) {
+                videos.stream(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = spacing.medium, vertical = spacing.small)
+                        .clip(MaterialTheme.shapes.large),
+                )
+            } else {
+                Participants(state, videos, onEvent, extras.onAddPeople)
+            }
+            extras.snackbarHostState?.let { SnackbarHost(it, Modifier.align(Alignment.BottomCenter)) }
+        }
+    }
+    val windowHeight = LocalWindowInfo.current.containerDpSize.height
+    if (windowHeight < MaterialTheme.sizes.messageMenuMinWindowHeight) {
+        Row(Modifier.weight(1f).fillMaxWidth()) {
+            participants(Modifier.weight(1f).fillMaxHeight())
+            CallGrowingVisibility(visible = state.hasControls, modifier = Modifier.weight(1f).fillMaxHeight()) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(SIDE_CARD_INSETS))
+                            .padding(spacing.large),
+                    contentAlignment = Alignment.Center,
+                ) { Controls(state, onEvent, docked = false) }
+            }
+        }
+    } else {
+        participants(Modifier.weight(1f).fillMaxWidth())
+        CallGrowingVisibility(visible = state.hasControls, expandFrom = Alignment.Bottom) { Controls(state, onEvent) }
+    }
+}
+
+/** The window's insets the side card keeps clear of: the end, where the card is, and the bottom. */
+private val SIDE_CARD_INSETS = WindowInsetsSides.End + WindowInsetsSides.Bottom
 
 /**
  * The user's own camera above the participants (docs/adr/0024-video-in-voice-chats.md), growing in and shrinking away

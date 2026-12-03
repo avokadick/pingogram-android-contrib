@@ -158,6 +158,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   asks Android to tell it when the phone has started.
 - With large text, Settings' account card shows "Edit profile" whole, with "QR code" under it, and About's two buttons
   go one under the other when they don't fit side by side.
+- In a voice chat with the phone turned sideways, the controls move to a card beside the videos and participants,
+  instead of covering half of them.
 
 ## [2.5.1] - 2026-12-02
 

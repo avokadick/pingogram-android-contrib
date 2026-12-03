@@ -124,6 +124,15 @@ class GroupCallScreenshotTest {
     @Config(qualifiers = "w891dp-h411dp-xxhdpi")
     fun videosLandscape() = capture(GroupCallPreviewStates.videos)
 
+    // A phone in landscape: the controls in a card beside the videos, which keep the window's height.
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xxhdpi")
+    fun videosLandscapeDark() = capture(GroupCallPreviewStates.videos, ThemeMode.Dark)
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xxhdpi", fontScale = 2f)
+    fun videosLandscapeFontScale200() = capture(GroupCallPreviewStates.videos)
+
     @Test
     fun videoLight() = capture(GroupCallPreviewStates.video)
 
