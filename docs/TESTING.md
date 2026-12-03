@@ -103,3 +103,50 @@ https://core.telegram.org/api/auth#test-accounts). Use them only in `androidTest
     waiting for one check.
 - Nightly: instrumented smoke on API 26 and API 36 emulators, Macrobenchmark on a Firebase
   Test Lab physical device if the owner configures it (optional).
+
+## Hand tests on a phone
+
+What the automated tests cannot reach: a real WebView, Telegram's servers and Android's own dialogs. Run a feature's
+list on a phone before the release that first carries it, with an account you test on, and note the phone and Android
+version in the release's pull request.
+
+### Mini Apps (`docs/adr/0044-mini-apps.md`)
+
+Use a bot with a Mini App in each place it can open from; a page you don't know may do anything a website can.
+
+- **The switch**: Settings → Chats → "Mini Apps" is off on a new install, and settings search finds it. Off, a Mini
+  App button says in a snackbar that Mini Apps are off, and its "Settings" opens the switch. Restoring a backup keeps
+  it.
+- **First open**: the first time for each bot, "Open Pizza Bot?" names the site's host, what Telegram gives it, and
+  its privacy policy (or `/privacy`); "Privacy policy" and "Mini Apps terms" open in the browser. "Cancel" opens
+  nothing; "Open" opens it, and that bot is not asked again on this account, but is on another account.
+- **Entry points**: the bot's menu button; a Mini App button in an inline keyboard, a reply keyboard and inline
+  results; "Open app" on the bot's profile; a `t.me/bot/app` link and a `?startapp` link. Never in a secret chat.
+- **Screen, theme and viewport**: the top bar shows the bot's name, close and ⋮ ("Reload", the bot's "Settings" where
+  it has them); the page's main and secondary buttons sit at the bottom. Switch dark mode and rotate the phone: the
+  page follows the app's colors and its new size without reloading. Full screen hides the top bar. Back goes to the
+  page's back button while it shows one, else asks before closing where the page asked for that, else closes.
+- **Popups and haptics**: the page's popup shows its title and up to three buttons, and the page hears which one was
+  tapped, or none when dismissed; haptic feedback is felt.
+- **Links**: a Telegram link opens above the Mini App, which stays open; a web link opens in the browser only right
+  after a tap in the page, never by itself.
+- **Write access**: for a bot that can't message you yet, only "Allow" lets it; "Cancel" changes nothing. A bot that
+  already can is not asked.
+- **Phone number**: only "Share" sends your contact into the bot's chat; "Cancel" sends nothing.
+- **Inline switch**: the Mini App closes and "@bot query" waits in the message field, of its chat or of a chat you
+  pick, never sent by itself. A bot without inline mode gets a snackbar once, and the Mini App stays open.
+- **Prepared message**: the sheet shows the bot's result and "via Pizza Bot"; only the chat you pick gets it, after
+  "Send"; dismissing it sends nothing.
+- **File picker**: a page asking for photos or videos opens Android's photo picker, anything else the file picker; only
+  the files you pick reach the page; cancelling sends none.
+- **Location**:
+  - The first request for a bot asks "Let Pizza Bot know your location?". "Allow", then Android's permission: the page
+    gets your location; choose "Approximate" and it gets the approximate one. Reopened, it isn't asked again.
+  - "Don't allow" (on a bot not asked before): the page hears no location, and that is kept.
+  - Dismiss the question, then let the page ask again without touching it: no dialog, and the page hears no location.
+    Tap the page, then let it ask within 10 seconds: the dialog shows. A page's "location settings" request opens it
+    only within 10 seconds of a tap too.
+  - Once the bot has asked, ⋮ → "Location" changes the answer.
+  - Ask with "Allow", then press Home during the lookup: the page hears no location. Rotate while the question or
+    Android's permission dialog is open: it stays, and isn't asked twice.
+  - With the phone's location off, a snackbar says so.

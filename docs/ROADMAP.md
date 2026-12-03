@@ -283,8 +283,10 @@ Features, in this order:
 v2.6.0 is not released on its own: its work and v2.7.0's ship together in the next release (owner, 2026-11-28).
 
 Platform, each an ADR for the owner first (owner decision 2026-11-28):
-- [ ] UnifiedPush for `foss` (ADR 0004, "UnifiedPush for `foss`"): a spike against several distributors, then an ADR;
-  the connector library is a dependency for the owner to approve; a switch, off by default; `gms` keeps Firebase
+- [x] UnifiedPush for `foss` (ADR 0004, "UnifiedPush for `foss`"): a spike against several distributors, then an ADR;
+  the connector library is a dependency for the owner to approve; a switch, off by default; `gms` keeps Firebase.
+  Built as `docs/adr/0043-unifiedpush-for-foss.md` planned (#1137–#1162, #1183), with Pingogram's own client of the
+  protocol rather than the connector; the phone tests with several distributors remain before the release
 - [ ] Mini Apps (bots' web apps): an ADR on TDLib's web app functions, a WebView with Telegram's bridge, what it must
   not allow (no payments, §1.2), third-party web content under `PRIVACY.md`, and Telegram's terms; a switch, off by
   default
@@ -300,9 +302,10 @@ Features (owner decisions 2026-11-28 and 2026-11-29), in this order:
   the Theme page)
 - [x] Emoji packs: Settings → "Stickers and emoji" → "Emoji packs" (the sets' management is already there), a pack's
   sheet from a tapped custom emoji, then the user's custom emoji in the emoji panel for Telegram Premium subscribers
-- [ ] Illustrations (ADR 0046): the 49 scenes of `art/illustrations/` in the empty states,
+- [x] Illustrations (ADR 0046): the 49 scenes of `art/illustrations/` in the empty states,
   Welcome, three sign-in steps and the feature pages' explainers, drawn by one renderer in `core:ui`, in small pull
-  requests (renderer first, then Set 1, Set 2, sign-in, explainers, the old empty state removed)
+  requests (renderer first, then Set 1, Set 2, sign-in, explainers, the old empty state removed). All six steps are
+  in (#1099–#1130); the explainers for switch rows wait for the owner's "What's this?" sheet (ADR 0046 point 8)
 
 From the second review of 2026-11-26, what is not fixed before v2.6.0 (owner decision 2026-11-26):
 
