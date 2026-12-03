@@ -105,6 +105,8 @@ so keep headings exactly in the form `## [X.Y.Z] - YYYY-MM-DD`.
   instead of being read again.
 
 ### Fixed
+- Reply quote cards now fill the bubble's inner width in text and media bubbles (capped to the media's width in media
+  bubbles).
 - Links tapped in dialogs and sheets get the same handling as elsewhere: Pingogram's own links open in the app,
   and others lose their tracking parameters when that setting is on.
 - With large text, the phone number's calling code and number sit one above the other, so "Code" is never cut in

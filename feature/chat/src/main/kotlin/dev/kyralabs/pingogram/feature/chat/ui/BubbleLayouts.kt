@@ -8,6 +8,7 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.unit.Constraints
@@ -46,6 +47,9 @@ internal object MediaBubbleSlots {
     const val PREVIEW = 4
     const val META = 5
 }
+
+/** Layout id on [ReplyQuoteBlock] so bubble layouts size it to the bubble's inner width without widening it. */
+internal object ReplyQuoteLayoutId
 
 /** The spacing of a bubble's layout, from the theme's spacing tokens. */
 internal class BubbleSpacing(
@@ -136,10 +140,6 @@ private class MediaBubbleMeasurePolicy(
         val vertical = spacing.vertical.roundToPx()
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val padded = loose.offset(-(2 * horizontal), -(2 * vertical))
-        val header =
-            measurables[MediaBubbleSlots.HEADER].takeIf { it.isNotEmpty() }?.let {
-                measureBubbleSection(it, null, null, null, padded, spacing, textLayout)
-            }
         val media = MediaWithMeta.measure(measurables, loose, vertical)
         val text = measurables[MediaBubbleSlots.TEXT].firstOrNull()
         val preview = measurables[MediaBubbleSlots.PREVIEW].firstOrNull()
@@ -149,6 +149,11 @@ private class MediaBubbleMeasurePolicy(
                 measureBubbleSection(emptyList(), text, preview, meta, padded, spacing, textLayout)
             } else {
                 null
+            }
+        val mediaInnerWidth = max((media.width - 2 * horizontal).coerceAtLeast(0), caption?.width ?: 0)
+        val header =
+            measurables[MediaBubbleSlots.HEADER].takeIf { it.isNotEmpty() }?.let {
+                measureBubbleSection(it, null, null, null, padded, spacing, textLayout, quoteCapWidth = mediaInnerWidth)
             }
         val headerHeight = header?.let { it.height + 2 * vertical } ?: 0
         val captionHeight = caption?.let { it.height + 2 * vertical } ?: 0
@@ -275,14 +280,55 @@ private class BubbleSection(
         layoutDirection: LayoutDirection,
         textLayout: TextLayoutHolder,
     ) {
+        val size = textWithMetaSize(text, meta, maxWidth, layoutDirection, textLayout)
+        val top = line(size.width, size.height)
+        add(text, 0, top)
+        add(meta, size.width - meta.width, top + size.height - meta.height)
+    }
+
+    /** Adds [body] below the lines already in this section, placing `meta` inline with `text` when it fits. */
+    fun addBody(
+        body: MeasuredBody,
+        maxWidth: Int,
+        layoutDirection: LayoutDirection,
+        textLayout: TextLayoutHolder,
+    ) {
+        if (body.text != null && body.preview == null && body.meta != null) {
+            addTextWithMeta(body.text, body.meta, maxWidth, layoutDirection, textLayout)
+        } else {
+            body.text?.let { addLine(it) }
+            body.preview?.let { addLine(it) }
+            body.meta?.let { addLine(it, atEnd = true) }
+        }
+    }
+
+    /** The width [body] will take when added by [addBody]. */
+    fun bodyWidth(
+        body: MeasuredBody,
+        maxWidth: Int,
+        layoutDirection: LayoutDirection,
+        textLayout: TextLayoutHolder,
+    ): Int =
+        if (body.text != null && body.preview == null && body.meta != null) {
+            textWithMetaSize(body.text, body.meta, maxWidth, layoutDirection, textLayout).width
+        } else {
+            maxOf(body.text?.width ?: 0, body.preview?.width ?: 0, body.meta?.width ?: 0)
+        }
+
+    private fun textWithMetaSize(
+        text: Placeable,
+        meta: Placeable,
+        maxWidth: Int,
+        layoutDirection: LayoutDirection,
+        textLayout: TextLayoutHolder,
+    ): TextWithMetaSize {
         val lineWidth = textLayout.lastLineWidth(layoutDirection) ?: text.width
         val inlineWidth = if (lineWidth > 0) lineWidth + metaGap + meta.width else meta.width
         val inline = inlineWidth <= maxWidth
-        val blockWidth = max(text.width, if (inline) inlineWidth else meta.width)
-        val blockHeight = if (inline) max(text.height, meta.height) else text.height + meta.height
-        val top = line(blockWidth, blockHeight)
-        add(text, 0, top)
-        add(meta, blockWidth - meta.width, top + blockHeight - meta.height)
+        return TextWithMetaSize(
+            width = max(text.width, if (inline) inlineWidth else meta.width),
+            height = if (inline) max(text.height, meta.height) else text.height + meta.height,
+        )
     }
 
     fun place(
@@ -298,6 +344,17 @@ private class BubbleSection(
     }
 }
 
+private class MeasuredBody(
+    val text: Placeable?,
+    val preview: Placeable?,
+    val meta: Placeable?,
+)
+
+private class TextWithMetaSize(
+    val width: Int,
+    val height: Int,
+)
+
 /** The text, the link preview and the meta: the most a section holds below what goes above the text. */
 private const val SECTION_BODY_PIECES = 3
 
@@ -306,8 +363,12 @@ private const val SECTION_BODY_PIECES = 3
  * column would: [above] each on its own line; the [text] with the [meta] after its last line ([textLayout]) when there
  * is no [preview] and the line leaves room for it, else on a line of its own at the text's end, without a gap; with a
  * [preview], the text, the preview and the meta each on its own line, the meta at the section's end.
+ *
+ * When [above] includes a reply quote ([ReplyQuoteLayoutId]), the other pieces are measured first so the quote can be
+ * measured once at least as wide as the rest of the bubble: up to `constraints.maxWidth` in a text bubble (so a long
+ * quote widens the bubble as usual), or capped to [quoteCapWidth] in a media bubble (so it never widens the photo).
  */
-@Suppress("LongParameterList") // The section's four slots, its constraints, spacing and text layout.
+@Suppress("LongParameterList") // The section's four slots, its constraints, spacing, text layout and media cap.
 private fun MeasureScope.measureBubbleSection(
     above: List<Measurable>,
     text: Measurable?,
@@ -316,20 +377,41 @@ private fun MeasureScope.measureBubbleSection(
     constraints: Constraints,
     spacing: BubbleSpacing,
     textLayout: TextLayoutHolder,
+    quoteCapWidth: Int? = null,
 ): BubbleSection {
     val section =
         BubbleSection(above.size + SECTION_BODY_PIECES, spacing.gap.roundToPx(), spacing.metaGap.roundToPx())
-    above.forEach { section.addLine(it.measure(constraints)) }
-    val textPlaceable = text?.measure(constraints)
-    val previewPlaceable = preview?.measure(constraints)
-    val metaPlaceable = meta?.measure(constraints)
-    if (textPlaceable != null && previewPlaceable == null && metaPlaceable != null) {
-        section.addTextWithMeta(textPlaceable, metaPlaceable, constraints.maxWidth, layoutDirection, textLayout)
-    } else {
-        textPlaceable?.let { section.addLine(it) }
-        previewPlaceable?.let { section.addLine(it) }
-        metaPlaceable?.let { section.addLine(it, atEnd = true) }
+    val quoteIndex = above.indexOfFirst { it.layoutId === ReplyQuoteLayoutId }
+    if (quoteIndex < 0) {
+        above.forEach { section.addLine(it.measure(constraints)) }
+        val body = MeasuredBody(text?.measure(constraints), preview?.measure(constraints), meta?.measure(constraints))
+        section.addBody(body, constraints.maxWidth, layoutDirection, textLayout)
+        return section
     }
+    val otherAbove = arrayOfNulls<Placeable>(above.size)
+    var otherWidth = quoteCapWidth ?: 0
+    for (index in above.indices) {
+        if (index != quoteIndex) {
+            val measured = above[index].measure(constraints)
+            otherAbove[index] = measured
+            otherWidth = max(otherWidth, measured.width)
+        }
+    }
+    val body = MeasuredBody(text?.measure(constraints), preview?.measure(constraints), meta?.measure(constraints))
+    otherWidth = max(otherWidth, section.bodyWidth(body, constraints.maxWidth, layoutDirection, textLayout))
+    val minWidth = otherWidth.coerceAtMost(constraints.maxWidth)
+    val maxWidth = quoteCapWidth?.coerceAtMost(constraints.maxWidth) ?: constraints.maxWidth
+    val quoteConstraints =
+        if (minWidth > 0 || quoteCapWidth != null) {
+            constraints.copy(minWidth = minWidth.coerceAtMost(maxWidth), maxWidth = maxWidth)
+        } else {
+            constraints
+        }
+    otherAbove[quoteIndex] = above[quoteIndex].measure(quoteConstraints)
+    for (index in otherAbove.indices) {
+        otherAbove[index]?.let { section.addLine(it) }
+    }
+    section.addBody(body, constraints.maxWidth, layoutDirection, textLayout)
     return section
 }
 

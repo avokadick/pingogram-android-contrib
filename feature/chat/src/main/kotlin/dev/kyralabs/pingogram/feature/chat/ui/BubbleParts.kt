@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -71,7 +72,10 @@ internal fun ReplyQuoteBlock(
         onOpen?.let { Modifier.clickable(onClickLabel = openLabel, role = Role.Button, onClick = it) } ?: Modifier
     // The stripe in the replied sender's ink (docs/DESIGN_SYSTEM.md §13.6).
     val stripe = accent.takeIf { LocalHueTheme.current != null && reply.sender != null }
-    BlockCard(colors.block, clickable.quoteStripe(stripe, MaterialTheme.sizes.pinnedIndicator)) {
+    BlockCard(
+        colors.block,
+        Modifier.layoutId(ReplyQuoteLayoutId).then(clickable).quoteStripe(stripe, MaterialTheme.sizes.pinnedIndicator),
+    ) {
         reply.sender?.let { sender ->
             Text(
                 text = sender.resolve(),

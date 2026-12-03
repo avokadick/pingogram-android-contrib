@@ -343,7 +343,10 @@ fun gsfFamily(weights: List<Int>, opsz: Float, rond: Float, grad: Int) = FontFam
   `largeIncreased`, `extraLarge` (the default) or `extraLargeIncreased`; `MaterialTheme.chatStyle.bubbleShapes` are
   the eight shapes built with it in place of `extraLarge`, the joined corners `extraSmall` as ever.
 - Reply quotes and link previews are tonal rounded cards (`medium` corners, the bubble's block color) without a
-  leading accent bar. A quote reply's card (and the composer's reply bar) shows the quoted part, after a quote mark:
+  leading accent bar. A reply quote card fills the bubble's inner width: in a text bubble a long quote may widen the
+  bubble up to the bubble's maximum width, while in a media bubble it stays capped to the media's inner width (quoted
+  text that does not fit ellipsizes inside that width). A quote reply's card (and the composer's reply bar) shows the
+  quoted part, after a quote mark:
   Material Symbols `format_quote` at `sizes.inlineIconSmall` in the card's content color (the bar's icon in
   `primary`), decorative in bubbles, whose description says "Quoting Ada: …". Inline code, `pre` blocks and hidden spoilers sit on `small`-rounded backgrounds, drawn behind
   the text from its layout (`textBlocks`, `core:ui`; a span background can only be a rectangle): inline code and
