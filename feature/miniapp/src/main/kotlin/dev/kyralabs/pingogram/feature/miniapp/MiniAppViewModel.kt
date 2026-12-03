@@ -84,11 +84,12 @@ class MiniAppViewModel internal constructor(
     private val effectChannel = Channel<MiniAppEffect>(Channel.BUFFERED)
     val effects: Flow<MiniAppEffect> = effectChannel.receiveAsFlow()
 
+    /** The one question the screen shows, for [requests]. */
+    private val questions = MiniAppQuestions { question -> mutableUiState.update { it.copy(question = question) } }
+
     /** Data and custom methods; after [effectChannel], whose reference it keeps. */
     private val requests =
-        MiniAppRequests(route, repository, viewModelScope, effectChannel::trySend, ::close) { question ->
-            mutableUiState.update { it.copy(question = question) }
-        }
+        MiniAppRequests(route, repository, viewModelScope, effectChannel::trySend, ::close, questions)
 
     /** The page's inline query switch, which ends the launch as the Mini App leaves; after [effectChannel] too. */
     private val inlineSwitch =

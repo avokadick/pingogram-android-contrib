@@ -22,12 +22,13 @@ import kotlinx.coroutines.launch
  *   (`sendWebAppCustomRequest`), answered with the backend's result or the error.
  * - **Write access** (`web_app_request_write_access`): where the bot can already send the user messages
  *   (`canBotSendMessages`), the page hears "allowed" at once. Otherwise, or where that check failed, the user is asked
- *   in Pingogram's own dialog ([onQuestion]), and only "Allow" lets the bot write (`allowBotToSendMessages`); "Cancel"
+ *   in Pingogram's own dialog ([questions]), and only "Allow" lets the bot write (`allowBotToSendMessages`); "Cancel"
  *   changes nothing.
  * - **The phone number** (`web_app_request_phone`): always asked; only "Share" sends the user's own contact into the
  *   bot's chat (`docs/adr/0044-mini-apps.md` point 6), "Cancel" sends nothing.
  *
- * While one is checked or asked, the page's further requests for the user are answered cancelled at once.
+ * While one is checked or asked, or another question shows, the page's further requests for the user are answered
+ * cancelled at once.
  */
 internal class MiniAppRequests(
     private val route: MiniAppRoute,
@@ -35,7 +36,7 @@ internal class MiniAppRequests(
     private val scope: CoroutineScope,
     private val onEffect: (MiniAppEffect) -> Unit,
     private val onClose: () -> Unit,
-    private val onQuestion: (MiniAppQuestion?) -> Unit,
+    private val questions: MiniAppQuestions,
 ) {
     /** Whether the data is on its way or sent: a keyboard button's Mini App answers once. */
     private var sendingData = false
@@ -95,7 +96,7 @@ internal class MiniAppRequests(
     fun answer(yes: Boolean) {
         val asked = question ?: return
         question = null
-        onQuestion(null)
+        questions.close(asked)
         when (asked) {
             MiniAppQuestion.WriteAccess -> {
                 act(
@@ -119,13 +120,23 @@ internal class MiniAppRequests(
         answer: (done: Boolean) -> MiniAppAnswer,
         request: () -> Unit,
     ) {
-        if (question != null || checkingWriteAccess) onEffect(MiniAppEffect.Answer(answer(false))) else request()
+        if (questions.shown != null || checkingWriteAccess) onEffect(MiniAppEffect.Answer(answer(false))) else request()
     }
 
+    /** Asks [asked]; where another question came first meanwhile, answers it cancelled. */
     private fun ask(asked: MiniAppQuestion) {
-        question = asked
-        onQuestion(asked)
+        if (questions.ask(asked)) {
+            question = asked
+        } else {
+            onEffect(MiniAppEffect.Answer(cancelled(asked)))
+        }
     }
+
+    private fun cancelled(asked: MiniAppQuestion): MiniAppAnswer =
+        when (asked) {
+            MiniAppQuestion.Phone -> RequestAnswers.phoneRequested(sent = false)
+            else -> RequestAnswers.writeAccessRequested(allowed = false)
+        }
 
     private fun checkWriteAccess() {
         checkingWriteAccess = true

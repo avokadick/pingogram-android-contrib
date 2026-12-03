@@ -31,6 +31,9 @@ class MiniAppRequestsTest {
     private val questions = mutableListOf<MiniAppQuestion?>()
     private var closes = 0
 
+    /** The screen's one question, which other handlers ask too; the latest [requests]' own. */
+    private var shown = MiniAppQuestions { questions += it }
+
     private fun TestScope.requests(
         source: MiniAppSource = MiniAppSource.Keyboard,
         buttonText: String = "Order",
@@ -40,7 +43,7 @@ class MiniAppRequestsTest {
         this,
         { effects += it },
         { closes++ },
-        { questions += it },
+        MiniAppQuestions { questions += it }.also { shown = it },
     )
 
     @Test
@@ -253,6 +256,20 @@ class MiniAppRequestsTest {
                 ),
                 effects,
             )
+        }
+
+    @Test
+    fun `while a question already shows on the screen, requests for the user are answered cancelled at once`() =
+        runTest {
+            val requests = requests(MiniAppSource.Button)
+            shown.ask(MiniAppQuestion.Phone)
+
+            requests.handle(MiniAppEvent.RequestWriteAccess)
+            runCurrent()
+
+            assertEquals(listOf(writeAccess(allowed = false)), effects)
+            assertEquals(listOf<MiniAppQuestion?>(MiniAppQuestion.Phone), questions)
+            assertTrue(repository.calls.isEmpty())
         }
 
     @Test
